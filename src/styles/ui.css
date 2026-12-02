@@ -114,8 +114,20 @@ textarea.ui-control { min-height: 96px; resize: vertical; }
   .crm-ui .ui-dialog-close { height: 44px; width: 44px; }
 }
 
+.ui-button:active:not(:disabled) { transform: scale(.97); }
+
+[data-slot='indicador-pendente'] { display: none; }
+[data-slot='indicador-pendente'][data-pendente='true'] { align-items: center; display: inline-flex; animation: ui-indicador-aparece 0s linear 100ms both; }
+[data-slot='indicador-pendente'] svg { animation: ui-indicador-gira .8s linear infinite; }
+@keyframes ui-indicador-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-indicador-gira { to { transform: rotate(360deg); } }
+
+[data-regiao-pendente] { transition: opacity .15s; }
+[data-regiao-pendente][aria-busy='true'] { opacity: .6; }
+
 @media (prefers-reduced-motion: reduce) {
   .ui-control, .ui-button { transition-duration: 0s; }
+  [data-slot='indicador-pendente'] svg { animation: none !important; }
 }
 
 .ui-tabs-tab { min-height: var(--control-height); scroll-margin-block: 100px 32px; }
