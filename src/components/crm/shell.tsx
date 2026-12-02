@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Building2, CalendarDays, Columns3, FolderOpen, KeyRound, LayoutDashboard, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Users, Wallet, type LucideIcon } from 'lucide-react'
@@ -31,12 +31,20 @@ export function ShellCrm({ children, nome, papel, area }: { children: ReactNode;
     setCaminhoVisto(pathname)
     setAberto(false)
   }
-  const navegando = useRef(false)
+  // Conta os itens pendentes (lateral e celular têm cópias de cada link). Fecha
+  // quando a contagem chega a zero, conferida depois de todos os avisos da
+  // mesma atualização: trocar de destino no meio avisa "parou" e "começou"
+  // juntos e não pode fechar o menu.
+  const navegando = useRef(0)
   const aoMudarNavegacao = useCallback((pendente: boolean) => {
-    if (navegando.current && !pendente) setAberto(false)
-    navegando.current = pendente
+    navegando.current = Math.max(0, navegando.current + (pendente ? 1 : -1))
+    if (!pendente) queueMicrotask(() => { if (navegando.current === 0) setAberto(false) })
   }, [])
-  const tocar = (href: string) => () => { if (href === pathname) setAberto(false) }
+  // Clique barrado (aviso de alterações não salvas) não navega: o menu fecha
+  // para o aviso não ficar por baixo dele.
+  const tocar = (href: string) => (evento: MouseEvent<HTMLAnchorElement>) => {
+    if (href === pathname || evento.defaultPrevented) setAberto(false)
+  }
   // O Safari do iPhone só aplica :active em toque se a página ouve touchstart.
   useEffect(() => {
     const vazio = () => {}
