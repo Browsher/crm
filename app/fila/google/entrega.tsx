@@ -1,4 +1,5 @@
-import Link from 'next/link'
+import { BotaoLink } from '@/src/components/ui/botao-link'
+import { RegiaoPendente } from '@/src/components/ui/regiao-pendente'
 import { Alert } from '@/src/components/ui/alert'
 import { Badge } from '@/src/components/ui/badge'
 import { EstadoVazio } from '@/src/components/crm/estado-vazio'
@@ -51,7 +52,7 @@ export function DetalheEntrega({ plano, resultados, recibo, execucao = null, lot
   const envolverEmpresas = (conteudo: React.ReactNode) => gestor ? conteudo :
     <AtendimentoNaLista key={`${plano.id}:${pagina}:${semanaExibida}`}
       carregarAcao={lerAtendimentoDaListaAcao.bind(null, { tipo: 'google', pedidoId: plano.id, pagina })}>{conteudo}</AtendimentoNaLista>
-  return <>
+  return <RegiaoPendente className={styles.regiao}>
     <Card className={styles.painel}><h2>Histórico da coleta</h2><dl className={styles.resumo}>
       <div><dt>Solicitado por</dt><dd>{plano.vendedor}</dd></div><div><dt>Dia planejado</dt><dd>{plano.dia.split('-').reverse().join('/')}</dd></div>
       <div><dt>Critérios usados</dt><dd>{usado.nicho}, {usado.bairro || 'cidade inteira'}, {usado.cidade}/{usado.uf}</dd></div>
@@ -78,9 +79,9 @@ export function DetalheEntrega({ plano, resultados, recibo, execucao = null, lot
       </Card>)}
     </section>)}
     {(pagina > 1 || temProxima) && <nav className={styles.acoes} aria-label="Páginas das empresas da coleta">
-      {pagina > 1 && <Button asChild variant="outline"><Link href={enderecoPagina(pagina - 1)}>Página anterior</Link></Button>}
+      {pagina > 1 && <BotaoLink href={enderecoPagina(pagina - 1)} variant="outline">Página anterior</BotaoLink>}
       <span>Página {pagina}</span>
-      {temProxima && <Button asChild variant="outline"><Link href={enderecoPagina(pagina + 1)}>Próxima página</Link></Button>}
+      {temProxima && <BotaoLink href={enderecoPagina(pagina + 1)} variant="outline">Próxima página</BotaoLink>}
     </nav>}
-  </>
+  </RegiaoPendente>
 }

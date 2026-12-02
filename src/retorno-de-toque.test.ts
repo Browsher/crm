@@ -7,6 +7,14 @@ import { expect, test } from 'vitest'
 // não pegou. Arquivo novo da prioridade 1 entra nesta lista.
 export const ARQUIVOS_PRIORIDADE_1 = [
   'app/fila/central.tsx',
+  'app/fila/buscar/page.tsx',
+  'app/fila/buscar/empresas-recentes.tsx',
+  'app/fila/buscar/resultados.tsx',
+  'app/fila/google/page.tsx',
+  'app/fila/google/planejamento.tsx',
+  'app/fila/google/entregas.tsx',
+  'app/fila/google/entrega.tsx',
+  'app/fila/google/[id]/page.tsx',
 ]
 
 const BOTAO_LINK_PURO = /<Button\b[^>]*\basChild\b[^>]*>\s*<Link\b/
