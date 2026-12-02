@@ -69,6 +69,11 @@ test('link que some enquanto pendente não deixa a região presa esmaecida', asy
   expect(host.querySelector('[data-regiao-pendente]')?.getAttribute('aria-busy')).toBe('false')
 })
 
+test('a região pode ser section, para manter o ponto de referência da lista', async () => {
+  await act(async () => root.render(<RegiaoPendente as="section" aria-labelledby="titulo"><h2 id="titulo">Empresas</h2></RegiaoPendente>))
+  expect(host.querySelector('section[aria-labelledby="titulo"][data-regiao-pendente]')).not.toBeNull()
+})
+
 test('a região soma um pendente de fora, como a transição do Localizar', async () => {
   await act(async () => root.render(<RegiaoPendente pendente><p>Lista</p></RegiaoPendente>))
   expect(host.querySelector('[data-regiao-pendente]')?.getAttribute('aria-busy')).toBe('true')

@@ -15,6 +15,11 @@ export const ARQUIVOS_PRIORIDADE_1 = [
   'app/fila/google/entregas.tsx',
   'app/fila/google/entrega.tsx',
   'app/fila/google/[id]/page.tsx',
+  'app/fila/localizar/page.tsx',
+  'app/fila/localizar/pessoal.tsx',
+  'app/fila/cartao.tsx',
+  'app/fila/sem-interesse/page.tsx',
+  'app/fila/atendimento/[id]/page.tsx',
 ]
 
 const BOTAO_LINK_PURO = /<Button\b[^>]*\basChild\b[^>]*>\s*<Link\b/
