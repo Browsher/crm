@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { Alert, AlertDescription, AlertTitle } from '@/src/components/ui/alert'
 import { Badge } from '@/src/components/ui/badge'
 import { Button } from '@/src/components/ui/button'
+import { BotaoLink } from '@/src/components/ui/botao-link'
+import { IndicadorPendente } from '@/src/components/ui/indicador-pendente'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { CardEmpresa } from '@/src/components/crm/card-empresa'
 import { EmpresaDetalhes } from '@/src/components/crm/empresa-detalhes'
@@ -132,6 +134,12 @@ export function Galeria() {
               <Button disabled>Iniciar atendimento</Button>
             </div>
             <p className={styles.help}>Iniciar atendimento está desabilitado enquanto os dados são atualizados.</p>
+            <div className={styles.row}>
+              <BotaoLink href="/design#botoes" variant="outline">Botão que navega</BotaoLink>
+              <Button variant="outline" aria-busy><IndicadorPendente pendente />Abrindo a tela</Button>
+            </div>
+            <p className={styles.help}>Toque e segure para ver o estado pressionado.</p>
+            <p className={styles.help}>Botão que navega mostra o indicador enquanto a tela nova carrega, depois de 100 ms.</p>
             {resposta && <p className={styles.feedback} role="status">{resposta}</p>}
           </Secao>
 

@@ -78,6 +78,7 @@ Gatilho novo nasce com o tipo escrito e com o lado do erro esperado. Virou
 | "primeiro componente cliente que decide algo sozinho" (jsdom) | proxy de complexidade | nunca | **aposentado em 2026-09-09**: disparou tarde, depois do bug — ver "Fatia empresas: o estado inicial" |
 | primeiro `.tsx` em `app/` com ramo condicional no corpo do componente | evento observável | — | **novo em 2026-09-09**; a condição aparece no `git diff` |
 | precisar corrigir dado de empresa já cadastrada (sem tela de edição) | proxy de dor | tarde | **novo em 2026-09-09** |
+| reclamação de espera sem retorno depois de "Descartar" no aviso de alterações não salvas do Google | proxy de dor | tarde | **novo em 2026-12-02**; decisão do usuário: a guarda não foi alterada (spec do retorno de toque, item 7) |
 | 8% dos CEPs distintos de uma importação real não encontrados | medição | — | **novo em 2026-09-09**; fecha o X que a spec da `cep` deixou aberto |
 | a base de empresas voltar a vir da Receita (`empresas_no_endereco`) | evento observável | — | **novo em 2026-09-09** |
 | o vendedor precisar filtrar ou priorizar por atividade (CNAE e `atividade_categoria` ausentes) | proxy de dor | tarde | **novo em 2026-09-09**; a premissa que os cortou é falsa — ver "Fatia empresas: a coluna Atividade existe na planilha real" |
@@ -1458,3 +1459,26 @@ A imagem18 acompanha atualizações menores, não fixa o patch18.6.
 Os trechos históricos sobre ausência de testes em18 devem ser lidos com esta
 atualização. A restauração do backup em18, realizada antes desta fatia, é uma
 validação diferente e não foi usada como substituto da suíte.
+## Fatia retorno de toque: verificado à mão
+
+Spec: `docs/superpowers/specs/2026-12-02-retorno-de-toque-design.md`. O teste
+cobre a marcação (indicador, região, menu); o que só o aparelho mostra fica
+nesta tabela. Rodar na prévia da Vercel, com rede lenta (F12, Slow 4G) e em
+aparelho real, Android com Chrome e iPhone com Safari.
+
+| Verificação | Android | iPhone | Data |
+|---|---|---|---|
+| toque em qualquer botão afunda na hora | a fazer | a fazer | |
+| menu: Prospecção a partir de Meu dia gira e o menu fecha quando a tela chega | a fazer | a fazer | |
+| menu: Prospecção dentro de Buscas no Google gira e volta ao hub | a fazer | a fazer | |
+| Planejar buscas, Buscar novas empresas e Localizar empresas giram | a fazer | a fazer | |
+| semana anterior e página seguinte esmaecem a lista | a fazer | a fazer | |
+| navegação já pré-carregada não pisca o indicador | a fazer | a fazer | |
+| "reduzir movimento": ícone parado | a fazer | a fazer | |
+| barra lateral recolhida: o ícone vira o indicador (computador) | a fazer | — | |
+| Carteira (ficha com `Cartao`) e gestor (`/empresas/busca`, `/empresas/google`) sem regressão | a fazer | a fazer | |
+
+Achados da fatia, fora do escopo dela: três arquivos que nenhum outro importa,
+`src/components/crm/fontes-busca.tsx`, `app/fila/localizar/formulario.tsx` e
+`app/fila/localizar/paginacao.tsx`. A tela `/fila/localizar` usa `pessoal.tsx`.
+Remover numa fatia própria, conferindo antes que nenhum teste os importa.
