@@ -14,6 +14,12 @@
 .sidebar nav a, .menuMovel nav a { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 10px 12px; border-radius: 6px; font-size: 14px; text-decoration: none; color: var(--muted-foreground); }
 .sidebar svg, .menuMovel svg { flex-shrink: 0; }
 .sidebar nav a:hover, .menuMovel nav a:hover { background: var(--muted); color: var(--foreground); }
+.sidebar nav a:active, .menuMovel nav a:active { background: var(--muted); color: var(--foreground); transform: scale(.97); }
+.recolhido .sidebar nav a { position: relative; }
+.recolhido .sidebar nav a [data-slot='indicador-pendente'] { position: absolute; inset: 0; justify-content: center; margin: 0; width: auto; animation-name: indicadorSobreposto; }
+.recolhido .sidebar nav a:has([data-pendente='true']) > svg:first-child { animation: iconeCede 0s linear 100ms both; }
+@keyframes indicadorSobreposto { from { opacity: 0; } to { opacity: 1; } }
+@keyframes iconeCede { to { opacity: 0; } }
 .sidebar nav a[aria-current], .menuMovel nav a[aria-current] { background: var(--success-background); color: var(--success); font-weight: 600; }
 .saida { margin-top: auto; padding-top: 24px; }
 .saida button { width: 100%; justify-content: flex-start; gap: 12px; border-top: 1px solid var(--border); border-radius: 0; min-height: 44px; color: var(--muted-foreground); }

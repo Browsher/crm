@@ -42,6 +42,15 @@ test('abas da ficha mostram dados e histórico sem misturar o conteúdo', async 
   expect(document.getElementById(abas[1].getAttribute('aria-controls')!)?.textContent).toContain('Ligação de demonstração')
 })
 
+test('botões e estados mostram o BotaoLink e o indicador de carregamento', () => {
+  const secao = container.querySelector('#botoes')!
+  expect(secao.querySelector('a[data-slot="button"] [data-slot="indicador-pendente"]')).not.toBeNull()
+  const exemplo = secao.querySelector('[data-slot="indicador-pendente"][data-pendente="true"]')
+  expect(exemplo).not.toBeNull()
+  expect(exemplo!.parentElement!.textContent).toContain('Carregando')
+  expect(secao.textContent).toContain('Toque e segure para ver o estado pressionado.')
+})
+
 test('expõe as seções e dados fictícios da referência', () => {
   expect(container.textContent).toContain('Dados fictícios')
   expect(container.textContent).toContain('Tipografia')
