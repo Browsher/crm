@@ -1,5 +1,5 @@
 'use client'
-import Link from 'next/link'
+import { BotaoLink } from '@/src/components/ui/botao-link'
 import { useContext, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { CardEmpresa } from '@/src/components/crm/card-empresa'
@@ -137,7 +137,7 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
   }
   return <div aria-busy={pendente}><CardEmpresa empresa={empresa} idAcao={idAcao} aoVer={resultadoBusca?.verEmpresa ?? ((referencia, gatilho) => setConsulta({ referencia, gatilho, escopo: escopoConsulta }))} aoAcionar={acionar} acaoBloqueada={atendimentoLateral?.bloqueado || (bloquearRetomada && empresa.situacao === 'sem_interesse')} consultaBloqueada={atendimentoLateral?.consultaBloqueada} />
     {erro && <p role="alert">{erro}</p>}
-    {confirmarNaConsulta && <Button asChild variant="outline"><Link href={urlPessoal(filtros, Number(filtros.pagina || 1))}>Confirmar em Localizar empresas</Link></Button>}
+    {confirmarNaConsulta && <BotaoLink href={urlPessoal(filtros, Number(filtros.pagina || 1))} variant="outline">Confirmar em Localizar empresas</BotaoLink>}
     {resolvido && <Button variant="outline" disabled={atendimentoLateral?.bloqueado} onClick={() => {
       try {
         const salvo = sessionStorage.getItem(storage)

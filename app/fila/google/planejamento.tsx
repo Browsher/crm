@@ -1,7 +1,8 @@
 'use client'
 
+import { BotaoLink } from '@/src/components/ui/botao-link'
+import { RegiaoPendente } from '@/src/components/ui/regiao-pendente'
 import { useActionState, useState } from 'react'
-import Link from 'next/link'
 import { Button } from '@/src/components/ui/button'
 import { Alert } from '@/src/components/ui/alert'
 import { Badge } from '@/src/components/ui/badge'
@@ -67,10 +68,10 @@ export function PlanejamentoSemanal({ dias, planos, hoje, historico = [], assist
   const mover = (n: number) => { const d = new Date(dias[0] + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return '/fila/google?semana=' + d.toISOString().slice(0, 10) }
   const alterar = (dia: string, campos: Partial<PlanoEntrada>) => setRascunho(anteriores => anteriores.map(p => p.dia === dia ? { ...p, ...campos } : p))
   const temFuturo = dias.some(d => d > hoje)
-  return <section className={styles.semana}>
+  return <RegiaoPendente className={styles.regiao}><section className={styles.semana}>
     <div className={styles.cabecalhoSemana}><div><h2 className={styles.tituloSecao}>Planejamento da semana</h2><p className={styles.ajuda}>{dataCurta(dias[0])} a {dataCurta(dias.at(-1)!)}. Sem bairro, a busca cobre a cidade inteira.</p></div>
       <div className={styles.acoes}>
-        {!editando && <><Button asChild variant="outline"><Link href={mover(-7)}>Semana anterior</Link></Button><Button asChild variant="outline"><Link href={mover(7)}>Próxima semana</Link></Button></>}
+        {!editando && <><BotaoLink href={mover(-7)} variant="outline">Semana anterior</BotaoLink><BotaoLink href={mover(7)} variant="outline">Próxima semana</BotaoLink></>}
         <EspelharPlanejamento dias={dias} hoje={hoje} historico={historico} disabled={editando || !historico.length} informarEdicao={setDialogo} pedirFechar={() => pedir('dialogo')} />
         {!editando && <Button type="button" disabled={!temFuturo} onClick={abrirEdicao}>Editar planejamento</Button>}
       </div>
@@ -108,5 +109,5 @@ export function PlanejamentoSemanal({ dias, planos, hoje, historico = [], assist
     </Alert>)}
     {conferido && <Alert role="status" variant="success">Sincronizado com a planilha.</Alert>}
     {confirmacao}
-  </section>
+  </section></RegiaoPendente>
 }

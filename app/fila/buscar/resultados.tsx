@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import { BotaoLink } from '@/src/components/ui/botao-link'
 import { useActionState, useContext, useId, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { BuscaSalva } from '@/src/features/busca-empresas/tipos'
@@ -25,7 +25,7 @@ export function ResultadosBusca({ busca, bloqueada, resumos = [] }: { busca: Bus
   const retomar = !concluida && busca.empresas.some(e => e.telefone && !e.bloqueada_por_repeticao)
   const acoes = <>
     {retomar && <Button type="submit" form={id} disabled={bloqueada || pendente || contexto?.atendimento?.bloqueado}>{pendente ? 'Incluindo empresas…' : 'Concluir inclusão'}</Button>}
-    {grupo && <Button variant="outline" asChild><Link href="/fila/localizar?origem=banco">Localizar minhas empresas</Link></Button>}
+    {grupo && <BotaoLink href="/fila/localizar?origem=banco" variant="outline">Localizar minhas empresas</BotaoLink>}
   </>
   return <form id={id} action={acao} className={styles.resultado} onSubmit={evento => {
     if (contexto?.atendimento?.bloqueado) evento.preventDefault()
