@@ -17,8 +17,10 @@ test('planejamento padrão mostra a semana atual e destaca hoje',async()=>{
 test('empresas recebidas e retorno ao planejamento preservam a segunda da semana exibida', async () => {
   const semana = '2026-10-19'
   const planejamento = renderToStaticMarkup(await Pagina({ searchParams: Promise.resolve({ semana }) }))
-  expect(planejamento).toMatch(/href="\/fila\/google\?semana=2026-10-19&amp;aba=entregas"[^>]*>Empresas recebidas<\/a>/)
+  // O BotaoLink põe o indicador de carregamento antes do rótulo, dentro do link.
+  const indicador = '(?:<span data-slot="indicador-pendente"[\\s\\S]*?</span>)?'
+  expect(planejamento).toMatch(new RegExp(`href="/fila/google\\?semana=2026-10-19&amp;aba=entregas"[^>]*>${indicador}Empresas recebidas</a>`))
   const historico = renderToStaticMarkup(await Pagina({ searchParams: Promise.resolve({ semana, aba: 'entregas' }) }))
-  expect(historico).toMatch(/href="\/fila\/google\?semana=2026-10-19"[^>]*>Voltar ao planejamento<\/a>/)
-  expect(historico).toMatch(/href="\/fila\/google\?semana=2026-10-19"[^>]*>Ver planejamento<\/a>/)
+  expect(historico).toMatch(new RegExp(`href="/fila/google\\?semana=2026-10-19"[^>]*>${indicador}Voltar ao planejamento</a>`))
+  expect(historico).toMatch(new RegExp(`href="/fila/google\\?semana=2026-10-19"[^>]*>${indicador}Ver planejamento</a>`))
 })

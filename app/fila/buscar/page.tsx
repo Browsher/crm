@@ -1,5 +1,5 @@
+import { BotaoLink } from '@/src/components/ui/botao-link'
 import { randomUUID } from 'node:crypto'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { exigir } from '@/src/server/autenticacao/guarda'
 import { assistenteIaDisponivel } from '@/src/server/assistente-ia'
@@ -12,7 +12,6 @@ import { BuscaPainel, FiltrosBuscaPainel } from '@/src/components/crm/busca-dial
 import { ConteudoBusca, FiltrosUsadosBusca } from '../../empresas/busca/conteudo'
 import { lerAtendimentoBuscaAcao, lerDetalheBuscaAcao } from '../../empresas/busca/detalhe-acao'
 import { CabecalhoPagina } from '@/src/components/crm/cabecalho-pagina'
-import { Button } from '@/src/components/ui/button'
 import { Card } from '@/src/components/ui/card'
 import { AbasBanco } from './abas'
 import PaginaGoogle from '../google/page'
@@ -36,7 +35,7 @@ export default async function PaginaBuscar({ searchParams }: { searchParams: Pro
   const restante = Math.max(0, (limite?.limite_diario ?? 0) - (limite?.usado ?? 0))
   const bloqueado = !configurado || Boolean(limite?.pausado) || restante === 0
   return <main className={styles.pagina} style={{maxWidth:1420,marginInline:'auto'}}>
-    <CabecalhoPagina titulo="Banco de empresas" descricao="Busque novas empresas para inclusão automática na sua prospecção pessoal. O atendimento começa quando você escolher." acoes={<><Button asChild variant="outline"><Link href="/fila">Voltar às opções</Link></Button><Button asChild variant="outline"><Link href="/fila/localizar?origem=banco">Localizar todas as empresas</Link></Button></>} />
+    <CabecalhoPagina titulo="Banco de empresas" descricao="Busque novas empresas para inclusão automática na sua prospecção pessoal. O atendimento começa quando você escolher." acoes={<><BotaoLink href="/fila" variant="outline">Voltar às opções</BotaoLink><BotaoLink href="/fila/localizar?origem=banco" variant="outline">Localizar todas as empresas</BotaoLink></>} />
     {process.env.CRM_E2E === '1' && process.env.CASA_DOS_DADOS_API_KEY === 'chave-apenas-e2e' && <p className={styles.ajuda} role="note">Prévia local com dados fictícios. Consultas simuladas, sem consumo de créditos.</p>}
     <AbasBanco buscaId={busca?.id} historico={<HistoricoBuscas buscas={historico} />} buscar={
         <div className={styles.pagina}>

@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { BotaoLink } from '@/src/components/ui/botao-link'
+import { RegiaoPendente } from '@/src/components/ui/regiao-pendente'
 import { useRef, useState, useTransition, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
@@ -41,7 +42,7 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
   return <>
     {recolhido&&<div className={styles.resumo}><div><strong>Filtros da pesquisa</strong><p>{[filtros.nicho,filtros.endereco,filtros.nome,filtros.cnpj,filtros.cnae,filtros.cidade,filtros.uf].filter(Boolean).join(' · ')||'Todos os nichos e bairros'}</p></div><Button variant="outline" onClick={()=>setRecolhido(false)} aria-expanded={false} aria-controls="filtros-pessoais">Editar filtros</Button></div>}
     <form ref={formulario} id="filtros-pessoais" className={styles.formulario} hidden={recolhido} onSubmit={pesquisar}>
-      <PainelFiltros className={styles.filtros} acoes={<div className={styles.acoes}><small>Pressione Enter para pesquisar e recolher os filtros.</small><div><Button asChild variant="outline"><Link href={urlPessoal({origem:filtros.origem,disponibilidade:filtros.disponibilidade})}>Limpar filtros</Link></Button><Button type="submit" disabled={pendente}>{pendente?'Pesquisando…':'Pesquisar empresas'}</Button></div></div>}>
+      <PainelFiltros className={styles.filtros} acoes={<div className={styles.acoes}><small>Pressione Enter para pesquisar e recolher os filtros.</small><div><BotaoLink href={urlPessoal({origem:filtros.origem,disponibilidade:filtros.disponibilidade})} variant="outline">Limpar filtros</BotaoLink><Button type="submit" disabled={pendente}>{pendente?'Pesquisando…':'Pesquisar empresas'}</Button></div></div>}>
       <div className={styles.campos}>
       <input type="hidden" name="origem" value={filtros.origem||''}/>
       <div className={styles.principais}>
@@ -70,12 +71,12 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
       </section>
       </div></PainelFiltros>
     </form>
-    <section aria-labelledby={ID_TITULO_RESULTADOS} aria-busy={pendente} className={styles.resultados}>
+    <RegiaoPendente as="section" aria-labelledby={ID_TITULO_RESULTADOS} pendente={pendente} className={styles.resultados}>
       <header className={styles.cabecalho}><div><h2 id={ID_TITULO_RESULTADOS} tabIndex={-1}>Todas as minhas empresas</h2><p>{filtros.disponibilidade==='sem_interesse'?'Sem interesse · ':''}{origem}</p></div><p role="status">{dados.total} {dados.total===1?'empresa':'empresas'}</p></header>
       {dados.empresas.length===0?<EstadoVazio nivelTitulo={3} titulo="Nenhuma empresa com esses filtros" descricao="Edite os filtros ou busque novas empresas na Prospecção." acao={{rotulo:'Editar filtros',aoAcionar:()=>setRecolhido(false),variante:'outline'}}/>:<ul className={styles.cartoes}>{dados.empresas.map(e=><li key={e.id}>
         <Cartao empresa={e} filtros={filtros} bloquearRetomada={bloquearRetomada} consultaRecolhida={recolhido} />
       </li>)}</ul>}
-      {(pagina>1||pagina*20<dados.total)&&<nav aria-label="Páginas das minhas empresas" className={styles.paginacao}>{pagina>1&&<Button asChild variant="outline"><Link href={urlPessoal(filtros,pagina-1,true)}>Página anterior</Link></Button>}<span>Página {pagina}</span>{pagina*20<dados.total&&<Button asChild variant="outline"><Link href={urlPessoal(filtros,pagina+1,true)}>Próxima página</Link></Button>}</nav>}
-    </section>
+      {(pagina>1||pagina*20<dados.total)&&<nav aria-label="Páginas das minhas empresas" className={styles.paginacao}>{pagina>1&&<BotaoLink href={urlPessoal(filtros,pagina-1,true)} variant="outline">Página anterior</BotaoLink>}<span>Página {pagina}</span>{pagina*20<dados.total&&<BotaoLink href={urlPessoal(filtros,pagina+1,true)} variant="outline">Próxima página</BotaoLink>}</nav>}
+    </RegiaoPendente>
   </>
 }

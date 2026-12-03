@@ -131,6 +131,7 @@ As contagens abaixo indicam arquivos TSX não destinados a testes que importam d
 | Elemento | Base e variantes atuais | Adoção direta | Consistência observada |
 | --- | --- | --- | --- |
 | Botões | `Button`: default, destructive, outline, secondary, ghost, link; tamanhos de texto e ícone; `asChild`. | 72 arquivos | Base compartilhada ampla; alturas globais alteram o significado dos tamanhos. |
+| Botão que navega | `BotaoLink`: aparência do `Button`, `Link` e `IndicadorPendente` lido do `useLinkStatus`; `RegiaoPendente` esmaece a lista ligada aos botões de página ou semana. | Prospecção (prioridade 1), desde 02/12/2026 | Substitui `Button asChild` + `Link`; catraca em `src/retorno-de-toque.test.ts`. Prioridades 2 e 3 ainda usam o par antigo. Spec: `docs/superpowers/specs/2026-12-02-retorno-de-toque-design.md`. |
 | Campos | `Input`: tipos nativos, foco, erro e disabled por utilitários shadcn. | 21 arquivos | Não usa `.ui-control`, ao contrário de Select/Textarea; visual de somente leitura não é o mesmo. |
 | Selects | `NativeSelect` com `.ui-control`; aparência nativa. | 15 arquivos | Há uma base comum. Não há componente de select customizado instalado. |
 | Áreas de texto | `Textarea` com `.ui-control` e classes shadcn. | 6 arquivos | Critérios do Google têm outra implementação. |
@@ -201,6 +202,8 @@ O título tem destaque, grupo de origem e textos em uma linha com reticências. 
 | Menu e navegação | Links, `aria-current`, botão de menu nomeado, Sheet e link de pular ao conteúdo. | Compartilhado no shell real; galeria tem outra implementação. |
 | Movimento | Redução global de duração; abas usam `useReducedMotion`; módulos reduzem animação local. | Tratamento existente; confirmar o efeito combinado na revisão das páginas. |
 | Textos longos | `min-width:0`, quebra de texto e reticências nos cards recentes. | Estratégias diferentes adequadas ao conteúdo; testar valores extremos por contexto. |
+| Pressionado | Desde 02/12/2026: `.ui-button` e links do menu afundam (`scale(.97)`) enquanto pressionados. O realce de toque do navegador continua desligado em `globals.css`. | Vale para todos os botões; no iPhone depende do ouvinte de `touchstart` do shell. |
+| Pendente de navegação | Desde 02/12/2026: `IndicadorPendente` (Lucide `LoaderCircle`, 16 px), visível após 100 ms, parado com movimento reduzido, anuncia "Carregando". | Prospecção e menu; demais telas na fatia seguinte. |
 | Toque | Mínimos globais de 44 px para botões e controles identificados por `data-slot`. | Checkboxes/radios e textarea próprio precisam de contrato próprio. |
 
 ## Diferenças encontradas

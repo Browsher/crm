@@ -58,6 +58,13 @@ test('continuação abre a rota lateral sem perder filtros, página ou rolagem d
 })
 
 
+test('lista de resultados é região que esmaece enquanto a pesquisa ou a página troca',async()=>{
+  const div=await montar({origem:'google'})
+  const regiao=div.querySelector('section[aria-labelledby="minhas-empresas-titulo"]')
+  expect(regiao?.hasAttribute('data-regiao-pendente')).toBe(true)
+  expect(regiao!.getAttribute('aria-busy')).toBe('false')
+})
+
 test('resultado vazio explica a pesquisa e oferece editar filtros como ação local',async()=>{
   const div=await montar({origem:'google'},[],true)
   expect(div.querySelector('form')!.hidden).toBe(true)

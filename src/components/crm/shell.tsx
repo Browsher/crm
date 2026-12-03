@@ -1,10 +1,11 @@
 'use client'
 
-import { Suspense, useState, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Building2, CalendarDays, Columns3, FolderOpen, KeyRound, LayoutDashboard, LogOut, Menu, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Users, Wallet, type LucideIcon } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
+import { IndicadorDoLink } from '@/src/components/ui/botao-link'
 import { NativeSelect } from '@/src/components/ui/native-select'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/src/components/ui/sheet'
 import { TemaCrmContext, useControleTemaCrm, type TemaCrm } from './tema'
@@ -22,17 +23,45 @@ export function ShellCrm({ children, nome, papel, area }: { children: ReactNode;
   const [aberto, setAberto] = useState(false)
   const [recolhido, setRecolhido] = useState(false)
   const pathname = usePathname()
+  // Spec retorno de toque, item 4: o menu do celular não fecha no toque. Fecha
+  // quando o endereço muda, quando a navegação termina ou, se o destino é a
+  // própria tela, na hora. aria-current não serve: ele marca a área inteira.
+  const [caminhoVisto, setCaminhoVisto] = useState(pathname)
+  if (pathname !== caminhoVisto) {
+    setCaminhoVisto(pathname)
+    setAberto(false)
+  }
+  // Conta os itens pendentes (lateral e celular têm cópias de cada link). Fecha
+  // quando a contagem chega a zero, conferida depois de todos os avisos da
+  // mesma atualização: trocar de destino no meio avisa "parou" e "começou"
+  // juntos e não pode fechar o menu.
+  const navegando = useRef(0)
+  const aoMudarNavegacao = useCallback((pendente: boolean) => {
+    navegando.current = Math.max(0, navegando.current + (pendente ? 1 : -1))
+    if (!pendente) queueMicrotask(() => { if (navegando.current === 0) setAberto(false) })
+  }, [])
+  // Clique barrado (aviso de alterações não salvas) não navega: o menu fecha
+  // para o aviso não ficar por baixo dele.
+  const tocar = (href: string) => (evento: MouseEvent<HTMLAnchorElement>) => {
+    if (href === pathname || evento.defaultPrevented) setAberto(false)
+  }
+  // O Safari do iPhone só aplica :active em toque se a página ouve touchstart.
+  useEffect(() => {
+    const vazio = () => {}
+    document.addEventListener('touchstart', vazio, { passive: true })
+    return () => document.removeEventListener('touchstart', vazio)
+  }, [])
   const grupos = area === 'empresas' && pathname?.startsWith('/empresas/grupos')
   const google = area === 'empresas' && pathname?.startsWith('/empresas/google')
-  const marca = <Link href="/" className={styles.marca} aria-label="CRM"><span aria-hidden="true"><Columns3 size={21} /></span><div className={styles.nomeMarca}><strong>CRM</strong><small>Gestão comercial</small></div></Link>
+  const marca = <Link href="/" className={styles.marca} aria-label="CRM" onClick={tocar('/')}><span aria-hidden="true"><Columns3 size={21} /></span><div className={styles.nomeMarca}><strong>CRM</strong><small>Gestão comercial</small></div><IndicadorDoLink aoMudar={aoMudarNavegacao} /></Link>
   const navegacao = <>
     <p className={styles.legendaMenu}>{papel === 'gestor' ? 'Gestão' : 'Área comercial'}</p>
-    <nav aria-label="Navegação do CRM" onClick={() => setAberto(false)}>
+    <nav aria-label="Navegação do CRM">
       {(papel === 'gestor' ? gestor : vendedor).map(([href, rotulo, Icone]) => {
         const atual = google ? href === '/empresas/google' : grupos ? href === '/empresas/grupos' : href === `/${area}`
-        return <Link key={href} href={href} aria-current={atual ? 'page' : undefined} title={rotulo}><Icone size={18} aria-hidden="true" /><span className={styles.rotuloMenu}>{rotulo}</span></Link>
+        return <Link key={href} href={href} aria-current={atual ? 'page' : undefined} title={rotulo} onClick={tocar(href)}><Icone size={18} aria-hidden="true" /><span className={styles.rotuloMenu}>{rotulo}</span><IndicadorDoLink aoMudar={aoMudarNavegacao} /></Link>
       })}
-      <Link href="/trocar-senha" title="Trocar senha"><KeyRound size={18} aria-hidden="true" /><span className={styles.rotuloMenu}>Trocar senha</span></Link>
+      <Link href="/trocar-senha" title="Trocar senha" onClick={tocar('/trocar-senha')}><KeyRound size={18} aria-hidden="true" /><span className={styles.rotuloMenu}>Trocar senha</span><IndicadorDoLink aoMudar={aoMudarNavegacao} /></Link>
     </nav>
     <FormularioSair className={styles.saida} icone={<LogOut size={18} aria-hidden="true" />} rotulo={styles.rotuloMenu} />
   </>
