@@ -9,7 +9,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
-from test_suporte import coletor, SCRIPT
+from test_suporte import coletor, read_text_released, SCRIPT
 
 
 class CampaignFlow(unittest.TestCase):
@@ -112,6 +112,27 @@ except RuntimeError as error:
 """
 
 
+class ReadAfterReplace(unittest.TestCase):
+    def test_retries_while_windows_still_denies_the_replaced_file(self):
+        path = Path("ready")
+        answers = iter([PermissionError(13, "Permission denied"), PermissionError(13, "Permission denied"), "locked"])
+        def read_text(self, encoding=None):
+            answer = next(answers)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        with patch.object(Path, "read_text", read_text), patch("time.sleep"):
+            self.assertEqual(read_text_released(path, timeout=5), "locked")
+
+    def test_gives_up_after_the_deadline(self):
+        def read_text(self, encoding=None):
+            raise PermissionError(13, "Permission denied")
+        clock = iter([0, 1, 2, 6])
+        with patch.object(Path, "read_text", read_text), patch("time.sleep"), patch("time.monotonic", lambda: next(clock)):
+            with self.assertRaises(PermissionError):
+                read_text_released(Path("ready"), timeout=5)
+
+
 class CampaignLockProcesses(unittest.TestCase):
     def check_release(self, mode):
         with tempfile.TemporaryDirectory(dir=SCRIPT.parent, prefix="_lock_") as temp:
@@ -134,7 +155,7 @@ class CampaignLockProcesses(unittest.TestCase):
                         owner.kill()
                     stdout, stderr = owner.communicate(timeout=10)
                     self.fail("Owner did not acquire the lock: " + stdout + stderr)
-                self.assertEqual(ready.read_text(encoding="utf-8"), "locked")
+                self.assertEqual(read_text_released(ready, timeout=10), "locked")
                 self.assertIsNone(owner.poll())
                 lock = state.with_suffix(".lock")
                 self.assertTrue(lock.is_file())
