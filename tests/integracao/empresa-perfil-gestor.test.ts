@@ -40,8 +40,8 @@ test('responsável sem venda fica em atendimento; agenda vem do ponteiro, sem gr
   await banco.sql("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) VALUES($1,$2,'legado')",[id,vendedor])
   await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [id, vendedor])
   await banco.sql(`INSERT INTO contato(id,empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES
-    ('00000000-0000-4000-8000-000000000001',$1,'interessado','Antigo',CURRENT_DATE-1),
-    ('00000000-0000-4000-8000-000000000002',$1,'acompanhamento','Telefonar',CURRENT_DATE+1)`, [id])
+    ('00000000-0000-4000-8000-000000000001',$1,'interessado','Antigo',(now() AT TIME ZONE 'America/Sao_Paulo')::date-1),
+    ('00000000-0000-4000-8000-000000000002',$1,'acompanhamento','Telefonar',(now() AT TIME ZONE 'America/Sao_Paulo')::date+1)`, [id])
   await banco.sql("UPDATE empresa_vinculo SET agenda_contato_id='00000000-0000-4000-8000-000000000001' WHERE empresa_id=$1",[id])
   const r = await lerPerfilEmpresa(gestor, id)
   expect(r).toMatchObject({ responsavel: 'Vendedor', responsavelAtivo: true, situacao: 'atendimento', proximoPasso: 'Antigo' })

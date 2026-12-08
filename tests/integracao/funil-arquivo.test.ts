@@ -118,7 +118,7 @@ test('reenvios concorrentes devolvem um ciclo novo, preservam o histórico e nã
 
 test('venda e arquivo legado excluem arquivo do Funil mesmo com registro positivo vigente', async () => {
   const abertura = await abrir('Cliente legado')
-  await banco.sql('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,1000,$3)',
+  await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,1000,$3)",
     [abertura.empresaId, vendedor, randomUUID()])
   const [{ id: aberta }] = await banco.sql<{ id: string }>(
     'INSERT INTO negociacao(empresa_id,vendedor_id) VALUES($1,$2) RETURNING id', [abertura.empresaId, vendedor])

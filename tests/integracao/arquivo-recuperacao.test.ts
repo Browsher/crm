@@ -31,8 +31,8 @@ test('backup do CLI recupera campos e auditoria em clone isolado, preservando co
       await cliente.query("SELECT set_config('app.usuario_id',$1,true)", [c.vendedorId])
       await cliente.query('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [venda,c.vendedorId])
       await cliente.query("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) VALUES($1,$2,'legado')", [venda,c.vendedorId])
-      await cliente.query('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave,observacao) VALUES($1,$2,CURRENT_DATE,23456,$3,\'Venda sintética original\')', [venda,c.vendedorId,randomUUID()])
-      const contato = (await cliente.query<{ id: string }>("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Contato sintético original','Retorno sintético original',CURRENT_DATE) RETURNING id", [c.empresaId])).rows[0].id
+      await cliente.query("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave,observacao) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,23456,$3,'Venda sintética original')", [venda,c.vendedorId,randomUUID()])
+      const contato = (await cliente.query<{ id: string }>("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Contato sintético original','Retorno sintético original',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [c.empresaId])).rows[0].id
       await cliente.query('UPDATE empresa_vinculo SET agenda_contato_id=$2 WHERE empresa_id=$1', [c.empresaId,contato])
       await cliente.query('INSERT INTO negociacao(empresa_id,vendedor_id) VALUES($1,$2)', [c.empresaId,c.vendedorId])
       await cliente.query("INSERT INTO empresa_vinculo_pendencia(empresa_id,motivo,candidatos,evidencias) VALUES($1,'sem_evidencia',$2,'{\"teste\":\"recuperacao\"}')", [pendencia,[c.vendedorId]])
