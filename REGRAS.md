@@ -499,4 +499,34 @@ escrever SQL inválido. Afirmação falsa que leve a prosa continua passando.
 
 ---
 
+## R-023 — Data civil em teste é a de São Paulo, não `CURRENT_DATE`
+
+O que aconteceu: ao validar o PR #99, dois testes de venda falharam às 21h de
+Brasília, e falharam igual sem a mudança. Os testes mandavam `CURRENT_DATE`
+como data da venda. O container e a Railway rodam em UTC, e o banco decide
+"hoje" no fuso de São Paulo (`docs/db/0017.md`). Das 21h à meia-noite a data
+UTC já virou e a de São Paulo não: `carteira_venda_registrar` e
+`funil_venda_registrar` recusam a venda como data futura, com razão. Fora
+dessa janela tudo passa. Eram 27 ocorrências em `tests/integracao` e
+`tests/e2e`.
+
+A regra: em teste, "hoje" é `(now() AT TIME ZONE 'America/Sao_Paulo')::date`,
+a mesma expressão do banco. Nunca `CURRENT_DATE`, `now()::date` ou
+`current_timestamp::date`.
+
+Para reproduzir a janela a qualquer hora, adiante o fuso da sessão (o
+`node-postgres` lê `PGOPTIONS`):
+`PGOPTIONS="-c TimeZone=Pacific/Kiritimati" npm run test:integracao`.
+O efeito colateral conhecido: teste que compara o texto de um `timestamptz`
+também muda, porque o texto sai no fuso da sessão. Hoje é só
+`carrossel-empresas-banco`, e essa falha não vem do relógio.
+
+Tipo: catraca. Eu não perceberia sozinho: a falha só aparece três horas por
+dia, e a CI que roda nesse horário parece instável. Onde:
+`src/data-civil-testes.test.ts` procura as três grafias em `tests/integracao`
+e `tests/e2e`. O limite, escrito no próprio teste: data UTC montada de outro
+jeito (`date_trunc` sem fuso, `toISOString()` sobre `new Date()`) passa.
+
+---
+
 <!-- próximas regras aqui -->
