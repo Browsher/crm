@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { lerTelefonesNegociacao, lerFunil, contarSemInteresse } from './consulta'
+import { lerTelefonesNegociacao, lerFunil, lerNegociacao, contarSemInteresse } from './consulta'
 const resumos=vi.hoisted(()=>({ler:vi.fn()}))
 vi.mock('@/src/server/atendimento/consulta',()=>({lerResumosEmpresas:resumos.ler}))
 let linhas: unknown[] = []
@@ -22,4 +22,21 @@ test('Funil enriquece em lotes de até100 e total não lê arquivo completo',asy
  expect(resumos.ler.mock.calls.map(c=>c[1].length)).toEqual([100,1])
  linhas=[{permitido:true,total:24}];expect(await contarSemInteresse('eu')).toEqual({ok:true,total:24})
  linhas=[{permitido:false,total:0}];expect(await contarSemInteresse('eu')).toEqual({ok:false,motivo:'sem_permissao'})
+})
+
+// Spec do Funil: o telefone fica no fluxo de atendimento (lerTelefonesNegociacao), sem
+// ampliar a exposição no resumo. O resumo da 0064 traz telefones; o quadro e o detalhe não os repassam.
+test('quadro e detalhe do Funil não levam telefones, contato nem selo do resumo', async () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  resumos.ler.mockResolvedValue({ ok: true, empresas: [{ id, versao: 3, situacao: 'primeiro_contato', negociacaoId: id, telefones: ['11977778888'], contatoNome: 'Maria', whatsappConfirmado: '11977778888' }] })
+  linhas = [{ id, empresaId: id, nome: 'Empresa', cidade: null, etapa: 'primeiro_contato', versao: 3 }]
+  const [cartao] = await lerFunil('eu')
+  linhas = [{ detalhe: { id, empresaId: id, nome: 'Empresa', etapa: 'primeiro_contato', historico: [] } }]
+  const detalhe = await lerNegociacao('eu', id)
+  for (const empresa of [cartao.empresa, detalhe!.empresa]) {
+    expect(empresa).toMatchObject({ id, versao: 3 })
+    expect(JSON.stringify(empresa)).not.toContain('11977778888')
+    expect(empresa).not.toHaveProperty('contatoNome')
+    expect(empresa).not.toHaveProperty('whatsappConfirmado')
+  }
 })
