@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { act } from 'react'
+import { act, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 const push=vi.fn()
-vi.mock('next/navigation',()=>({useRouter:()=>({push})}))
+const refresh=vi.hoisted(()=>vi.fn())
+const iniciar=vi.hoisted(()=>vi.fn())
+const caminho=vi.hoisted(()=>({atual:'/fila/localizar'}))
+vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh}),usePathname:()=>caminho.atual}))
+vi.mock('../atendimento/acoes',()=>({iniciarAtendimentoAcao:iniciar,retomarAtendimentoAcao:iniciar}))
 vi.mock('./reservar',()=>({Reservar:()=> <button>Reservar para ligar</button>}))
 import { LocalizarPessoal } from './pessoal'
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
@@ -11,7 +15,7 @@ import type { ConsultaAtendimentoPessoal } from '@/src/server/prospeccao-pessoal
 type EmpresaPessoal = ConsultaAtendimentoPessoal['empresas'][number]
 const dados={empresas:[],total:0,nichos:['Armarinhos','Brinquedos'],bairros:['Brás · São Paulo/SP']}
 const limpar:(()=>void)[]=[]
-afterEach(()=>{limpar.splice(0).forEach(f=>f());push.mockClear()})
+afterEach(()=>{limpar.splice(0).forEach(f=>f());push.mockClear();refresh.mockClear();iniciar.mockReset();sessionStorage.clear();caminho.atual='/fila/localizar'})
 async function montar(filtros:FiltrosPessoais={origem:'google'},empresas:EmpresaPessoal[]=[],recolhido=false){
   const div=document.createElement('div');document.body.append(div)
   const root=createRoot(div)
@@ -89,3 +93,93 @@ test('resultado vazio explica a pesquisa e oferece editar filtros como ação lo
   await act(async()=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})))
   expect(push.mock.calls[0][0]).toContain('disponibilidade=sem_interesse')
  })
+
+function empresaPessoal(id:string,situacao:string,extra:Partial<EmpresaPessoal>={}):EmpresaPessoal {
+  return {id,nome:'Empresa '+id,cnpj:null,cnae:null,cep:null,porte:null,abertura:null,bairro:null,cidade:null,uf:null,origens:['banco'],nichos:[],regioes:[],entrada:'2026-10-23T12:00:00Z',situacao,referencia:{tipo:'cadastro',empresaId:id},versao:2,atividade:null,recebidaEm:null,negociacaoId:null,...extra} as EmpresaPessoal
+}
+const filtrosPagina={origem:'banco',pagina:'1'}
+const consultaPagina='/fila/localizar?origem=banco&pagina=1&pesquisado=1'
+function palco(){
+  const div=document.createElement('div');document.body.append(div)
+  const root=createRoot(div)
+  limpar.push(()=>{act(()=>root.unmount());div.remove()})
+  const mostrar=async(empresas:EmpresaPessoal[],total=empresas.length,filtros:FiltrosPessoais=filtrosPagina)=>act(async()=>root.render(<StrictMode><LocalizarPessoal filtros={filtros} dados={{...dados,empresas,total}} recolhido/></StrictMode>))
+  return {div,mostrar}
+}
+const botao=(div:HTMLElement,nome:string)=>[...div.querySelectorAll('button')].find(b=>b.textContent===nome)
+
+test('pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Continuar relê a página',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:{texto:'Aurora foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  const {div,mostrar}=palco()
+  const lista=[empresaPessoal('a','atendimento')]
+  await mostrar(lista)
+  expect(div.textContent).toContain('Fim desta página')
+  expect(div.textContent).toContain('Aurora foi para o Funil.')
+  const abrir=[...div.querySelectorAll('a')].find(a=>a.textContent==='Abrir')!
+  expect(abrir.getAttribute('href')).toBe('/funil?negociacao=n1')
+  expect(sessionStorage.getItem('crm:proxima-localizar:v1')).toBeNull()
+  await act(async()=>botao(div,'Continuar')!.click())
+  expect(refresh).toHaveBeenCalledOnce()
+  await mostrar([...lista])
+  expect(div.textContent).not.toContain('Fim desta página')
+  expect(push).not.toHaveBeenCalled()
+})
+
+test('Continuar segue para a página seguinte só quando a página relida não tem card de atendimento',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:null}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','atendimento')],45)
+  await act(async()=>botao(div,'Continuar')!.click())
+  await mostrar([empresaPessoal('s','sem_interesse')],45)
+  expect(push).toHaveBeenCalledExactlyOnceWith('/fila/localizar?origem=banco&pagina=2&pesquisado=1')
+})
+
+test('pedido com próxima nesta página inicia o card uma vez, e refresh ou nova leitura não repetem',async()=>{
+  iniciar.mockResolvedValue({ok:true,versao:3,repetida:false,leituraDestino:{ok:true,destino:{tipo:'atendimento',empresaId:'b'}}})
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
+  const {div,mostrar}=palco()
+  const lista=[empresaPessoal('a','atendimento'),empresaPessoal('b','a_contatar'),empresaPessoal('c','a_contatar')]
+  await mostrar(lista)
+  expect(iniciar).toHaveBeenCalledOnce()
+  expect(Object.fromEntries(iniciar.mock.calls[0][0]).id).toBe('b')
+  expect(push).toHaveBeenCalledExactlyOnceWith('/fila/localizar/atendimento/b?origem=banco&pagina=1&pesquisado=1',{scroll:false})
+  const ordem=JSON.parse(sessionStorage.getItem('crm:ordem-localizar:v1')!)
+  expect(ordem).toEqual({consulta:consultaPagina,itens:[{empresaId:'a',tipo:'continuar'},{empresaId:'b',tipo:'iniciar'},{empresaId:'c',tipo:'iniciar'}],aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'},avisoPara:'b'})
+  expect(div.textContent).not.toContain('Fim desta página')
+  await mostrar([...lista])
+  await mostrar([...lista])
+  expect(iniciar).toHaveBeenCalledOnce()
+})
+
+test('pedido só é lido com a lista de volta na consulta, não com o painel aberto',async()=>{
+  caminho.atual='/fila/localizar/atendimento/a'
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:null}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','atendimento')])
+  expect(div.textContent).not.toContain('Fim desta página')
+  expect(sessionStorage.getItem('crm:proxima-localizar:v1')).not.toBeNull()
+  caminho.atual='/fila/localizar'
+  await mostrar([empresaPessoal('a','atendimento')])
+  expect(div.textContent).toContain('Fim desta página')
+})
+
+test('próxima que saiu da página não inicia nada e mostra só o aviso',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'sumiu',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'})])
+  expect(iniciar).not.toHaveBeenCalled()
+  expect(div.textContent).toContain('Empresa a foi para o Funil.')
+  expect(div.textContent).not.toContain('Fim desta página')
+  await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'}),empresaPessoal('sumiu','a_contatar')])
+  expect(iniciar).not.toHaveBeenCalled()
+})
+
+test('clique em Iniciar no card guarda a ordem desta página antes de abrir o painel',async()=>{
+  iniciar.mockResolvedValue({ok:true,versao:3,repetida:false,leituraDestino:{ok:true,destino:{tipo:'atendimento',empresaId:'b'}}})
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','sem_interesse'),empresaPessoal('b','a_contatar'),empresaPessoal('c','atendimento')])
+  const card=[...div.querySelectorAll('li')][1]
+  await act(async()=>[...card.querySelectorAll('button')].find(b=>b.textContent==='Iniciar atendimento')!.click())
+  expect(JSON.parse(sessionStorage.getItem('crm:ordem-localizar:v1')!)).toEqual({consulta:consultaPagina,itens:[{empresaId:'b',tipo:'iniciar'},{empresaId:'c',tipo:'continuar'}]})
+  expect(push).toHaveBeenCalledWith('/fila/localizar/atendimento/b?origem=banco&pagina=1&pesquisado=1',{scroll:false})
+})

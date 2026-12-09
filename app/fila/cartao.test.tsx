@@ -8,7 +8,9 @@ const refresh=vi.hoisted(()=>vi.fn())
 vi.mock('./atendimento/acoes',()=>({iniciarAtendimentoAcao:iniciar,retomarAtendimentoAcao:iniciar}))
 vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh})}))
 vi.mock('@/src/components/crm/empresa-dialogo',()=>({EmpresaDialogo:({aoFechar}:{aoFechar:()=>void})=><div role="dialog"><button onClick={aoFechar}>Fechar</button></div>}))
+import { StrictMode } from 'react'
 import { Cartao } from './cartao'
+import { ContextoOrdemLocalizar, type ContextoOrdem } from './localizar/proxima'
 import type { ResumoEmpresa } from '@/src/lib/empresa-visual'
 const empresa:ResumoEmpresa={referencia:{tipo:'cadastro',empresaId:'A'},id:'A',nome:'Aurora',cnpj:null,cnae:null,atividade:null,bairro:null,cidade:null,uf:null,origens:['google'],recebidaEm:null,situacao:'a_contatar',versao:2,negociacaoId:null}
 let root:ReturnType<typeof createRoot>,host:HTMLDivElement
@@ -176,4 +178,62 @@ test.each([['sem_interesse','Retomar atendimento'],['a_contatar','Iniciar atendi
  expect(sessionStorage.getItem('crm:acao-empresa:v1:A')).toBe(JSON.stringify(comando))
  const link=host.querySelector<HTMLAnchorElement>('a[href*="/fila/localizar"]')
  expect(link).not.toBeNull();expect(link?.textContent).toContain('Confirmar')
+})
+
+const filtrosLocalizar = { origem: 'banco', pagina: '2' } as const
+type Iniciar = (aviso: { texto: string; href: string } | null) => void
+function contextoLocalizar() {
+  const cartoes = new Map<string, Iniciar>()
+  const contexto: ContextoOrdem = {
+    guardarOrdem: vi.fn(),
+    registrarProxima: vi.fn((id: string, iniciarProxima: Iniciar) => {
+      cartoes.set(id, iniciarProxima)
+      return () => { if (cartoes.get(id) === iniciarProxima) cartoes.delete(id) }
+    }),
+  }
+  return { contexto, cartoes }
+}
+async function montarNaLocalizar(e: ResumoEmpresa, contexto: ContextoOrdem) {
+  await act(async () => root.render(<StrictMode><ContextoOrdemLocalizar.Provider value={contexto}><Cartao empresa={e} filtros={filtrosLocalizar} consultaRecolhida /></ContextoOrdemLocalizar.Provider></StrictMode>))
+}
+test('pedido de próxima para este card inicia pelo mesmo comando uma vez, em StrictMode, e abre o painel com o aviso', async () => {
+  const aviso = { texto: 'Bravo foi para o Funil.', href: '/funil?negociacao=n1' }
+  const { contexto, cartoes } = contextoLocalizar()
+  iniciar.mockResolvedValueOnce({ ok: true, versao: 3, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'atendimento', empresaId: 'A' } } })
+  await montarNaLocalizar(empresa, contexto)
+  expect(iniciar).not.toHaveBeenCalled()
+  await act(async () => cartoes.get('A')!(aviso))
+  expect(iniciar).toHaveBeenCalledOnce()
+  expect(Object.fromEntries(iniciar.mock.calls[0][0])).toMatchObject({ id: 'A', versao: '2' })
+  expect(contexto.guardarOrdem).toHaveBeenCalledExactlyOnceWith(aviso, 'A')
+  expect(push).toHaveBeenCalledExactlyOnceWith('/fila/localizar/atendimento/A?origem=banco&pagina=2&pesquisado=1', { scroll: false })
+  expect(sessionStorage.getItem('crm:acao-empresa:v1:A')).toBeNull()
+})
+test('pedido de próxima para empresa que mudou não inicia nada e avisa no card', async () => {
+  const { contexto, cartoes } = contextoLocalizar()
+  await montarNaLocalizar({ ...empresa, situacao: 'em_negociacao', negociacaoId: 'n9' }, contexto)
+  await act(async () => cartoes.get('A')!(null))
+  expect(iniciar).not.toHaveBeenCalled()
+  expect(push).not.toHaveBeenCalled()
+  expect(host.querySelector('[role=alert]')?.textContent).toBe('Esta empresa não está mais disponível para atendimento.')
+})
+test('pedido de próxima em atendimento só abre o painel, e o card sai do registro ao desmontar', async () => {
+  const { contexto, cartoes } = contextoLocalizar()
+  await montarNaLocalizar({ ...empresa, situacao: 'atendimento' }, contexto)
+  await act(async () => cartoes.get('A')!(null))
+  expect(iniciar).not.toHaveBeenCalled()
+  expect(contexto.guardarOrdem).toHaveBeenCalledExactlyOnceWith(null, 'A')
+  expect(push).toHaveBeenCalledExactlyOnceWith('/fila/localizar/atendimento/A?origem=banco&pagina=2&pesquisado=1', { scroll: false })
+  await act(async () => root.render(null))
+  expect(cartoes.has('A')).toBe(false)
+})
+test('clique que abre o painel lateral guarda a ordem antes de navegar', async () => {
+  const ordem: string[] = []
+  push.mockImplementationOnce(() => { ordem.push('push') })
+  const { contexto } = contextoLocalizar()
+  vi.mocked(contexto.guardarOrdem).mockImplementation(() => { ordem.push('ordem') })
+  await montarNaLocalizar({ ...empresa, situacao: 'atendimento' }, contexto)
+  await clicar('Continuar atendimento')
+  expect(ordem).toEqual(['ordem', 'push'])
+  expect(contexto.guardarOrdem).toHaveBeenCalledWith(null, 'A')
 })

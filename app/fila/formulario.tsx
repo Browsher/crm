@@ -11,6 +11,7 @@ import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
 import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { Cartao } from './cartao'
 import { useRascunhos } from './rascunhos'
+import { avisoDoDestino, type AvisoDestino } from './localizar/proxima'
 
 export type PropsFormulario = {
   empresa: ResumoEmpresa
@@ -23,6 +24,8 @@ export type PropsFormulario = {
     aoSalvar: (navegar?: () => void) => void
     aoMudarEnvio: (pendente: boolean) => void
     aoCancelar: () => void
+    // Só o painel da Localizar empresas: "Registrar e próxima" fica na lista em vez de ir ao destino.
+    aoSalvarEProxima?: (aviso: AvisoDestino | null) => void
   }
 }
 
@@ -48,6 +51,10 @@ export function Formulario({ empresa, fase, contatos, filtros, lateral }: PropsF
     if (!confirmacao.ok) return
     rascunhos.limpar(empresaId, confirmacao.rascunho)
     const destino = confirmacao.leituraDestino?.ok ? confirmacao.leituraDestino.destino : null
+    if (confirmacao.seguir && lateral?.aoSalvarEProxima) {
+      lateral.aoSalvarEProxima(destino?.tipo === 'funil' || destino?.tipo === 'sem_interesse' ? avisoDoDestino(empresa.nome, destino, filtros) : null)
+      return
+    }
     const navegar = destino?.tipo === 'funil' ? () => router.replace('/funil?negociacao=' + encodeURIComponent(destino.negociacaoId))
       : destino?.tipo === 'sem_interesse' ? () => router.replace(urlPessoal({ ...filtros, disponibilidade: 'sem_interesse' }, 1)) : undefined
     if (lateral) lateral.aoSalvar(navegar)
@@ -63,6 +70,7 @@ export function Formulario({ empresa, fase, contatos, filtros, lateral }: PropsF
         lateral?.aoEditar(valor)
       }}
       onSaved={concluir} onPendingChange={lateral?.aoMudarEnvio} onCancel={lateral?.aoCancelar}
+      rotuloSeguir={lateral?.aoSalvarEProxima ? 'Registrar e próxima' : undefined}
       destinoAcoes={lateral?.destinoAcoes} /></section>}
     <LinhaDoTempo contatos={contatos} />
   </div>

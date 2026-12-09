@@ -21,7 +21,7 @@ vi.mock('@/src/features/contato/formulario', async importar => {
   return { FormularioContato: (props: ComponentProps<typeof real.FormularioContato>) => editorReal.ativo ? <real.FormularioContato {...props} /> : <>
     <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:''})}>Editar rascunho de teste</button>
     <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''})}>Reverter rascunho de teste</button>
-    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
+    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
     <button onClick={props.onCancel}>Cancelar</button>
   </> }
 })

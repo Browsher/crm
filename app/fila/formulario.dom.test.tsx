@@ -2,9 +2,11 @@
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect,test,vi } from 'vitest'
-vi.mock('next/navigation',()=>({useRouter:()=>({replace:vi.fn()})}))
+const replace=vi.hoisted(()=>vi.fn())
+const resposta=vi.hoisted(()=>({destino:{tipo:'funil',negociacaoId:'n1'} as unknown}))
+vi.mock('next/navigation',()=>({useRouter:()=>({replace})}))
 vi.mock('./cartao',()=>({Cartao:()=>null}))
-vi.mock('@/src/features/contato/formulario',()=>({FormularioContato:({rascunho,onDraftChange,onSaved,empresaId}:{rascunho?:{nota:string};onDraftChange:(v:unknown)=>void;onSaved:(id:string,r:unknown)=>void;empresaId:string})=><div><p>{rascunho?.nota}</p><button onClick={()=>onDraftChange({tipo:'nao_liguei',nota:'Nota '+empresaId,proximoPasso:'',proximoPassoData:''})}>Anotar</button><button onClick={()=>onSaved(empresaId,{ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:{tipo:'permanecer'}},chave:'confirmada',rascunho})}>Salvar</button></div>}))
+vi.mock('@/src/features/contato/formulario',()=>({FormularioContato:({rascunho,onDraftChange,onSaved,empresaId,rotuloSeguir}:{rascunho?:{nota:string};onDraftChange:(v:unknown)=>void;onSaved:(id:string,r:unknown)=>void;empresaId:string;rotuloSeguir?:string})=><div><p>{rascunho?.nota}</p><button onClick={()=>onDraftChange({tipo:'nao_liguei',nota:'Nota '+empresaId,proximoPasso:'',proximoPassoData:''})}>Anotar</button><button onClick={()=>onSaved(empresaId,{ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:{tipo:'permanecer'}},chave:'confirmada',rascunho})}>Salvar</button>{rotuloSeguir&&<button onClick={()=>onSaved(empresaId,{ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:resposta.destino},chave:'confirmada',rascunho,seguir:true})}>{rotuloSeguir}</button>}<button onClick={()=>onSaved(empresaId,{ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:resposta.destino},chave:'confirmada',rascunho,seguir:false})}>Registrar com destino</button></div>}))
 vi.mock('@/src/features/contato/linha-do-tempo',()=>({LinhaDoTempo:()=><div data-testid="linha"/>}))
 import { Formulario } from './formulario'
 import { RascunhosProvider } from './rascunhos'
@@ -67,4 +69,32 @@ test('a nota é cortada em 140 caracteres com reticências e nota curta fica sem
   const exata='c'.repeat(140)
   const n=montar(base2,[contato(exata)],true);await n.pronto
   try {expect(n.host.textContent).toContain(exata);expect(n.host.textContent).not.toContain('…')} finally {await n.fechar()}
+})
+
+test('Registrar e próxima só aparece com aoSalvarEProxima e entrega o aviso do destino sem navegar',async()=>{
+  const aoSalvar=vi.fn(),aoSalvarEProxima=vi.fn()
+  const clicar=async(host:HTMLElement,nome:string)=>act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent===nome)!.click())
+  const sem=montar(base2,[],true);await sem.pronto
+  try {expect(sem.host.textContent).not.toContain('Registrar e próxima')} finally {await sem.fechar()}
+  const host=document.createElement('div');document.body.append(host);const root=createRoot(host)
+  const filtros={origem:'google',pagina:'3'}
+  try {
+    await act(async()=>root.render(<RascunhosProvider><Formulario empresa={{...base2,nome:'SANTA SECURITY'}} fase="inicial" filtros={filtros} contatos={[]} lateral={{...lateral,aoSalvar,aoSalvarEProxima}}/></RascunhosProvider>))
+    resposta.destino={tipo:'funil',negociacaoId:'n1'}
+    await clicar(host,'Registrar e próxima')
+    expect(aoSalvarEProxima).toHaveBeenCalledExactlyOnceWith({texto:'SANTA SECURITY foi para o Funil.',href:'/funil?negociacao=n1'})
+    expect(aoSalvar).not.toHaveBeenCalled();expect(replace).not.toHaveBeenCalled()
+    resposta.destino={tipo:'sem_interesse'}
+    await clicar(host,'Registrar e próxima')
+    expect(aoSalvarEProxima).toHaveBeenLastCalledWith({texto:'SANTA SECURITY foi para Sem interesse.',href:'/fila/localizar?origem=google&disponibilidade=sem_interesse&pagina=1'})
+    resposta.destino={tipo:'permanecer'}
+    await clicar(host,'Registrar e próxima')
+    expect(aoSalvarEProxima).toHaveBeenLastCalledWith(null)
+    resposta.destino={tipo:'funil',negociacaoId:'n2'}
+    await clicar(host,'Registrar com destino')
+    expect(aoSalvarEProxima).toHaveBeenCalledTimes(3)
+    expect(aoSalvar).toHaveBeenCalledOnce()
+    aoSalvar.mock.calls[0][0]()
+    expect(replace).toHaveBeenCalledWith('/funil?negociacao=n2')
+  } finally {await act(async()=>root.unmount());host.remove();replace.mockClear()}
 })

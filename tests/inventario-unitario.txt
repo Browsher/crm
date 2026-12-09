@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2226
+# Total: 2248
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -175,8 +175,12 @@ app/fila/buscar/resultados.test.tsx :: lista já criada mostra inclusão automá
 app/fila/buscar/resultados.test.tsx :: pausa impede selecionar resultado mesmo quando há telefone válido
 app/fila/cartao.test.tsx :: abrir carteira conserva filtros locais após confirmar comando desconhecido
 app/fila/cartao.test.tsx :: carteira ignora destino externo e conserva destino canônico
+app/fila/cartao.test.tsx :: clique que abre o painel lateral guarda a ordem antes de navegar
 app/fila/cartao.test.tsx :: continuar conserva filtros e snapshot sem vínculo não ganha comando
 app/fila/cartao.test.tsx :: início perdido repete mesma chave/versão mesmo após remount, depois abre empresa explícita
+app/fila/cartao.test.tsx :: pedido de próxima em atendimento só abre o painel, e o card sai do registro ao desmontar
+app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou não inicia nada e avisa no card
+app/fila/cartao.test.tsx :: pedido de próxima para este card inicia pelo mesmo comando uma vez, em StrictMode, e abre o painel com o aviso
 app/fila/cartao.test.tsx :: recusa temporária de autorização não abandona chave de início desconhecido
 app/fila/cartao.test.tsx :: resposta de início perdida é confirmada mesmo quando a leitura já mostra atendimento
 app/fila/cartao.test.tsx :: Ver empresa usa diálogo informativo, fechar não inicia nem navega
@@ -189,6 +193,7 @@ app/fila/formulario.dom.test.tsx :: a nota é cortada em 140 caracteres com reti
 app/fila/formulario.dom.test.tsx :: painel lateral esconde telefones quando a empresa está indisponível ou arquivada
 app/fila/formulario.dom.test.tsx :: painel mostra telefones, última nota, formulário e histórico nessa ordem
 app/fila/formulario.dom.test.tsx :: provider preserva duas empresas ao navegar e limpa somente a empresa salva
+app/fila/formulario.dom.test.tsx :: Registrar e próxima só aparece com aoSalvarEProxima e entrega o aviso do destino sem navegar
 app/fila/formulario.dom.test.tsx :: sem lateral o Formulario não renderiza telefones, mas mantém a última nota
 app/fila/formulario.test.tsx :: a_contatar não habilita registro até ação explícita
 app/fila/formulario.test.tsx :: atendimento mostra registro e histórico sem prazo ou próxima empresa
@@ -215,10 +220,24 @@ app/fila/localizar/navegacao.test.tsx :: JSON inválido, filtro alheio e destino
 app/fila/localizar/navegacao.test.tsx :: query antiga com filtros pessoais mantém origem, nicho e página
 app/fila/localizar/perfil.test.tsx :: bookmark alheio retorna entrada pessoal sem revelar nem adquirir empresa
 app/fila/localizar/perfil.test.tsx :: bookmark inequívoco autorizado mantém empresa e filtros sem aquisição
+app/fila/localizar/pessoal.dom.test.tsx :: clique em Iniciar no card guarda a ordem desta página antes de abrir o painel
+app/fila/localizar/pessoal.dom.test.tsx :: Continuar segue para a página seguinte só quando a página relida não tem card de atendimento
 app/fila/localizar/pessoal.dom.test.tsx :: Enter/submissão recolhe filtros, mantém origem e permite reabrir
 app/fila/localizar/pessoal.dom.test.tsx :: nicho limpa o bairro anterior ao consultar opções dependentes
+app/fila/localizar/pessoal.dom.test.tsx :: pedido com próxima nesta página inicia o card uma vez, e refresh ou nova leitura não repetem
+app/fila/localizar/pessoal.dom.test.tsx :: pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Continuar relê a página
+app/fila/localizar/pessoal.dom.test.tsx :: pedido só é lido com a lista de volta na consulta, não com o painel aberto
 app/fila/localizar/pessoal.dom.test.tsx :: perfil e continuação preservam filtros pessoais e a página da consulta
+app/fila/localizar/pessoal.dom.test.tsx :: próxima que saiu da página não inicia nada e mostra só o aviso
 app/fila/localizar/pessoal.dom.test.tsx :: resultado vazio explica a pesquisa e oferece editar filtros como ação local
+app/fila/localizar/proxima.test.tsx :: avisoDoDestino
+app/fila/localizar/proxima.test.tsx :: consumirPedido devolve uma vez e ignora outra consulta
+app/fila/localizar/proxima.test.tsx :: destinoContinuar fica quando ainda há acionáveis e segue só com 0 e página seguinte
+app/fila/localizar/proxima.test.tsx :: ordem guardada volta pela sessão e o aviso da abertura sai uma vez só
+app/fila/localizar/proxima.test.tsx :: ordemDaPagina guarda só iniciar e continuar, na ordem da página
+app/fila/localizar/proxima.test.tsx :: pedidoDepoisDe usa a ordem desta consulta e, sem ela, pede o fim da página
+app/fila/localizar/proxima.test.tsx :: proximaDaOrdem devolve o seguinte e null no último, sem ordem ou sem o atual
+app/fila/localizar/proxima.test.tsx :: sessão ilegível ou indisponível não quebra a ordem nem o pedido
 app/fila/localizar/registrar-visita.test.tsx :: mount registra uma vez, revalidação não repete e falha mantém aviso
 app/fila/localizar/registrar-visita.test.tsx :: resposta atrasada da empresa anterior não apaga aviso da empresa atual
 app/fila/localizar/visitas-ficha.test.tsx :: ficha autorizada monta registro de visita
@@ -810,9 +829,12 @@ src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
 src/features/contato/formulario.dom.test.tsx :: a dica acompanha os botões no destino externo
+src/features/contato/formulario.dom.test.tsx :: com rotuloSeguir, Registrar e próxima nasce desativado com a mesma dica e envia seguir
 src/features/contato/formulario.dom.test.tsx :: envio forçado sem resultado escolhido não chega ao servidor
+src/features/contato/formulario.dom.test.tsx :: falha ao registrar por Registrar e próxima não avança e mantém o rascunho
 src/features/contato/formulario.dom.test.tsx :: Prospecção abre sem resultado marcado e Registrar espera a escolha
 src/features/contato/formulario.dom.test.tsx :: rascunho sem escolha restaurado da sessão não vira erro, e o antigo com Não liguei mantém a escolha
+src/features/contato/formulario.dom.test.tsx :: Registrar continua enviando sem seguir, e sem rotuloSeguir não há segundo botão
 src/features/contato/formulario.dom.test.tsx :: tipo inicial explícito continua marcado
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta false)
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta true)

@@ -7,3 +7,4 @@
 @media(prefers-reduced-motion:reduce){.resumo,.resultados{animation:none}.mais svg{transition:none}}
 
 .principais>div{display:grid;gap:8px;align-content:start;min-width:0}
+.chegada{display:grid;gap:12px;padding:var(--card-padding);border:1px solid var(--border);border-radius:var(--radius-card);background:var(--card)}.chegada p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.fim{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}.fim h3{font-size:16px;line-height:24px;font-weight:600}

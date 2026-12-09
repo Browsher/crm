@@ -59,3 +59,45 @@ test('tipo inicial explícito continua marcado', async () => {
   expect(marcados().map(r => r.value)).toEqual(['acompanhamento'])
   expect(host.querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(false)
 })
+
+test('com rotuloSeguir, Registrar e próxima nasce desativado com a mesma dica e envia seguir', async () => {
+  const salvo = vi.fn()
+  gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } })
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={2} fase="inicial" destinoAcoes={destino} onCancel={vi.fn()} onSaved={salvo} rotuloSeguir="Registrar e próxima" />))
+  const botoes = () => [...destino.querySelectorAll<HTMLButtonElement>('button[type=submit]')]
+  const seguir = () => botoes().find(b => b.textContent === 'Registrar e próxima')!
+  expect(botoes().map(b => b.textContent)).toEqual(['Registrar', 'Registrar e próxima'])
+  expect(seguir().disabled).toBe(true)
+  expect(dica(seguir())).toBe('Escolha o que aconteceu')
+  await act(async () => host.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
+  expect(seguir().disabled).toBe(false)
+  expect(seguir().hasAttribute('aria-describedby')).toBe(false)
+  await act(async () => seguir().click())
+  expect(gravar).toHaveBeenCalledOnce()
+  expect(salvo).toHaveBeenCalledOnce()
+  expect(salvo.mock.calls[0][1].seguir).toBe(true)
+})
+
+test('Registrar continua enviando sem seguir, e sem rotuloSeguir não há segundo botão', async () => {
+  const salvo = vi.fn()
+  gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } })
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={2} fase="inicial" onSaved={salvo} rotuloSeguir="Registrar e próxima" />))
+  await act(async () => host.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
+  await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Registrar')!.click())
+  expect(salvo.mock.calls[0][1].seguir).toBe(false)
+  await act(async () => root.render(<FormularioContato empresaId="q" versao={2} fase="inicial" />))
+  expect(host.textContent).not.toContain('Registrar e próxima')
+  expect(host.querySelectorAll('button[type=submit]')).toHaveLength(1)
+})
+
+test('falha ao registrar por Registrar e próxima não avança e mantém o rascunho', async () => {
+  const salvo = vi.fn()
+  gravar.mockResolvedValue({ ok: false, erro: 'Esta empresa mudou.', motivo: 'conflito' })
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={2} fase="inicial" onSaved={salvo} rotuloSeguir="Registrar e próxima" />))
+  await act(async () => host.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
+  await act(async () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Registrar e próxima')!.click())
+  expect(gravar).toHaveBeenCalledOnce()
+  expect(salvo).not.toHaveBeenCalled()
+  expect(host.textContent).toContain('Esta empresa mudou.')
+  expect(sessionStorage.getItem('crm:contato:v1:p')).toContain('nao_atendeu')
+})

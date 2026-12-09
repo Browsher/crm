@@ -2,8 +2,8 @@
 
 import { BotaoLink } from '@/src/components/ui/botao-link'
 import { RegiaoPendente } from '@/src/components/ui/regiao-pendente'
-import { useRef, useState, useTransition, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
@@ -18,6 +18,7 @@ import { urlPessoal, type FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 
 import { useRetomadaBloqueada } from './recuperacao-retomada'
 import { ID_TITULO_RESULTADOS } from './navegacao'
+import { assinarPedido, consultaDaPagina, consumirPedido, ContextoOrdemLocalizar, destinoContinuar, guardarOrdem, interpretarPedido, lerPedidoBruto, ordemDaPagina, type AvisoDestino, type ContextoOrdem } from './proxima'
 import styles from './pessoal.module.css'
 
 type Props={filtros:FiltrosPessoais;dados:ConsultaAtendimentoPessoal;recolhido:boolean}
@@ -38,8 +39,51 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
     iniciar(()=>router.push(urlPessoal(v,1,true),{scroll:false}))
   }
   const pagina=Number(filtros.pagina||1)
+  const pathname=usePathname()
+  const consulta=consultaDaPagina(filtros)
+  // "Registrar e próxima": o pedido vale com o painel já fechado e a lista de volta nesta consulta.
+  const naConsulta=pathname==='/fila/localizar'
+  const pedidoBruto=useSyncExternalStore(assinarPedido,lerPedidoBruto,()=>null)
+  const [pedidoVisto,setPedidoVisto]=useState<string|null>(null)
+  const [chegada,setChegada]=useState<{fim:boolean;aviso:AvisoDestino|null}|null>(null)
+  if(pedidoBruto!==pedidoVisto&&(pedidoBruto===null||naConsulta)){
+    setPedidoVisto(pedidoBruto)
+    const pedido=interpretarPedido(pedidoBruto,consulta)
+    const id=pedido?.empresaId
+    // Com a próxima nesta página, o aviso vai para o painel dela. Sem próxima, ou se ela saiu
+    // da página (nada é iniciado), o aviso fica na lista.
+    if(pedido)setChegada(id&&dados.empresas.some(e=>e.id===id)?null:id===null||pedido.aviso?{fim:id===null,aviso:pedido.aviso}:null)
+  }
+  const cartoes=useRef(new Map<string,(aviso:AvisoDestino|null)=>void>())
+  // Ler e remover: Strict Mode, refresh e nova leitura não iniciam a próxima outra vez.
+  useEffect(()=>{
+    if(!naConsulta||pedidoBruto===null)return
+    const pedido=consumirPedido(consulta)
+    if(pedido?.empresaId)cartoes.current.get(pedido.empresaId)?.(pedido.aviso)
+  },[naConsulta,pedidoBruto,consulta])
+  // "Continuar" relê a mesma página; só vai à seguinte se a relida não tiver card de atendimento.
+  const [releitura,setReleitura]=useState<ConsultaAtendimentoPessoal|null>(null)
+  const [seguinte,setSeguinte]=useState<string|null>(null)
+  if(releitura&&releitura!==dados){
+    setReleitura(null);setChegada(null)
+    if(destinoContinuar(ordemDaPagina(dados.empresas,consulta).itens.length,pagina,dados.total)==='seguinte')setSeguinte(urlPessoal(filtros,pagina+1,true))
+  }
+  const seguida=useRef<string|null>(null)
+  useEffect(()=>{
+    if(!seguinte||seguida.current===seguinte)return
+    seguida.current=seguinte
+    iniciar(()=>router.push(seguinte))
+  },[seguinte,router])
+  function continuar(){setReleitura(dados);iniciar(()=>router.refresh())}
+  const ordem:ContextoOrdem={
+    guardarOrdem:(aviso,empresaId)=>guardarOrdem({...ordemDaPagina(dados.empresas,consulta),...(aviso?{aviso,avisoPara:empresaId}:{})}),
+    registrarProxima:(empresaId,iniciarProxima)=>{
+      cartoes.current.set(empresaId,iniciarProxima)
+      return ()=>{if(cartoes.current.get(empresaId)===iniciarProxima)cartoes.current.delete(empresaId)}
+    },
+  }
   const origem=filtros.origem==='google'?'Buscas no Google':filtros.origem==='banco'?'Banco de empresas':'Google e banco de empresas'
-  return <>
+  return <ContextoOrdemLocalizar.Provider value={ordem}>
     {recolhido&&<div className={styles.resumo}><div><strong>Filtros da pesquisa</strong><p>{[filtros.nicho,filtros.endereco,filtros.nome,filtros.cnpj,filtros.cnae,filtros.cidade,filtros.uf].filter(Boolean).join(' · ')||'Todos os nichos e bairros'}</p></div><Button variant="outline" onClick={()=>setRecolhido(false)} aria-expanded={false} aria-controls="filtros-pessoais">Editar filtros</Button></div>}
     <form ref={formulario} id="filtros-pessoais" className={styles.formulario} hidden={recolhido} onSubmit={pesquisar}>
       <PainelFiltros className={styles.filtros} acoes={<div className={styles.acoes}><small>Pressione Enter para pesquisar e recolher os filtros.</small><div><BotaoLink href={urlPessoal({origem:filtros.origem,disponibilidade:filtros.disponibilidade})} variant="outline">Limpar filtros</BotaoLink><Button type="submit" disabled={pendente}>{pendente?'Pesquisando…':'Pesquisar empresas'}</Button></div></div>}>
@@ -73,10 +117,14 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
     </form>
     <RegiaoPendente as="section" aria-labelledby={ID_TITULO_RESULTADOS} pendente={pendente} className={styles.resultados}>
       <header className={styles.cabecalho}><div><h2 id={ID_TITULO_RESULTADOS} tabIndex={-1}>Todas as minhas empresas</h2><p>{filtros.disponibilidade==='sem_interesse'?'Sem interesse · ':''}{origem}</p></div><p role="status">{dados.total} {dados.total===1?'empresa':'empresas'}</p></header>
+      {chegada&&<div role="status" className={styles.chegada}>
+        {chegada.aviso&&<p>{chegada.aviso.texto}<BotaoLink href={chegada.aviso.href} variant="outline" size="sm">Abrir</BotaoLink></p>}
+        {chegada.fim&&<div className={styles.fim}><h3>Fim desta página</h3><Button type="button" onClick={continuar} disabled={pendente}>Continuar</Button></div>}
+      </div>}
       {dados.empresas.length===0?<EstadoVazio nivelTitulo={3} titulo="Nenhuma empresa com esses filtros" descricao="Edite os filtros ou busque novas empresas na Prospecção." acao={{rotulo:'Editar filtros',aoAcionar:()=>setRecolhido(false),variante:'outline'}}/>:<ul className={styles.cartoes}>{dados.empresas.map(e=><li key={e.id}>
         <Cartao empresa={e} filtros={filtros} bloquearRetomada={bloquearRetomada} consultaRecolhida={recolhido} />
       </li>)}</ul>}
       {(pagina>1||pagina*20<dados.total)&&<nav aria-label="Páginas das minhas empresas" className={styles.paginacao}>{pagina>1&&<BotaoLink href={urlPessoal(filtros,pagina-1,true)} variant="outline">Página anterior</BotaoLink>}<span>Página {pagina}</span>{pagina*20<dados.total&&<BotaoLink href={urlPessoal(filtros,pagina+1,true)} variant="outline">Próxima página</BotaoLink>}</nav>}
     </RegiaoPendente>
-  </>
+  </ContextoOrdemLocalizar.Provider>
 }

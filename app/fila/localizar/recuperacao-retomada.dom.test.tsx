@@ -9,7 +9,7 @@ import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import type { ConsultaAtendimentoPessoal } from '@/src/server/prospeccao-pessoal'
 const push=vi.hoisted(()=>vi.fn())
 const refresh=vi.hoisted(()=>vi.fn())
-vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh})}))
+vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh}),usePathname:()=>'/fila/localizar'}))
 vi.mock('../atendimento/acoes',()=>({retomarAtendimentoAcao:vi.fn(),iniciarAtendimentoAcao:vi.fn()}))
 vi.mock('@/src/components/crm/empresa-dialogo',()=>({EmpresaDialogo:()=> <p>Consulta livre</p>}))
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})

@@ -1,9 +1,10 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Alert } from '@/src/components/ui/alert'
 import { Button } from '@/src/components/ui/button'
+import { BotaoLink } from '@/src/components/ui/botao-link'
 import { Dialog, DialogContent } from '@/src/components/ui/dialog'
 import { ConfirmacaoPainelCrm } from '@/src/components/crm/confirmacao-painel'
 import { ConteudoConsultaEmpresa } from '@/src/components/crm/empresa-dialogo'
@@ -15,6 +16,7 @@ import { contatoPendente, decodificarSessaoContato, descartarRascunhoContato, le
 import { rotuloSituacao } from '@/src/lib/empresa-visual'
 import { Formulario, type PropsFormulario } from '../formulario'
 import { ID_TITULO_RESULTADOS, idGatilhoAtendimento } from '../localizar/navegacao'
+import { lerOrdem, pedidoDepoisDe, pedirProxima, retirarAvisoDaOrdem } from '../localizar/proxima'
 import { useRascunhos } from '../rascunhos'
 
 function assinarEnvio(avisar: () => void) {
@@ -26,8 +28,9 @@ export type DadosPainelAtendimento = Omit<PropsFormulario, 'lateral'> & { empres
 export type LeituraPainelAtendimento = { ok: true; dados: DadosPainelAtendimento } | { ok: false; erro: string }
 
 // Com aoVoltar, a raiz do diálogo já pertence à busca.
-export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtualizacao, aoRestaurarFoco, ...dados }: DadosPainelAtendimento & {
-  aoVoltar?: () => void; aoAtualizar?: () => void; avisoAtualizacao?: ReactNode; aoRestaurarFoco?: () => void
+// comProxima: só o painel aberto pela lista da Localizar empresas oferece "Registrar e próxima".
+export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtualizacao, aoRestaurarFoco, comProxima = false, ...dados }: DadosPainelAtendimento & {
+  aoVoltar?: () => void; aoAtualizar?: () => void; avisoAtualizacao?: ReactNode; aoRestaurarFoco?: () => void; comProxima?: boolean
 }) {
   const router = useRouter()
   const tema = useTemaCrm()
@@ -47,6 +50,13 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
   const tituloDados = useRef<HTMLHeadingElement>(null)
   const rolagemEditor = useRef<number | null>(null)
   const envioPendente = useSyncExternalStore(assinarEnvio, () => contatoPendente(empresaId), () => false)
+  // O aviso de destino da empresa anterior chega pela ordem guardada na abertura e sai uma vez só.
+  const [avisoProxima] = useState(() => {
+    if (!comProxima) return null
+    const ordem = lerOrdem()
+    return ordem?.avisoPara === empresaId ? ordem.aviso ?? null : null
+  })
+  useEffect(() => { if (avisoProxima) retirarAvisoDaOrdem() }, [avisoProxima])
   const guarda = useGuardaPainelEdicao(alterado || envioPendente, pendente, () => envioEmVoo.current, saida => {
     if (typeof saida === 'function') saida()
     else if (aoVoltar) aoVoltar()
@@ -107,7 +117,7 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
               rolagemEditor.current = evento.currentTarget.closest('[data-painel-corpo]')?.scrollTop ?? 0
               setDadosAbertos(true)
             }}>Dados da empresa</Button>
-          {avisoAtualizacao}
+          {avisoAtualizacao ?? (avisoProxima && <p role="status" className="mb-4 flex flex-wrap items-center gap-2">{avisoProxima.texto}<BotaoLink href={avisoProxima.href} variant="outline" size="sm">Abrir</BotaoLink></p>)}
           {aoVoltar && !envioPendente && dados.empresa.situacao === 'a_contatar' && <Alert>Volte aos resultados e escolha Iniciar atendimento para registrar um contato.</Alert>}
           <Formulario {...dados} lateral={{
             destinoAcoes,
@@ -119,6 +129,16 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
             },
             aoMudarEnvio: mudarEnvio,
             aoCancelar: () => guarda.pedir('ficha'),
+            // Fica na Prospecção qualquer que seja o resultado: fecha o painel voltando à lista,
+            // que inicia a próxima pelo mesmo comando do card.
+            aoSalvarEProxima: comProxima ? aviso => {
+              setAlterado(false)
+              const pedido = pedidoDepoisDe(empresaId, dados.filtros, aviso)
+              guarda.concluir(() => {
+                pedirProxima(pedido)
+                router.replace(pedido.consulta, { scroll: false })
+              })
+            } : undefined,
           }} />
         </div>
         {dadosAbertos && <section className="grid gap-4">
