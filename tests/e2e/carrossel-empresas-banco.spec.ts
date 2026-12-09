@@ -34,7 +34,7 @@ test.beforeAll(async()=>{
   }
   await c.query("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) VALUES($1,$2,'banco')",[empresas[10],eu.id])
   await c.query('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)',[empresas[12],eu.id])
-  await c.query('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())',[empresas[12],eu.id])
+  await c.query("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())",[empresas[12],eu.id])
   const candidatas=Array.from({length:5},(_,i)=>dados(String(84200000000000+i),i===0?nome:`Empresa encontrada ${i} (fictícia)`,i))
   legado=(await c.query(`INSERT INTO busca_empresa(usuario_id,nome,filtros,quantidade,estado,empresas,criado_em) VALUES($1,$2,$3,5,'concluida',$4,now()+interval '30 minutes') RETURNING id`,[eu.id,grupoRecente,JSON.stringify({...filtros,quantidade:5}),JSON.stringify(candidatas)])).rows[0].id
   const google=(await c.query(`INSERT INTO empresa(razao_social,telefone) VALUES('Somente GOOGLE (fictícia)','11988887777') RETURNING id`)).rows[0].id

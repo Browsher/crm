@@ -19,7 +19,7 @@ test.beforeAll(async () => {
         await cliente.query('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)',[e.id,v.id])
         await cliente.query("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial,iniciada_em) VALUES($1,$2,'legado',now())",[e.id,v.id])
         await cliente.query("WITH g AS (INSERT INTO grupo_importacao(nome) VALUES('Origem perfil') RETURNING id) INSERT INTO grupo_importacao_empresa(grupo_id,empresa_id) SELECT id,$1 FROM g",[e.id])
-        await cliente.query('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())',[e.id,v.id])
+        await cliente.query("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())",[e.id,v.id])
         await cliente.query("SELECT set_config('app.usuario_id',$1,true)",[v.id])
         await cliente.query(`INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data)
           VALUES($1,'acompanhamento','Cliente pediu acompanhamento','Conversar sobre a proposta',(now() AT TIME ZONE 'America/Sao_Paulo')::date+$2::int)`,[e.id,i===0 ? -1 : 0])

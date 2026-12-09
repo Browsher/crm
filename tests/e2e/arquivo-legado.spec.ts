@@ -29,7 +29,7 @@ test.beforeAll(async () => {
   await banco.sql("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) VALUES($1,$2,'legado')", [empresaId,vendedor.id])
   await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [empresaId,vendedor.id])
   negociacaoId = (await banco.sql<{ id: string }>('INSERT INTO negociacao(empresa_id,vendedor_id) VALUES($1,$2) RETURNING id', [empresaId,vendedor.id]))[0].id
-  const [{ id: contato }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Contato sintético preservado','Retorno sintético original',CURRENT_DATE) RETURNING id", [empresaId])
+  const [{ id: contato }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Contato sintético preservado','Retorno sintético original',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [empresaId])
   await banco.sql('UPDATE empresa_vinculo SET agenda_contato_id=$2 WHERE empresa_id=$1', [empresaId,contato])
   const [{ m }] = await banco.sql<{ m: unknown }>('SELECT arquivo_legado_manifesto($1::uuid[]) AS m', [[grupoId]])
   await banco.sql('SELECT arquivo_legado_aplicar($1,$2)', [m,'a'.repeat(64)])

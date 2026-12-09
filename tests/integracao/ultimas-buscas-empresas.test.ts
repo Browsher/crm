@@ -12,7 +12,7 @@ beforeAll(async()=>{
  for(const [dono,estado,nome,n] of [[outro,'concluida','ALHEIA',99],[eu,'falhou','FALHOU',98],[eu,'reservada','PENDENTE',97]] as const)await banco.sql('INSERT INTO busca_empresa(usuario_id,nome,filtros,quantidade,estado,empresas) VALUES($1,$2,$3,1,$4,$5)',[dono,nome,'{}',estado,JSON.stringify([empresa(n,nome)])])
  const [e]=await banco.sql<{id:string}>('INSERT INTO empresa(cnpj,razao_social,telefone) VALUES($1,$2,$3) RETURNING id',[cnpj(5),'Nome manual preservado','11987654321'])
  await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)',[e.id,eu])
- await banco.sql('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())',[e.id,eu])
+ await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())",[e.id,eu])
 })
 afterAll(async()=>{await banco?.derrubar()})
 async function ler(usuario=eu){const anterior=process.env.DATABASE_URL;process.env.DATABASE_URL=banco.urlApp;try{return await repositorioBusca(usuario).empresasRecentes()}finally{process.env.DATABASE_URL=anterior}}
