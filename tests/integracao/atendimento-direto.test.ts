@@ -37,13 +37,13 @@ test('iniciar só marca início e mantém vínculo permanente sem responsabilida
   expect(await banco.sql('SELECT * FROM empresa_fila WHERE empresa_id=$1', [empresa])).toHaveLength(0)
   expect((await banco.sql('SELECT iniciada_em FROM empresa_vinculo WHERE empresa_id=$1', [empresa]))[0]).toMatchObject({ iniciada_em: expect.any(Date) })
 })
-test('não atendeu com ou sem próximo passo nunca abre negociação; contato e agenda são atômicos', async () => {
+test('não atendeu com ou sem próximo passo nunca abre negociação; contato sem data mantém a agenda', async () => {
   expect(await contato(empresa, 1, 'nao_atendeu', 'Ligar', '2027-03-02')).toMatchObject({ ok: true })
   const [v] = await banco.sql<{ versao: number; agenda_contato_id: string }>('SELECT * FROM empresa_vinculo WHERE empresa_id=$1', [empresa])
   expect(v.agenda_contato_id).toBeTruthy()
   expect(await contato(empresa, v.versao, 'nao_atendeu')).toMatchObject({ ok: true })
   expect(await banco.sql('SELECT * FROM negociacao WHERE empresa_id=$1', [empresa])).toHaveLength(0)
-  expect((await banco.sql('SELECT agenda_contato_id FROM empresa_vinculo WHERE empresa_id=$1', [empresa]))[0]).toEqual({ agenda_contato_id: null })
+  expect((await banco.sql('SELECT agenda_contato_id FROM empresa_vinculo WHERE empresa_id=$1', [empresa]))[0]).toEqual({ agenda_contato_id: v.agenda_contato_id })
 })
 test('replay precede versão, não duplica contato e recusa dados divergentes', async () => {
   const chave = randomUUID()

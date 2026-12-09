@@ -33,11 +33,30 @@ test.each(['nao_atendeu', 'nao_liguei'] as const)('%s devido entra em Meu dia se
   expect(carteira.ok && carteira.carteira.map(e => e.id)).not.toContain(empresa)
   expect(await banco.sql('SELECT id FROM negociacao WHERE empresa_id=$1 AND encerrada_em IS NULL', [empresa])).toEqual([])
 })
-test('futuro entra na agenda e ausência de data fica fora', async () => {
-  await registrar(1)
-  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ situacaoRetorno: 'futuro', vencido: false })
+test('futuro entra na agenda e contato só sem data fica fora', async () => {
   await registrar(null)
   expect((await agenda()).map(e => e.id)).not.toContain(empresa)
+  await registrar(1)
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ situacaoRetorno: 'futuro', vencido: false })
+})
+test.each(['nao_atendeu', 'nao_liguei', 'interessado'] as const)('%s sem data mantém o retorno pendente e contato com data o substitui', async tipo => {
+  await registrar(1)
+  const marcado = await data(1)
+  await registrar(null, tipo)
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ proximoPasso: 'Tentar novamente', proximoPassoData: marcado, situacaoRetorno: 'futuro' })
+  await registrar(3)
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ proximoPassoData: await data(3) })
+})
+test('retorno atrasado continua atrasado depois de tentativa sem data', async () => {
+  await registrar(-2)
+  await registrar(null)
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ proximoPassoData: await data(-2), situacaoRetorno: 'atrasado', vencido: true })
+})
+test('sem interesse cancela o retorno pendente', async () => {
+  await registrar(1)
+  expect(await registrarContatoDireto(vendedor, await comando(), { tipo: 'sem_interesse', nota: null, proximoPasso: null, proximoPassoData: null })).toMatchObject({ ok: true })
+  expect((await agenda()).map(e => e.id)).not.toContain(empresa)
+  expect(await banco.sql('SELECT agenda_contato_id FROM empresa_vinculo WHERE empresa_id=$1', [empresa])).toEqual([{ agenda_contato_id: null }])
 })
 test('arquivo manual e retomada não ressuscitam tarefa histórica nem inventam contato', async () => {
   await registrar(-1)

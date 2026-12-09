@@ -163,16 +163,16 @@ describe('carteira: o proximo passo derivado do contato mais recente', () => {
     expect(r.carteira[0].proximoPassoData).toBe('2027-01-01')
   })
 
-  // A decisão que evita o compromisso ressuscitado: registrar contato SEM
-  // próximo passo significa "não há próximo passo", e não "vale o anterior".
-  test('contato mais recente SEM passo apaga o passo anterior', async () => {
+  // Desde a 0063, tentativa sem próximo passo não desfaz o que foi combinado:
+  // o retorno anterior continua. Só outra data ou Sem interesse o trocam.
+  test('contato mais recente SEM passo mantém o passo combinado', async () => {
     const id = await criarEmpresaN('0181', 'Aurora')
     await assumir(vendedor, id)
     await acompanhar(vendedor, id, 'combinado', '2027-01-01')
     await acompanhar(vendedor, id, null, null)
     const r = await lerMinhasEmpresas(vendedor)
     if (!r.ok) throw new Error('esperava sucesso')
-    expect(r.carteira[0].proximoPasso).toBeNull()
+    expect(r.carteira[0]).toMatchObject({ proximoPasso: 'combinado', proximoPassoData: '2027-01-01' })
   })
 
   test('data de ontem vem como vencido; a de amanha nao', async () => {
