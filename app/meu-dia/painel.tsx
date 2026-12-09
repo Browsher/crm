@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
 import type { NegociacaoResumo } from '@/src/features/funil/consulta'
 import { nomeEmpresa } from '@/src/lib/empresa-apresentacao'
+import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { EstadoVazio } from '@/src/components/crm/estado-vazio'
 import { DadosEmpresaPainel } from '@/src/components/crm/empresa-dialogo'
 import { Button } from '@/src/components/ui/button'
@@ -28,6 +29,12 @@ type Painel = Retorno
   | { tipo: 'negociacao'; empresaId: string; negociacaoId: string; anterior: Contexto }
   | null
 type Props = { usuarioId: string; linhas: LinhaMeuDia[]; agenda: LinhaMeuDia[]; filtros: FiltrosMeuDia }
+function dataCurta(valor: Date): string {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(valor)
+}
+function cortarNota(nota: string): string {
+  return nota.length <= 80 ? nota : `${nota.slice(0, 79).trimEnd()}…`
+}
 const ROTULO_RETORNO = { atrasado: 'Atrasado', hoje: 'Hoje', futuro: 'Próximo' }
 
 export function PainelMeuDia(props: Props) {
@@ -162,6 +169,8 @@ function PainelDoUsuario({ usuarioId, linhas, agenda, filtros }: Props) {
           {linhasEfetivas.map(empresa => <li key={empresa.id} className={styles.item} data-retorno={empresa.situacaoRetorno} data-selecionada={painel?.empresaId === empresa.id}>
             <div className={styles.identidade}><div><strong title={nomeEmpresa(empresa)}>{nomeEmpresa(empresa)}</strong><small>{empresa.endereco ? empresa.endereco.localidade + '/' + empresa.endereco.uf : empresa.empresa?.cidade ?? 'Localização não informada'}</small></div>
               <span className={styles.itemEstado}>{ROTULO_RETORNO[empresa.situacaoRetorno]}</span></div>
+            <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
+            {empresa.ultimoContato?.nota && <p className={styles.ultimaNota}>{`${dataCurta(empresa.ultimoContato.criadoEm)}: ${cortarNota(empresa.ultimoContato.nota)}`}</p>}
             <div className={styles.tarefa}><p title={empresa.proximoPasso ?? undefined}>{empresa.proximoPasso ?? 'Sem próximo passo combinado'}</p>{empresa.proximoPassoData && <time dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}</time>}</div>
             <div className={styles.acoesCard}>
               <Button variant="outline" onClick={evento => trocar({ tipo: 'dados', empresaId: empresa.id, anterior: { painel: null, gatilho: evento.currentTarget } }, evento.currentTarget)}>Dados da empresa</Button>

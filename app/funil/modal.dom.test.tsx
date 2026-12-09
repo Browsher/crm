@@ -936,12 +936,13 @@ test('registrar atendimento mostra todos os telefones e o contato da negociaçã
   const secao = host.querySelector('section:not([hidden]) h3')!.closest('section')!
   expect(secao.textContent).toContain('(11) 3333-4444')
   expect(secao.textContent).toContain('(11) 97777-6666')
-  expect(secao.textContent).toContain('Maria')
+  expect(secao.textContent).toContain('Contato: Maria')
+  expect(secao.querySelector('a[href="tel:+551133334444"]')).not.toBeNull()
 })
 
 test('registrar atendimento sem telefone na negociação avisa que não há número', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
   vi.mocked(telefonesAcao).mockResolvedValue({ telefones: [], contatoNome: null, whatsappConfirmado: null })
   await montar(); await abrirAtendimento()
-  expect(host.textContent).toContain('Não cadastrado')
+  expect(host.textContent).toContain('Sem telefone cadastrado')
 })

@@ -307,6 +307,7 @@ app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador remover empresa por
 app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador resposta antiga é descartada quando a seleção muda
 app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador revalidação que devolve a mesma lista não traz o item removido de volta
 app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador voltar para a lista mantém a seleção e não recarrega o histórico
+app/meu-dia/painel.test.tsx :: a linha mostra o telefone principal e a última nota em uma linha, com data dd/mm e corte em 80
 app/meu-dia/painel.test.tsx :: agenda vazia e busca sem resultado dizem coisas diferentes
 app/meu-dia/painel.test.tsx :: primeira empresa já aparece selecionada e o link leva a ficha com os filtros
 app/page.test.tsx :: entrada autenticada encaminha para Meu dia
@@ -432,6 +433,8 @@ src/components/crm/caminho.test.tsx :: mapeia /fila/localizar com retorno ao ní
 src/components/crm/caminho.test.tsx :: mapeia /fila/localizar/id-privado com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /usuarios/vendedores/id-privado com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /whatsapp/configuracao com retorno ao nível existente
+src/components/crm/card-empresa.dom.test.tsx :: card da busca salva e card indisponível ou arquivado não mostram telefones
+src/components/crm/card-empresa.dom.test.tsx :: card de cadastro mostra o telefone principal e não mostra Atividade
 src/components/crm/card-empresa.dom.test.tsx :: composição informativa não renderiza comandos mesmo com versão recebida; responsável é metadado
 src/components/crm/card-empresa.dom.test.tsx :: nome completo, ausências e rótulo centralizado; callbacks recebem referência e versão opaca
 src/components/crm/criterios-banco.test.tsx :: histórico anterior mantém a descrição de uma lista e onde pesquisar

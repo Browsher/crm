@@ -109,7 +109,7 @@ test('usa o card real com detalhe cadastral local na lateral e restaura o foco',
   expect(painel.querySelector('[data-painel-corpo]')?.textContent).toContain('Telefone principal')
   expect(painel.textContent).toContain('Dados fictícios para demonstração.')
   expect(card?.textContent).not.toContain('Ausente')
-  expect(card?.textContent).toContain('AtividadeNão informado')
+  expect(card?.textContent).not.toContain('Atividade')
 
   await act(async () => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })))
   await act(async () => vi.runOnlyPendingTimersAsync())

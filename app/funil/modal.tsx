@@ -13,7 +13,7 @@ import { FormularioContato } from '@/src/features/contato/formulario'
 import { contatoPendente, descartarRascunhoContato, rascunhoAlterado, rascunhoInicial } from '@/src/features/contato/rascunho'
 import type { NegociacaoDetalhe, TelefonesNegociacao } from '@/src/features/funil/consulta'
 import { proximaEtapa } from '@/src/lib/comercial'
-import { telefoneEmpresa } from '@/src/lib/empresa-visual'
+import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { dataCivilSaoPaulo } from '@/src/lib/agenda-periodos'
 import { HistoricoComercial } from '@/src/components/crm/historico-comercial'
 import { filtrarEventosHistorico, type FiltroHistoricoComercial, type EventoHistoricoComercial } from '@/src/lib/historico-comercial'
@@ -433,8 +433,7 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
           {buscandoTelefone && <EstadoPainelCrm tipo="carregando" titulo="Carregando telefone" descricao="Aguarde para registrar o atendimento." />}
           {erroTelefone && <EstadoPainelCrm tipo="erro" titulo="Não foi possível carregar o telefone" descricao={erro} />}
           {telefone !== null && <>
-            <p>Telefones: <strong>{telefone.telefones.length ? telefone.telefones.map(telefoneEmpresa).join(', ') : 'Não cadastrado'}</strong></p>
-            {telefone.contatoNome && <p>Contato: <strong>{telefone.contatoNome}</strong></p>}
+            <TelefonesEmpresa variante="completa" telefones={telefone.telefones} contatoNome={telefone.contatoNome} whatsappConfirmado={telefone.whatsappConfirmado} />
             <FormularioContato empresaId={detalhe.empresaId} posse visual="fila" rascunho={rascunho} onDraftChange={setRascunho} onPendingChange={informarPendente}
               destinoAcoes={modo === 'atendimento' && !venda.comando ? destinoAcoes : null} bloqueado={bloqueada || venda.bloqueada || fechandoVenda}
               rotuloSalvar="Salvar atendimento" onCancel={() => pedir(origemTarefa)} onSaved={() => concluir('Atendimento registrado.')} />
