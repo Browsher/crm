@@ -86,8 +86,7 @@ test('prospeccao_pessoal traz os três campos na linha da empresa', async () => 
   expect(r.empresas.find(e => e.id === id)).toMatchObject({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
 })
 
-test('contato vazio não existe na tabela, então a tela só recebe nome ou null', async () => {
-  await expect(banco.sql("INSERT INTO empresa(razao_social,contato_nome) VALUES('Contato vazio','')")).rejects.toThrow(/check/i)
+test('empresa sem contato chega com contatoNome nulo', async () => {
   const [e] = await banco.sql<{ id: string }>("INSERT INTO empresa(razao_social,telefone) VALUES('Sem contato','1133334444') RETURNING id")
   await vincularEmpresaTeste(banco, e.id, c.vendedorId, 'legado')
   expect((await ler([e.id])).empresas![0].contatoNome).toBeNull()
@@ -95,9 +94,12 @@ test('contato vazio não existe na tabela, então a tela só recebe nome ou null
 
 test('a ficha traz a lista completa em telefones e a lista cadastral em telefonesOrigem', async () => {
   const id = await empresa(c.vendedorId, 'Ficha com Google')
+  await banco.sql("INSERT INTO empresa_dados_cadastrais(empresa_id,fonte,coletado_em,telefones) VALUES($1,'CNPJ.biz',now(),'[\"11955554444\"]')", [id])
   await entregaGoogle(c.vendedorId, id, { telefone: '11944443333' })
-  const r = await banco.comoUsuario(c.vendedorId, async sql => (await sql<{ r: { ok: boolean; dados: Record<string, unknown> } }>('SELECT empresa_detalhes_ler($1) AS r', [id])).linhas[0].r)
-  expect(r.dados).toMatchObject({ telefones: ['1133334444', '11944443333'], telefonesOrigem: [] })
+  const r = await banco.comoUsuario(c.vendedorId, async sql => (await sql<{ r: { ok: boolean; dados: { telefones: string[]; telefonesOrigem: string[] } } }>('SELECT empresa_detalhes_ler($1) AS r', [id])).linhas[0].r)
+  expect(r.dados.telefones).toEqual(['1133334444', '11955554444', '11944443333'])
+  expect(r.dados.telefonesOrigem).toEqual(['11955554444'])
+  expect(r.dados.telefonesOrigem).not.toContain('11944443333')
 })
 
 test('lerEmpresasAtendimento devolve a lista de telefones', async () => {

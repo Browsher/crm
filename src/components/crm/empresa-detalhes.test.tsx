@@ -9,3 +9,9 @@ test('Telefones na origem mostra a lista cadastral, não a lista completa do res
   expect(html).toContain('(11) 97777-6666')
   expect(html).not.toContain('(11) 94444-3333')
 })
+
+test('ficha sem telefonesOrigem (banco anterior à 0064) mostra o principal sem quebrar', () => {
+  const empresa = { ...detalhesSnapshot({ telefone: '1133334444' }, { tipo: 'cadastro', empresaId: 'e' }), telefonesOrigem: undefined }
+  const html = renderToStaticMarkup(<EmpresaDetalhes empresa={empresa as never} grupo="contato" />)
+  expect(html).toContain('(11) 3333-4444')
+})

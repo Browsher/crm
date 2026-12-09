@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2216
+# Total: 2217
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -435,6 +435,7 @@ src/components/crm/card-empresa.dom.test.tsx :: composição informativa não re
 src/components/crm/card-empresa.dom.test.tsx :: nome completo, ausências e rótulo centralizado; callbacks recebem referência e versão opaca
 src/components/crm/criterios-banco.test.tsx :: histórico anterior mantém a descrição de uma lista e onde pesquisar
 src/components/crm/criterios-banco.test.tsx :: histórico mostra listas e exclusões de cada regime sem misturar datas
+src/components/crm/empresa-detalhes.test.tsx :: ficha sem telefonesOrigem (banco anterior à 0064) mostra o principal sem quebrar
 src/components/crm/empresa-detalhes.test.tsx :: Telefones na origem mostra a lista cadastral, não a lista completa do resumo
 src/components/crm/empresa-dialogo.dom.test.tsx :: falha não deixa dados antigos e retorno de foco preserva botão que abriu
 src/components/crm/empresa-dialogo.dom.test.tsx :: indisponibilidade salva distingue pendência e origem inativa sem ação comercial

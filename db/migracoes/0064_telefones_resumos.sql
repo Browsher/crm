@@ -76,7 +76,7 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
       WHEN v.iniciada_em IS NOT NULL OR f.vendedor_id=v.vendedor_id THEN 'atendimento' ELSE 'a_contatar' END,
     'motivoIndisponibilidade',estado.motivo,
     'telefones',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN public.empresa_telefones_lista(e.id,v.vendedor_id) ELSE '[]'::jsonb END,
-    'contatoNome',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN nullif(e.contato_nome,'') ELSE NULL END,
+    'contatoNome',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN e.contato_nome ELSE NULL END,
     'whatsappConfirmado',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN public.empresa_whatsapp_confirmado(e.id,v.vendedor_id) ELSE NULL END)
   FROM alvos a JOIN estados estado ON estado.empresa_id=a.empresa_id JOIN public.empresa e ON e.id=a.empresa_id LEFT JOIN public.empresa_vinculo v ON v.empresa_id=e.id
   LEFT JOIN public.empresa_fila f ON f.empresa_id=e.id LEFT JOIN public.empresa_dados_cadastrais d ON d.empresa_id=e.id
