@@ -14,6 +14,7 @@ beforeEach(() => { sessionStorage.clear(); vi.resetAllMocks(); preparar.mockReso
 afterEach(async()=>{await act(async()=>root.unmount());host.remove()})
 async function montar(id='A', versao=2) { await act(async()=>root.render(<FormularioContato empresaId={id} versao={versao} fase="inicial" />)) }
 async function nota(texto:string) { await act(async()=>{ const campo=host.querySelector('textarea')!;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(campo,texto);campo.dispatchEvent(new Event('input',{bubbles:true})) }) }
+async function escolher(tipo='nao_atendeu') { await act(async()=>host.querySelector<HTMLInputElement>(`input[value=${tipo}]`)!.click()) }
 async function enviar() { await act(async()=>host.querySelector('form')!.requestSubmit()) }
 test('DTO próprio indisponível sem envio não habilita comando novo no editor preparado',async()=>{
   preparar.mockResolvedValue({ok:true,fase:'inicial',empresa:{situacao:'indisponivel',versao:10}})
@@ -24,7 +25,7 @@ test('DTO próprio indisponível sem envio não habilita comando novo no editor 
 })
 test('preparação indisponível e recusa temporária de auth preservam replay desconhecido até nova tentativa',async()=>{
   gravar.mockRejectedValueOnce(new Error('Resposta perdida'))
-  await montar();await nota('Original');await enviar()
+  await montar();await escolher();await nota('Original');await enviar()
   const primeiro=Object.fromEntries(gravar.mock.calls[0][1])
   await act(async()=>root.render(null))
   preparar.mockResolvedValue({ok:false,motivo:'sem_permissao'})
@@ -53,7 +54,7 @@ test('restaura estado do consumidor mesmo com callback recriado a cada render',a
   expect(avisos).toBe(1)
 })
 test('descarte explícito sem envio limpa store e editor; envio desconhecido bloqueia descarte',async()=>{
-  await montar();await nota('Descartar')
+  await montar();await escolher();await nota('Descartar')
   await act(async()=>{expect(descartarRascunhoContato('A')).toBe(true)})
   expect(sessionStorage.getItem('crm:contato:v1:A')).toBeNull()
   gravar.mockRejectedValueOnce(new Error('rede'));await enviar()
@@ -69,7 +70,7 @@ test('rascunhos separados sobrevivem troca de empresa e remontagem',async()=>{
 })
 test('resposta perdida mantém chave, versão e entrada após remount e replay limpa só após sucesso',async()=>{
   gravar.mockRejectedValueOnce(new Error('rede'))
-  await montar();await nota('Preservar');await enviar()
+  await montar();await escolher();await nota('Preservar');await enviar()
   const primeiro=Object.fromEntries(gravar.mock.calls[0][1])
   expect(host.querySelector('textarea')!.value).toBe('Preservar')
   expect(host.querySelector('textarea')!.readOnly).toBe(true)
@@ -80,13 +81,13 @@ test('resposta perdida mantém chave, versão e entrada após remount e replay l
   expect(primeiro.versao).toBe('2')
   expect(host.querySelector('textarea')!.value).toBe('')
   expect(refresh).toHaveBeenCalled()
-  await nota('Outro contato');gravar.mockResolvedValueOnce({ok:true,erro:null,repetida:false});await enviar()
+  await escolher();await nota('Outro contato');gravar.mockResolvedValueOnce({ok:true,erro:null,repetida:false});await enviar()
   expect(gravar.mock.calls[2][1].get('chave')).not.toBe(primeiro.chave)
   expect(gravar.mock.calls[2][1].get('versao')).toBe('8')
 })
 test('conflito preserva texto e exige atualizar explicitamente antes de novo comando',async()=>{
   gravar.mockResolvedValueOnce({ok:false,erro:'Empresa desatualizada',motivo:'desatualizada'})
-  await montar();await nota('Nota antiga');await enviar()
+  await montar();await escolher();await nota('Nota antiga');await enviar()
   expect(host.textContent).toContain('Empresa desatualizada')
   expect(host.querySelector('textarea')!.value).toBe('Nota antiga')
   const chave=gravar.mock.calls[0][1].get('chave')
@@ -126,7 +127,7 @@ test.each(['callback','storage'])('sucesso confirmado conserva confirmação se 
     return {ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:{tipo:'permanecer'}}}
   })
   await act(async()=>root.render(<FormularioContato empresaId="A" versao={2} fase="inicial" onSaved={onSaved}/>))
-  await nota('Registrada');await enviar()
+  await escolher();await nota('Registrada');await enviar()
   expect(host.textContent).toContain('Atendimento registrado.')
   expect(host.textContent).not.toContain('Não foi possível confirmar o envio.')
   expect(onSaved).toHaveBeenCalledWith('A',expect.objectContaining({ok:true}))
@@ -135,18 +136,18 @@ test.each(['callback','storage'])('sucesso confirmado conserva confirmação se 
 })
 
 test('confirmar A não apaga comando B que substituiu a sessão durante a resposta',async()=>{
-  const valor={...rascunhoInicial(false),nota:'B'}
+  const valor={...rascunhoInicial(false),tipo:'nao_atendeu',nota:'B'}
   const novo={valor,envio:{chave:'B',versao:8,valor}}
   gravar.mockImplementation(async()=>{sessionStorage.setItem('crm:contato:v1:A',JSON.stringify(novo));return {ok:true,erro:null}})
   const onSaved=vi.fn()
   await act(async()=>root.render(<FormularioContato empresaId="A" versao={2} fase="inicial" onSaved={onSaved}/>))
-  await nota('A');await enviar()
+  await escolher();await nota('A');await enviar()
   expect(JSON.parse(sessionStorage.getItem('crm:contato:v1:A')!)).toEqual(novo)
   expect(onSaved).not.toHaveBeenCalled()
 })
 
 test('confirmação somente de replay conserva mensagem e aviso mesmo quando o destino falha',async()=>{
- const valor={...rascunhoInicial(false),nota:'Original'}
+ const valor={...rascunhoInicial(false),tipo:'nao_atendeu',nota:'Original'}
  sessionStorage.setItem('crm:contato:v1:A',JSON.stringify({valor,envio:{chave:'original',versao:2,valor}}))
  gravar.mockResolvedValueOnce({ok:true,erro:null,repetida:true,leituraDestino:{ok:false,motivo:'leitura_indisponivel'}})
  await act(async()=>root.render(<FormularioContato empresaId="A" versao={3} fase="inicial" somenteConfirmacao/>))
@@ -161,16 +162,17 @@ test('iniciar na própria rota prepara edição com versão nova ao sair de some
  expect(host.querySelector('form')).toBeNull()
  await act(async()=>root.render(<FormularioContato empresaId="A" versao={2} fase="inicial"/>))
  gravar.mockResolvedValueOnce({ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:{tipo:'permanecer'}}})
- await enviar()
+ await escolher();await enviar()
  expect(gravar.mock.calls[0][1].get('versao')).toBe('2')
 })
 
 test.each([true,false])('nova versão de props preserva snapshot anterior quando envio pendente ou editor já aberto (%s)',async(pendente)=>{
- const valor={...rascunhoInicial(false),nota:'Original'}
+ const valor={...rascunhoInicial(false),tipo:'nao_atendeu',nota:'Original'}
  if(pendente)sessionStorage.setItem('crm:contato:v1:A',JSON.stringify({valor,envio:{chave:'original',versao:1,valor}}))
  await act(async()=>root.render(<FormularioContato empresaId="A" versao={1} fase="inicial" somenteConfirmacao={pendente}/>))
  await act(async()=>root.render(<FormularioContato empresaId="A" versao={2} fase="inicial"/>))
  gravar.mockResolvedValueOnce({ok:true,erro:null,repetida:pendente,leituraDestino:{ok:true,destino:{tipo:'permanecer'}}})
+ if(!pendente)await escolher()
  await enviar()
  expect(gravar.mock.calls[0][1].get('versao')).toBe('1')
  if(pendente){
@@ -197,7 +199,7 @@ test('rodapé contextual bloqueia Cancelar durante transmissão', async () => {
   let resolver!: (r: {ok:true;erro:null}) => void
   gravar.mockReturnValue(new Promise(r => { resolver = r }))
   await act(async () => root.render(<FormularioContato empresaId="A" versao={2} fase="inicial" onCancel={vi.fn()} rotuloSalvar="Salvar atendimento" />))
-  await enviar()
+  await escolher();await enviar()
   expect([...host.querySelectorAll('button')].find(b => b.textContent === 'Cancelar')?.disabled).toBe(true)
   await act(async () => resolver({ok:true,erro:null}))
 })

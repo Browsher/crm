@@ -180,6 +180,7 @@ test('contato confirmado na mesma lateral atualiza a linha do tempo e mantém o 
   m.preparar.mockResolvedValueOnce({ ok: true, empresa: atualizar.empresa, fase: 'inicial' })
   await montar(vi.fn().mockResolvedValue(resultados(empresa)), lerAtendimento)
   await clicar('Continuar atendimento')
+  await act(async () => corpo().querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
   await act(async () => corpo().querySelector('form')!.requestSubmit())
   expect(corpo().textContent).toContain('Atendimento registrado.')
   await clicar('Tentar novamente')

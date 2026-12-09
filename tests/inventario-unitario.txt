@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2217
+# Total: 2226
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -809,6 +809,11 @@ src/features/contato/destino.test.ts :: recusa usuario no host
 src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
+src/features/contato/formulario.dom.test.tsx :: a dica acompanha os botões no destino externo
+src/features/contato/formulario.dom.test.tsx :: envio forçado sem resultado escolhido não chega ao servidor
+src/features/contato/formulario.dom.test.tsx :: Prospecção abre sem resultado marcado e Registrar espera a escolha
+src/features/contato/formulario.dom.test.tsx :: rascunho sem escolha restaurado da sessão não vira erro, e o antigo com Não liguei mantém a escolha
+src/features/contato/formulario.dom.test.tsx :: tipo inicial explícito continua marcado
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta false)
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta true)
 src/features/contato/formulario.test.tsx :: conflito preserva texto e exige atualizar explicitamente antes de novo comando
@@ -826,8 +831,12 @@ src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo mostra o rotulo do 
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo não liguei conserva nota e autor como atividade sem ligação
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo tipo desconhecido cai no proprio texto, sem quebrar
 src/features/contato/mensagens.test.ts :: conflito explica preservação do rascunho e nunca promete devolução ou expiração
+src/features/contato/rascunho.test.ts :: envio sem resultado escolhido não é preparado
 src/features/contato/rascunho.test.ts :: qualquer campo ou escolha diferente identifica anotações a preservar
-src/features/contato/rascunho.test.ts :: rascunho inicial escolhe o tipo compatível com posse
+src/features/contato/rascunho.test.ts :: rascunho com posse continua em acompanhamento
+src/features/contato/rascunho.test.ts :: rascunho inicial da Prospecção não tem tipo
+src/features/contato/rascunho.test.ts :: rascunhoAlterado compara com o ponto de partida sem escolha
+src/features/contato/rascunho.test.ts :: sessão com tipo vazio e sessão antiga com nao_liguei são lidas sem erro
 src/features/contato/regras.test.ts :: validarContatoDireto acompanhamento requer fase comercial e próximo passo, não liguei preserva atividade honesta
 src/features/contato/regras.test.ts :: validarContatoDireto data inválida não alcança o banco
 src/features/contato/regras.test.ts :: validarContatoDireto não atendeu permite próximo passo opcional em qualquer fase e normaliza nota
