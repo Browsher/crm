@@ -13,7 +13,7 @@ import { textoDoMotivo } from '@/src/features/contato/mensagens'
 import { iniciarAtendimentoAcao, retomarAtendimentoAcao } from './atendimento/acoes'
 import { idGatilhoAtendimento, urlAtendimento, urlAtendimentoLateral } from './localizar/navegacao'
 import { useRetomadaNaConsulta } from './localizar/recuperacao-retomada'
-import { ContextoOrdemLocalizar, type AvisoDestino } from './localizar/proxima'
+import { ContextoOrdemLocalizar, type AvisoDestino, type InicioProxima } from './localizar/proxima'
 
 export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada = false, escopoConsulta, naFichaCarteira, consultaRecolhida }: {
   empresa: ResumoEmpresa; filtros?: FiltrosPessoais; hrefCarteira?: string; bloquearRetomada?: boolean; escopoConsulta?: string
@@ -58,8 +58,9 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
     if (acao.tipo === 'carteira' && hrefCarteira?.startsWith(acao.href + '?')) return hrefCarteira
     return acao.href
   }
-  function acionar(acao: AcaoEmpresa, avisoAbertura: AvisoDestino | null = null) {
-    if (ocupado.current || resolvido || atendimentoLateral?.bloqueado) return
+  // O resultado só interessa a "Registrar e próxima": 'avisado' quando o próprio card já mostra o motivo.
+  function acionar(acao: AcaoEmpresa, avisoAbertura: AvisoDestino | null = null): InicioProxima {
+    if (ocupado.current || resolvido || atendimentoLateral?.bloqueado) return 'ocupado'
     let salvo: string | null
     try {
       salvo = sessionStorage.getItem(storage)
@@ -67,18 +68,18 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
       // O comando transmitido tem precedência sobre a ação do snapshot atual.
       // Identificados só podem sair pelo controlador autenticado da consulta.
       if (c && typeof c === 'object' && 'usuarioId' in c) {
-        if (retomarNaConsulta?.({ empresaId: empresa.id ?? '' }, filtros, consultaRecolhida)) return
+        if (retomarNaConsulta?.({ empresaId: empresa.id ?? '' }, filtros, consultaRecolhida)) return 'iniciado'
         if (!retomarNaConsulta || ('tipo' in c && c.tipo === 'retomar')) {
           setConfirmarNaConsulta(true)
           setErro('Há um envio identificado pendente. Abra Localizar empresas para conferir e confirmar a retomada.')
-          return
+          return 'avisado'
         }
       }
-    } catch { setErro('Não foi possível recuperar o envio anterior. Confira o armazenamento desta aba.'); return }
-    if (bloquearRetomada && acao.tipo === 'retomar') return
-    if (acao.tipo === 'retomar' && retomarNaConsulta?.(acao, filtros, consultaRecolhida)) return
+    } catch { setErro('Não foi possível recuperar o envio anterior. Confira o armazenamento desta aba.'); return 'avisado' }
+    if (bloquearRetomada && acao.tipo === 'retomar') return 'ocupado'
+    if (acao.tipo === 'retomar' && retomarNaConsulta?.(acao, filtros, consultaRecolhida)) return 'iniciado'
     const comandoLateral = idAcao ? atendimentoLateral?.travarComando(idAcao) : undefined
-    if (atendimentoLateral && !comandoLateral) return
+    if (atendimentoLateral && !comandoLateral) return 'ocupado'
     ocupado.current = true
     iniciar(async () => {
       try {
@@ -140,6 +141,7 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
       } catch { setErro('Não foi possível confirmar. Tente novamente para confirmar o mesmo envio.') }
       finally { ocupado.current = false; comandoLateral?.liberar() }
     })
+    return 'iniciado'
   }
   // "Registrar e próxima": a lista chama este card quando o pedido é dele, e o card roda o
   // mesmo comando do clique (mesma chave idempotente, mesmo sessionStorage). Se a ação mudou
@@ -148,11 +150,12 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
     if (!ordemLocalizar || !empresa.id) return
     return ordemLocalizar.registrarProxima(empresa.id, aviso => {
       const acao = acaoEmpresa(empresa)
-      if (acao?.tipo === 'iniciar' || acao?.tipo === 'continuar') acionar(acao, aviso)
-      else setErro('Esta empresa não está mais disponível para atendimento.')
+      if (acao?.tipo === 'iniciar' || acao?.tipo === 'continuar') return acionar(acao, aviso)
+      setErro('Esta empresa não está mais disponível para atendimento.')
+      return 'avisado'
     })
   })
-  return <div aria-busy={pendente}><CardEmpresa empresa={empresa} idAcao={idAcao} aoVer={resultadoBusca?.verEmpresa ?? ((referencia, gatilho) => setConsulta({ referencia, gatilho, escopo: escopoConsulta }))} aoAcionar={acao => acionar(acao)} acaoBloqueada={atendimentoLateral?.bloqueado || (bloquearRetomada && empresa.situacao === 'sem_interesse')} consultaBloqueada={atendimentoLateral?.consultaBloqueada} />
+  return <div aria-busy={pendente}><CardEmpresa empresa={empresa} idAcao={idAcao} aoVer={resultadoBusca?.verEmpresa ?? ((referencia, gatilho) => setConsulta({ referencia, gatilho, escopo: escopoConsulta }))} aoAcionar={acao => { acionar(acao) }} acaoBloqueada={atendimentoLateral?.bloqueado || (bloquearRetomada && empresa.situacao === 'sem_interesse')} consultaBloqueada={atendimentoLateral?.consultaBloqueada} />
     {erro && <p role="alert">{erro}</p>}
     {confirmarNaConsulta && <BotaoLink href={urlPessoal(filtros, Number(filtros.pagina || 1))} variant="outline">Confirmar em Localizar empresas</BotaoLink>}
     {resolvido && <Button variant="outline" disabled={atendimentoLateral?.bloqueado} onClick={() => {

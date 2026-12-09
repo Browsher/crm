@@ -17,11 +17,12 @@ import { urlPessoal, type FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 
 
 import { useRetomadaBloqueada } from './recuperacao-retomada'
-import { ID_TITULO_RESULTADOS } from './navegacao'
-import { assinarPedido, consultaDaPagina, consumirPedido, ContextoOrdemLocalizar, destinoContinuar, guardarOrdem, interpretarPedido, lerPedidoBruto, ordemDaPagina, type AvisoDestino, type ContextoOrdem } from './proxima'
+import { ID_CONTINUAR_FIM, ID_TITULO_RESULTADOS } from './navegacao'
+import { assinarPedido, consultaDaPagina, consumirPedido, ContextoOrdemLocalizar, destinoContinuar, guardarOrdem, interpretarPedido, lerPedidoBruto, ordemDaPagina, type AvisoDestino, type ContextoOrdem, type InicioProxima } from './proxima'
 import styles from './pessoal.module.css'
 
 type Props={filtros:FiltrosPessoais;dados:ConsultaAtendimentoPessoal;recolhido:boolean}
+type Chegada={fim:boolean;aviso:AvisoDestino|null;indisponivel:boolean}
 export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
   const router=useRouter()
   const bloquearRetomada=useRetomadaBloqueada()
@@ -45,21 +46,27 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
   const naConsulta=pathname==='/fila/localizar'
   const pedidoBruto=useSyncExternalStore(assinarPedido,lerPedidoBruto,()=>null)
   const [pedidoVisto,setPedidoVisto]=useState<string|null>(null)
-  const [chegada,setChegada]=useState<{fim:boolean;aviso:AvisoDestino|null}|null>(null)
+  // indisponivel: a próxima não começou e o card dela não diz por quê (saiu da página, card ocupado).
+  const [chegada,setChegada]=useState<Chegada|null>(null)
   if(pedidoBruto!==pedidoVisto&&(pedidoBruto===null||naConsulta)){
     setPedidoVisto(pedidoBruto)
     const pedido=interpretarPedido(pedidoBruto,consulta)
     const id=pedido?.empresaId
-    // Com a próxima nesta página, o aviso vai para o painel dela. Sem próxima, ou se ela saiu
-    // da página (nada é iniciado), o aviso fica na lista.
-    if(pedido)setChegada(id&&dados.empresas.some(e=>e.id===id)?null:id===null||pedido.aviso?{fim:id===null,aviso:pedido.aviso}:null)
+    // Com a próxima nesta página, quem decide é o card dela (ver o efeito abaixo). Sem próxima,
+    // ou se ela saiu da página (nada é iniciado), a lista avisa.
+    if(pedido)setChegada(id&&dados.empresas.some(e=>e.id===id)?null:{fim:id===null,aviso:pedido.aviso,indisponivel:id!==null})
   }
-  const cartoes=useRef(new Map<string,(aviso:AvisoDestino|null)=>void>())
+  const cartoes=useRef(new Map<string,(aviso:AvisoDestino|null)=>InicioProxima>())
   // Ler e remover: Strict Mode, refresh e nova leitura não iniciam a próxima outra vez.
   useEffect(()=>{
     if(!naConsulta||pedidoBruto===null)return
     const pedido=consumirPedido(consulta)
-    if(pedido?.empresaId)cartoes.current.get(pedido.empresaId)?.(pedido.aviso)
+    if(!pedido?.empresaId)return
+    const inicio=cartoes.current.get(pedido.empresaId)?.(pedido.aviso)
+    // Iniciada, o aviso vai para o painel dela. Senão, fica na lista; e, se o card não disse
+    // por que não começou, a lista diz.
+    if(inicio==='avisado'&&pedido.aviso)setChegada({fim:false,aviso:pedido.aviso,indisponivel:false})
+    if(inicio==='ocupado')setChegada({fim:false,aviso:pedido.aviso,indisponivel:true})
   },[naConsulta,pedidoBruto,consulta])
   // "Continuar" relê a mesma página; só vai à seguinte se a relida não tiver card de atendimento.
   const [releitura,setReleitura]=useState<ConsultaAtendimentoPessoal|null>(null)
@@ -75,6 +82,10 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
     iniciar(()=>router.push(seguinte))
   },[seguinte,router])
   function continuar(){setReleitura(dados);iniciar(()=>router.refresh())}
+  // "Fim desta página" recebe o foco em "Continuar", o próximo passo de quem vinha do painel.
+  const botaoContinuar=useRef<HTMLButtonElement>(null)
+  const fim=Boolean(chegada?.fim)
+  useEffect(()=>{if(fim)botaoContinuar.current?.focus({preventScroll:true})},[fim])
   const ordem:ContextoOrdem={
     guardarOrdem:(aviso,empresaId)=>guardarOrdem({...ordemDaPagina(dados.empresas,consulta),...(aviso?{aviso,avisoPara:empresaId}:{})}),
     registrarProxima:(empresaId,iniciarProxima)=>{
@@ -119,7 +130,8 @@ export function LocalizarPessoal({filtros,dados,recolhido:inicial}:Props) {
       <header className={styles.cabecalho}><div><h2 id={ID_TITULO_RESULTADOS} tabIndex={-1}>Todas as minhas empresas</h2><p>{filtros.disponibilidade==='sem_interesse'?'Sem interesse · ':''}{origem}</p></div><p role="status">{dados.total} {dados.total===1?'empresa':'empresas'}</p></header>
       {chegada&&<div role="status" className={styles.chegada}>
         {chegada.aviso&&<p>{chegada.aviso.texto}<BotaoLink href={chegada.aviso.href} variant="outline" size="sm">Abrir</BotaoLink></p>}
-        {chegada.fim&&<div className={styles.fim}><h3>Fim desta página</h3><Button type="button" onClick={continuar} disabled={pendente}>Continuar</Button></div>}
+        {chegada.indisponivel&&<p>Esta empresa não está mais disponível para atendimento.</p>}
+        {chegada.fim&&<div className={styles.fim}><h3>Fim desta página</h3><Button ref={botaoContinuar} id={ID_CONTINUAR_FIM} type="button" onClick={continuar} disabled={pendente}>Continuar</Button></div>}
       </div>}
       {dados.empresas.length===0?<EstadoVazio nivelTitulo={3} titulo="Nenhuma empresa com esses filtros" descricao="Edite os filtros ou busque novas empresas na Prospecção." acao={{rotulo:'Editar filtros',aoAcionar:()=>setRecolhido(false),variante:'outline'}}/>:<ul className={styles.cartoes}>{dados.empresas.map(e=><li key={e.id}>
         <Cartao empresa={e} filtros={filtros} bloquearRetomada={bloquearRetomada} consultaRecolhida={recolhido} />

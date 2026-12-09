@@ -181,7 +181,7 @@ test.each([['sem_interesse','Retomar atendimento'],['a_contatar','Iniciar atendi
 })
 
 const filtrosLocalizar = { origem: 'banco', pagina: '2' } as const
-type Iniciar = (aviso: { texto: string; href: string } | null) => void
+type Iniciar = (aviso: { texto: string; href: string } | null) => 'iniciado' | 'avisado' | 'ocupado'
 function contextoLocalizar() {
   const cartoes = new Map<string, Iniciar>()
   const contexto: ContextoOrdem = {
@@ -202,7 +202,9 @@ test('pedido de próxima para este card inicia pelo mesmo comando uma vez, em St
   iniciar.mockResolvedValueOnce({ ok: true, versao: 3, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'atendimento', empresaId: 'A' } } })
   await montarNaLocalizar(empresa, contexto)
   expect(iniciar).not.toHaveBeenCalled()
-  await act(async () => cartoes.get('A')!(aviso))
+  let resultado: string | undefined
+  await act(async () => { resultado = cartoes.get('A')!(aviso) })
+  expect(resultado).toBe('iniciado')
   expect(iniciar).toHaveBeenCalledOnce()
   expect(Object.fromEntries(iniciar.mock.calls[0][0])).toMatchObject({ id: 'A', versao: '2' })
   expect(contexto.guardarOrdem).toHaveBeenCalledExactlyOnceWith(aviso, 'A')
@@ -212,7 +214,9 @@ test('pedido de próxima para este card inicia pelo mesmo comando uma vez, em St
 test('pedido de próxima para empresa que mudou não inicia nada e avisa no card', async () => {
   const { contexto, cartoes } = contextoLocalizar()
   await montarNaLocalizar({ ...empresa, situacao: 'em_negociacao', negociacaoId: 'n9' }, contexto)
-  await act(async () => cartoes.get('A')!(null))
+  let resultado: string | undefined
+  await act(async () => { resultado = cartoes.get('A')!(null) })
+  expect(resultado).toBe('avisado')
   expect(iniciar).not.toHaveBeenCalled()
   expect(push).not.toHaveBeenCalled()
   expect(host.querySelector('[role=alert]')?.textContent).toBe('Esta empresa não está mais disponível para atendimento.')
@@ -236,4 +240,15 @@ test('clique que abre o painel lateral guarda a ordem antes de navegar', async (
   await clicar('Continuar atendimento')
   expect(ordem).toEqual(['ordem', 'push'])
   expect(contexto.guardarOrdem).toHaveBeenCalledWith(null, 'A')
+})
+test('pedido de próxima com o card ocupado não inicia e responde ocupado', async () => {
+  const { contexto, cartoes } = contextoLocalizar()
+  iniciar.mockResolvedValueOnce({ ok: false, motivo: 'conflito' })
+  await montarNaLocalizar(empresa, contexto)
+  await clicar('Iniciar atendimento')
+  expect(iniciar).toHaveBeenCalledOnce()
+  let resultado: string | undefined
+  await act(async () => { resultado = cartoes.get('A')!(null) })
+  expect(resultado).toBe('ocupado')
+  expect(iniciar).toHaveBeenCalledOnce()
 })

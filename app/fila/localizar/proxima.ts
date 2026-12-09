@@ -121,10 +121,13 @@ export function avisoDoDestino(nome: string, destino: { tipo: 'funil'; negociaca
   return { texto: `${nome} foi para Sem interesse.`, href: urlPessoal({ ...filtros, disponibilidade: 'sem_interesse' }, 1) }
 }
 
+// O card responde se a próxima começou. 'avisado': ele mesmo mostra o motivo (ação mudou,
+// envio pendente). 'ocupado': nada começou e o card não diz nada; a lista avisa.
+export type InicioProxima = 'iniciado' | 'avisado' | 'ocupado'
 // A lista (pessoal.tsx) é a única que consome o pedido. Cada card se registra para
 // receber o pedido dele e rodar o comando do próprio clique.
 export type ContextoOrdem = {
   guardarOrdem: (aviso: AvisoDestino | null, empresaId: string) => void
-  registrarProxima: (empresaId: string, iniciar: (aviso: AvisoDestino | null) => void) => () => void
+  registrarProxima: (empresaId: string, iniciar: (aviso: AvisoDestino | null) => InicioProxima) => () => void
 }
 export const ContextoOrdemLocalizar = createContext<ContextoOrdem | null>(null)

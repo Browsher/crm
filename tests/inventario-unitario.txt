@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2248
+# Total: 2252
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -178,6 +178,7 @@ app/fila/cartao.test.tsx :: carteira ignora destino externo e conserva destino c
 app/fila/cartao.test.tsx :: clique que abre o painel lateral guarda a ordem antes de navegar
 app/fila/cartao.test.tsx :: continuar conserva filtros e snapshot sem vínculo não ganha comando
 app/fila/cartao.test.tsx :: início perdido repete mesma chave/versão mesmo após remount, depois abre empresa explícita
+app/fila/cartao.test.tsx :: pedido de próxima com o card ocupado não inicia e responde ocupado
 app/fila/cartao.test.tsx :: pedido de próxima em atendimento só abre o painel, e o card sai do registro ao desmontar
 app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou não inicia nada e avisa no card
 app/fila/cartao.test.tsx :: pedido de próxima para este card inicia pelo mesmo comando uma vez, em StrictMode, e abre o painel com o aviso
@@ -228,7 +229,10 @@ app/fila/localizar/pessoal.dom.test.tsx :: pedido com próxima nesta página ini
 app/fila/localizar/pessoal.dom.test.tsx :: pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Continuar relê a página
 app/fila/localizar/pessoal.dom.test.tsx :: pedido só é lido com a lista de volta na consulta, não com o painel aberto
 app/fila/localizar/pessoal.dom.test.tsx :: perfil e continuação preservam filtros pessoais e a página da consulta
-app/fila/localizar/pessoal.dom.test.tsx :: próxima que saiu da página não inicia nada e mostra só o aviso
+app/fila/localizar/pessoal.dom.test.tsx :: próxima com o card ocupado não inicia de novo, e a lista mostra o aviso e que ela não está disponível
+app/fila/localizar/pessoal.dom.test.tsx :: próxima cuja ação mudou: o card avisa, e o aviso de destino fica na lista sem repetir a mensagem
+app/fila/localizar/pessoal.dom.test.tsx :: próxima que saiu da página não inicia nada e a lista mostra o aviso e que ela não está mais disponível
+app/fila/localizar/pessoal.dom.test.tsx :: próxima sem aviso que saiu da página ainda mostra que ela não está mais disponível
 app/fila/localizar/pessoal.dom.test.tsx :: resultado vazio explica a pesquisa e oferece editar filtros como ação local
 app/fila/localizar/proxima.test.tsx :: avisoDoDestino
 app/fila/localizar/proxima.test.tsx :: consumirPedido devolve uma vez e ignora outra consulta

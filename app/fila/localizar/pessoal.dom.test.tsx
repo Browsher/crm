@@ -118,6 +118,7 @@ test('pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Contin
   const abrir=[...div.querySelectorAll('a')].find(a=>a.textContent==='Abrir')!
   expect(abrir.getAttribute('href')).toBe('/funil?negociacao=n1')
   expect(sessionStorage.getItem('crm:proxima-localizar:v1')).toBeNull()
+  expect(document.activeElement).toBe(botao(div,'Continuar'))
   await act(async()=>botao(div,'Continuar')!.click())
   expect(refresh).toHaveBeenCalledOnce()
   await mostrar([...lista])
@@ -163,15 +164,52 @@ test('pedido só é lido com a lista de volta na consulta, não com o painel abe
   expect(div.textContent).toContain('Fim desta página')
 })
 
-test('próxima que saiu da página não inicia nada e mostra só o aviso',async()=>{
+const INDISPONIVEL='Esta empresa não está mais disponível para atendimento.'
+const ocorrencias=(div:HTMLElement,texto:string)=>div.textContent!.split(texto).length-1
+test('próxima que saiu da página não inicia nada e a lista mostra o aviso e que ela não está mais disponível',async()=>{
   sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'sumiu',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'})])
   expect(iniciar).not.toHaveBeenCalled()
-  expect(div.textContent).toContain('Empresa a foi para o Funil.')
+  const bloco=div.querySelector('[role=status] a')!.closest('[role=status]')!
+  expect(bloco.textContent).toContain('Empresa a foi para o Funil.')
+  expect(bloco.textContent).toContain(INDISPONIVEL)
   expect(div.textContent).not.toContain('Fim desta página')
   await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'}),empresaPessoal('sumiu','a_contatar')])
   expect(iniciar).not.toHaveBeenCalled()
+})
+
+test('próxima sem aviso que saiu da página ainda mostra que ela não está mais disponível',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'sumiu',aviso:null}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','atendimento')])
+  expect(ocorrencias(div,INDISPONIVEL)).toBe(1)
+  expect(iniciar).not.toHaveBeenCalled()
+})
+
+test('próxima cuja ação mudou: o card avisa, e o aviso de destino fica na lista sem repetir a mensagem',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'}),empresaPessoal('b','em_negociacao',{negociacaoId:'n2'})])
+  expect(iniciar).not.toHaveBeenCalled()
+  expect(div.textContent).toContain('Empresa a foi para o Funil.')
+  expect(ocorrencias(div,INDISPONIVEL)).toBe(1)
+  expect([...div.querySelectorAll('li')][1].textContent).toContain(INDISPONIVEL)
+})
+
+test('próxima com o card ocupado não inicia de novo, e a lista mostra o aviso e que ela não está disponível',async()=>{
+  iniciar.mockResolvedValueOnce({ok:false,motivo:'conflito'})
+  const {div,mostrar}=palco()
+  const lista=[empresaPessoal('a','atendimento'),empresaPessoal('b','a_contatar')]
+  await mostrar(lista)
+  await act(async()=>[...[...div.querySelectorAll('li')][1].querySelectorAll('button')].find(b=>b.textContent==='Iniciar atendimento')!.click())
+  expect(iniciar).toHaveBeenCalledOnce()
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
+  await mostrar([...lista])
+  expect(iniciar).toHaveBeenCalledOnce()
+  const bloco=div.querySelector('[role=status] a')!.closest('[role=status]')!
+  expect(bloco.textContent).toContain('Empresa a foi para Sem interesse.')
+  expect(bloco.textContent).toContain(INDISPONIVEL)
 })
 
 test('clique em Iniciar no card guarda a ordem desta página antes de abrir o painel',async()=>{

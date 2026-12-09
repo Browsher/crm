@@ -15,7 +15,7 @@ import { useTemaCrm } from '@/src/components/crm/tema'
 import { contatoPendente, decodificarSessaoContato, descartarRascunhoContato, lerSessaoContato, rascunhoAlterado } from '@/src/features/contato/rascunho'
 import { rotuloSituacao } from '@/src/lib/empresa-visual'
 import { Formulario, type PropsFormulario } from '../formulario'
-import { ID_TITULO_RESULTADOS, idGatilhoAtendimento } from '../localizar/navegacao'
+import { ID_CONTINUAR_FIM, ID_TITULO_RESULTADOS, idGatilhoAtendimento } from '../localizar/navegacao'
 import { lerOrdem, pedidoDepoisDe, pedirProxima, retirarAvisoDaOrdem } from '../localizar/proxima'
 import { useRascunhos } from '../rascunhos'
 
@@ -49,6 +49,7 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
   const abrirDados = useRef<HTMLButtonElement>(null)
   const tituloDados = useRef<HTMLHeadingElement>(null)
   const rolagemEditor = useRef<number | null>(null)
+  const saiuParaProxima = useRef(false)
   const envioPendente = useSyncExternalStore(assinarEnvio, () => contatoPendente(empresaId), () => false)
   // O aviso de destino da empresa anterior chega pela ordem guardada na abertura e sai uma vez só.
   const [avisoProxima] = useState(() => {
@@ -104,6 +105,9 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
         ocupado={pendente} rodape={dadosAbertos ? null : <div ref={setDestinoAcoes} />} onCloseAutoFocus={evento => {
           evento.preventDefault()
           if (aoVoltar) { aoRestaurarFoco?.(); return }
+          // Saindo por "Registrar e próxima" sem próxima, o foco vai ao "Continuar" do fim da página.
+          const continuar = saiuParaProxima.current ? document.getElementById(ID_CONTINUAR_FIM) : null
+          if (continuar instanceof HTMLButtonElement && !continuar.disabled) { continuar.focus({ preventScroll: true }); return }
           const gatilho = document.getElementById(idGatilhoAtendimento(empresaId))
           const alvo = gatilho instanceof HTMLButtonElement && !gatilho.disabled
             ? gatilho
@@ -134,6 +138,7 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
             aoSalvarEProxima: comProxima ? aviso => {
               setAlterado(false)
               const pedido = pedidoDepoisDe(empresaId, dados.filtros, aviso)
+              saiuParaProxima.current = true
               guarda.concluir(() => {
                 pedirProxima(pedido)
                 router.replace(pedido.consulta, { scroll: false })
