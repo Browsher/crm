@@ -34,7 +34,7 @@
 
 ---
 
-### Tarefa 1: migração 0064, telefones, contato e selo nos resumos
+### Task 1: migração 0064, telefones, contato e selo nos resumos
 
 **Arquivos:**
 - Criar: `db/migracoes/0064_telefones_resumos.sql`, `docs/db/0064.md`
@@ -136,7 +136,7 @@ git add db/migracoes/0064_telefones_resumos.sql docs/db/0064.md docs/db/fundacao
 git commit -m "feat(db): resumos trazem telefones, contato e selo de WhatsApp (0064)"
 ```
 
-### Tarefa 2: os campos chegam à tela por todos os caminhos
+### Task 2: os campos chegam à tela por todos os caminhos
 
 **Arquivos:**
 - Modificar: `src/lib/empresa-visual.ts:6-10,32-34`, `src/lib/prospeccao-pessoal.ts:6`, `src/lib/agenda-atendimento.ts:4-20`, `src/server/atendimento/consulta.ts:79-83`
@@ -194,7 +194,7 @@ git add src/lib src/server/atendimento/consulta.ts src/features/funil/consulta.t
 git commit -m "feat: telefones dos resumos chegam ao card, Meu dia, Carteira e Funil"
 ```
 
-### Tarefa 3: formato do número e componente Telefones da empresa
+### Task 3: formato do número e componente Telefones da empresa
 
 **Arquivos:**
 - Criar: `src/lib/telefone.ts`, `src/lib/telefone.test.ts`
@@ -256,7 +256,7 @@ git add src/lib/telefone* src/components/crm/telefones-empresa* app/design docs/
 git commit -m "feat: componente Telefones da empresa com Ligar, WhatsApp e Copiar"
 ```
 
-### Tarefa 4: o componente nas telas
+### Task 4: o componente nas telas
 
 **Arquivos:**
 - Modificar: `src/components/crm/card-empresa.tsx` e `card-empresa.dom.test.tsx`
@@ -303,7 +303,7 @@ Rode os mesmos testes do Passo 2 e depois `npm run test:unit`. O esperado: PASS.
 git commit -am "feat: telefones à vista no card, Meu dia, Carteira e Funil"
 ```
 
-### Tarefa 5: painel de atendimento com telefones e última nota no topo
+### Task 5: painel de atendimento com telefones e última nota no topo
 
 **Arquivos:**
 - Modificar: `app/fila/formulario.tsx` (ordem), `app/fila/formulario.dom.test.tsx`
@@ -344,7 +344,7 @@ Rode o teste do Passo 2, `app/fila/pos-registro.dom.test.tsx` e `app/fila/atendi
 git commit -am "feat: painel de atendimento abre com telefones e última nota"
 ```
 
-### Tarefa 6: formulário da Prospecção sem resultado pré-marcado
+### Task 6: formulário da Prospecção sem resultado pré-marcado
 
 **Arquivos:**
 - Modificar: `src/features/contato/rascunho.ts:3-12,27`, `src/features/contato/formulario.tsx:38,135-146` e o markup das opções
@@ -389,7 +389,7 @@ Rode `npm run test:unit` e `npm run typecheck`. O esperado: verdes.
 git commit -am "feat: formulário da Prospecção começa sem resultado marcado"
 ```
 
-### Tarefa 7: Registrar e próxima
+### Task 7: Registrar e próxima
 
 **Arquivos:**
 - Criar: `app/fila/localizar/proxima.ts`, `app/fila/localizar/proxima.test.tsx`
@@ -474,7 +474,7 @@ git add app/fila src/features/contato tests/inventario-unitario.txt
 git commit -m "feat: Registrar e próxima no painel da Localizar empresas"
 ```
 
-### Tarefa 8: E2E, documentos de operação e dívida
+### Task 8: E2E, documentos de operação e dívida
 
 **Arquivos:**
 - Criar: `tests/e2e/ligacao-rapida.spec.ts`, `tests/e2e/dados-ligacao-rapida.ts` (padrão de `dados-fila-visual.ts` e `fila-visual.spec.ts`)
