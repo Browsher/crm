@@ -54,7 +54,7 @@ export function Formulario({ empresa, fase, contatos, filtros, lateral }: PropsF
     else navegar?.()
   }
   return <div className="grid gap-6">{!lateral && <Cartao empresa={empresa} filtros={filtros} />}
-    <TelefonesEmpresa telefones={empresa.telefones ?? []} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} variante="completa" />
+    {lateral && empresa.situacao !== 'indisponivel' && empresa.situacao !== 'arquivada' && <TelefonesEmpresa telefones={empresa.telefones ?? []} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} variante="completa" />}
     {contatos[0] && <UltimaNota contato={contatos[0]} />}
     {empresa.id && empresa.versao && empresa.situacao !== 'arquivada' && <section aria-label="Registrar atendimento">{!['a_contatar','sem_interesse','indisponivel'].includes(empresa.situacao) && <h2>Registrar atendimento</h2>}<FormularioContato key={empresa.id} empresaId={empresa.id} versao={empresa.versao} fase={fase} visual="fila" somenteConfirmacao={['a_contatar','sem_interesse','indisponivel'].includes(empresa.situacao)}
       rascunho={rascunhos.entradas[empresa.id]?.valor}

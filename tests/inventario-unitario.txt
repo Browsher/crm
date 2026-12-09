@@ -185,8 +185,11 @@ app/fila/entrada-reserva.test.tsx :: formulário antigo puxar não adquire empre
 app/fila/entrada-reserva.test.tsx :: formulário antigo renovar não adquire empresa nem renova reserva
 app/fila/entrada-sem-reserva.test.tsx :: atendimento antigo só recupera identidade inequívoca e autorizada
 app/fila/entrada-sem-reserva.test.tsx :: grupo antigo sem empresa nunca consulta próxima nem reserva global
+app/fila/formulario.dom.test.tsx :: a nota é cortada em 140 caracteres com reticências e nota curta fica sem elas
+app/fila/formulario.dom.test.tsx :: painel lateral esconde telefones quando a empresa está indisponível ou arquivada
 app/fila/formulario.dom.test.tsx :: painel mostra telefones, última nota, formulário e histórico nessa ordem
 app/fila/formulario.dom.test.tsx :: provider preserva duas empresas ao navegar e limpa somente a empresa salva
+app/fila/formulario.dom.test.tsx :: sem lateral o Formulario não renderiza telefones, mas mantém a última nota
 app/fila/formulario.test.tsx :: a_contatar não habilita registro até ação explícita
 app/fila/formulario.test.tsx :: atendimento mostra registro e histórico sem prazo ou próxima empresa
 app/fila/formulario.test.tsx :: indisponivel não habilita registro até ação explícita
