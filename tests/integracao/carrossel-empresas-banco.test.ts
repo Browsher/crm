@@ -41,7 +41,7 @@ test('grupo de origem é próprio, completo e do primeiro vínculo; ordem e unic
 })
 test('não inclui candidatas, empresas alheias, grupos alheios nem contatos', async () => {
   const texto = JSON.stringify(await consultar())
-  for (const proibido of ['SEGREDO','ALHEIA','CANDIDATA','11998760123','privado@empresa.test']) expect(texto).not.toContain(proibido)
+  for (const proibido of ['SEGREDO','ALHEIA','CANDIDATA','11912345678','privado@empresa.test']) expect(texto).not.toContain(proibido)
   // Ter busca antiga para a empresa de eu não transfere o vínculo permanente.
   expect((await consultar(outro)).total).toBe(1)
 })

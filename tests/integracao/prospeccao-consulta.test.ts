@@ -14,8 +14,9 @@ async function consultar(f:Record<string,string|undefined>={},ator=eu){return ba
 
 test('catálogo pessoal não expõe empresa nem contato alheio',async()=>{
  const propria=await empresa('Minha'),alheia=await empresa('Segredo',outro)
+ await banco.sql("UPDATE empresa SET telefone='11900001111' WHERE id=$1",[alheia])
  const r=await consultar()
- expect(r.empresas.map(e=>e.id)).toEqual([propria]);expect(JSON.stringify(r)).not.toMatch(/Segredo|11987654321|privado/)
+ expect(r.empresas.map(e=>e.id)).toEqual([propria]);expect(JSON.stringify(r)).not.toMatch(/Segredo|11900001111|privado/)
  expect((await banco.comoUsuario(eu,e=>e('SELECT id FROM empresa WHERE id=$1',[alheia]))).linhas).toEqual([])
 })
 test.each(['%','_','\\'])('nome trata %s literalmente dentro do conjunto pessoal',async nome=>{

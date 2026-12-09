@@ -29,13 +29,13 @@ const consultar = (f = {}, usuario = eu) => banco.comoUsuario(usuario, async sql
   return r.linhas[0].resultado
 })
 
-test('lista somente empresas entregues ao vendedor, com opções pessoais e sem contatos', async () => {
+test('lista somente empresas entregues ao vendedor, com opções pessoais e sem contato alheio', async () => {
   const r = await consultar()
   expect(r.empresas.map(e=>e.id)).toEqual([minha])
   expect(r.nichos).toEqual(['Armarinhos'])
   expect(r.bairros).toEqual(['Brás · São Paulo/SP'])
   expect(JSON.stringify(r)).not.toContain('Segredo')
-  expect(JSON.stringify(r)).not.toContain('11988887777')
+  expect(JSON.stringify(r)).not.toContain('11988886666')
 })
 
 test('filtros de origem e nicho são aplicados antes da paginação e não ampliam consulta', async () => {

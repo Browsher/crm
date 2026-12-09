@@ -305,7 +305,7 @@ describe('gestor compartilha o resumo real sem comandos de vendedor', () => {
       if (!lista.ok) throw new Error(lista.motivo)
       expect(lista.linhas[0]).toMatchObject(gerencial.empresas[0])
       const detalhe = await comoUsuario(gestor,async sql => (await sql<{ r: { dados: ResumoEmpresaGestor } }>('SELECT empresa_detalhes_ler($1) AS r',[empresa])).linhas[0].r)
-      expect(detalhe.dados).toMatchObject(gerencial.empresas[0])
+      expect(detalhe.dados).toMatchObject({ ...gerencial.empresas[0], telefones: expect.any(Array) })
     }
     await conferir('a_contatar')
     await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)',[empresa,vendedor])
