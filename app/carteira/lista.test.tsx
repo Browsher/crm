@@ -123,6 +123,7 @@ describe('ListaCarteira', () => {
   test('explicita ausencias sem inventar contato ou historico', () => {
     const saida = renderToStaticMarkup(<ListaCarteira linhas={[UMA]} />)
     expect(saida).not.toContain('Contato:')
+    expect(renderToStaticMarkup(<ListaCarteira linhas={[{ ...UMA, telefones: [], telefone: null }]} />)).toContain('Sem telefone cadastrado')
     expect(saida).toContain('Localização não informada')
     expect(saida).toContain('Ainda não há uma atividade registrada')
   })

@@ -7,7 +7,7 @@
 .vazio a { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .corpo { min-width:0; }
 .colunaLista { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0; padding:0; list-style:none; }
-.item { display:grid; grid-template-rows:65px 40px 36px; gap:12px; min-width:0; padding:17px; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--background); }
+.item { display:grid; grid-template-rows:65px minmax(130px,auto) 20px 40px 36px; gap:12px; min-width:0; padding:17px; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--background); }
 .item[data-selecionada='true'] { border-color:var(--primary); background:var(--success-background); }
 .identidade { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; min-width:0; }
 .identidade>div { min-width:0; }
@@ -47,7 +47,7 @@
 @media(max-width:820px) { .pagina { padding:24px 16px; } }
 @media(max-width:650px) {
   .colunaLista { grid-template-columns:minmax(0,1fr); }
-  .item { grid-template-rows:65px 40px 44px; }
+  .item { grid-template-rows:65px minmax(130px,auto) 20px 40px 44px; }
   .acoesCard button { min-height:44px; }
   .segmentos { flex-basis:100%; }
   .segmentos button { flex:1; min-height:44px; padding-inline:6px; }

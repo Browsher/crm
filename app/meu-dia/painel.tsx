@@ -170,7 +170,7 @@ function PainelDoUsuario({ usuarioId, linhas, agenda, filtros }: Props) {
             <div className={styles.identidade}><div><strong title={nomeEmpresa(empresa)}>{nomeEmpresa(empresa)}</strong><small>{empresa.endereco ? empresa.endereco.localidade + '/' + empresa.endereco.uf : empresa.empresa?.cidade ?? 'Localização não informada'}</small></div>
               <span className={styles.itemEstado}>{ROTULO_RETORNO[empresa.situacaoRetorno]}</span></div>
             <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
-            {empresa.ultimoContato?.nota && <p className={styles.ultimaNota}>{`${dataCurta(empresa.ultimoContato.criadoEm)}: ${cortarNota(empresa.ultimoContato.nota)}`}</p>}
+            <p className={styles.ultimaNota}>{empresa.ultimoContato?.nota ? `${dataCurta(empresa.ultimoContato.criadoEm)}: ${cortarNota(empresa.ultimoContato.nota)}` : ''}</p>
             <div className={styles.tarefa}><p title={empresa.proximoPasso ?? undefined}>{empresa.proximoPasso ?? 'Sem próximo passo combinado'}</p>{empresa.proximoPassoData && <time dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}</time>}</div>
             <div className={styles.acoesCard}>
               <Button variant="outline" onClick={evento => trocar({ tipo: 'dados', empresaId: empresa.id, anterior: { painel: null, gatilho: evento.currentTarget } }, evento.currentTarget)}>Dados da empresa</Button>

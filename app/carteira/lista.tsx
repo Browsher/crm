@@ -79,7 +79,7 @@ function CardCliente({ empresa, filtros }: { empresa: EmpresaComigo; filtros: Fi
     </CardContent>
     <CardFooter className={styles.clienteRodape}>
       <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
-      <Button asChild variant="outline" size="sm"><Link href={urlFicha(empresa.id, filtros)} scroll={false} aria-describedby={titulo}>Ver cliente</Link></Button>
+      <Button asChild variant="outline" size="sm"><Link className={styles.verCliente} href={urlFicha(empresa.id, filtros)} scroll={false} aria-describedby={titulo}>Ver cliente</Link></Button>
     </CardFooter>
   </Card>
 }
