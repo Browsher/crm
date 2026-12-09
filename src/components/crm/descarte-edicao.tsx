@@ -74,6 +74,12 @@ function aoVoltar() {
 }
 
 function desligarGuarda() {
+  // A continuação de uma retirada roda um quadro depois do popstate. Se nesse
+  // intervalo outro editor armou e já retirou de novo, essa segunda retirada
+  // ainda espera o próprio popstate: tirar o listener agora deixaria
+  // `retirando` preso em true e a guarda de Voltar desligada para sempre.
+  // Quem desliga, então, é a retirada em voo, quando o popstate dela chegar.
+  if (retirando) return
   window.removeEventListener('beforeunload', protegerSaida)
   window.removeEventListener('popstate', aoVoltar)
   atualizarGuardaDeLinks()

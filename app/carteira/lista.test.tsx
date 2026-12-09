@@ -4,6 +4,10 @@ import { describe, expect, test, vi } from 'vitest'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
 import type { FiltrosCarteira } from './filtros'
 import { ListaCarteira } from './lista'
+// Import estático, não `await import` dentro do teste: o grafo da página é
+// grande e transformá-lo cabia nos 5 s do teste. Com a suíte inteira
+// disputando CPU passava disso. `vi.mock` é içado, então o mock vale igual.
+import PaginaFicha from './[id]/page'
 
 const UMA: EmpresaComigo = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -157,7 +161,6 @@ vi.mock('@/src/server/autenticacao/guarda', () => ({ exigir: async () => ({ usua
 vi.mock('@/src/features/fila/consulta', () => ({ lerMinhasEmpresas: async () => ({ ok: false, motivo: 'sem_permissao' }) }))
 
 test('ficha com consulta recusada apresenta aviso de erro e conserva a mensagem', async () => {
-  const { default: PaginaFicha } = await import('./[id]/page')
   const saida = renderToStaticMarkup(await PaginaFicha({ params: Promise.resolve({ id: UMA.id }) }))
   expect(saida).toContain('role="alert"')
   expect(saida).toContain('data-slot="alert"')

@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
 import { analisarPlanilha, CABECALHO_GOOGLE } from '../../features/empresas/planilha'
+// Estático: dentro do teste, o primeiro `await import` pagava a transformação
+// do módulo dentro dos 5 s de quem rodasse primeiro.
+import { analisarArquivo } from '../../features/empresas/arquivo'
 import { lerColetaSheets } from './entrada-sheets'
 import { classificarConsultaComunidade } from './whatsapp'
 import { COLUNAS_CRM, montarSaidas, serializarCsvCrm } from './exportar-crm'
@@ -290,7 +293,6 @@ test('não considera cadastro sem identidade como outra empresa no compartilhame
 
 
 test.each(['ascii', 'unicode', 'aspas'])('bloqueia CSV acima do orçamento real do importador: %s', async caso => {
-  const { analisarArquivo } = await import('../../features/empresas/arquivo')
   const nome = caso === 'ascii' ? 'a'.repeat(149) : (caso === 'unicode' ? 'é' : '"').repeat(140)
   const linhas = Array.from({ length: 5000 }, (_, i) =>
     [telefone, nome, 'p' + i, caso === 'ascii' ? 'r'.repeat(129) : '', caso === 'ascii' ? 'c'.repeat(39) : '', 'contato@empresa.test'])
@@ -309,7 +311,6 @@ test.each(['ascii', 'unicode', 'aspas'])('bloqueia CSV acima do orçamento real 
 })
 
 test('CSV aceito com Unicode, aspas e vírgulas passa por analisarArquivo inclusive com BOM e CRLF', async () => {
-  const { analisarArquivo } = await import('../../features/empresas/arquivo')
   const saidas = executar(cabecalho, Array.from({ length: 1000 }, (_, i) =>
     [telefone, 'São Paulo, "Café 😀"', 'p' + i]))
   const csv = '\uFEFF' + serializarCsvCrm(saidas.exportacao).replace(/\n/g, '\r\n')
@@ -321,7 +322,6 @@ test('CSV aceito com Unicode, aspas e vírgulas passa por analisarArquivo inclus
 
 
 test.each([1500000, 1500001])('reserva BOM e CRLF no limite de %i bytes sem truncar', async tamanho => {
-  const { analisarArquivo } = await import('../../features/empresas/arquivo')
   const linhas = Array.from({ length: 5000 }, (_, i) => [telefone, 'a'.repeat(250), 'p' + String(i).padStart(4, '0'), ''])
   const csvReferencia = () => '\uFEFF"cnpj","razao_social","nome_fantasia","contato_nome","telefone","email","cep","cnae_principal","google_place_id"\r\n'
     + linhas.map(l => '"","' + l[3] + '","' + l[1] + '","","1126000001","","","","' + l[2] + '"\r\n').join('')

@@ -41,3 +41,22 @@ def fixture_export(output):
         ("empresas_sinalizadas.csv",data["all"],data["fields"]),("bruto_completo.csv",data["raw_rows"],data["raw_fields"])]:
         with (output/filename).open("w",encoding="utf-8-sig",newline="") as stream:
             writer=csv.DictWriter(stream,fieldnames=fields,extrasaction="ignore");writer.writeheader();writer.writerows(rows)
+
+def read_text_released(path, timeout):
+    """Reads a file another process has just put in place with os.replace.
+
+    On Windows the freshly replaced file can refuse to open for a moment
+    (PermissionError, errno 13) even though exists() is already true: the
+    rename may still be settling, or an antivirus scan holds it. Under load
+    that window grows; it once failed the whole campaign suite. Retry until
+    the deadline, then let the real error surface.
+    """
+    import time
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            return path.read_text(encoding="utf-8")
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.01)

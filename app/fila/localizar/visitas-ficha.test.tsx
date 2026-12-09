@@ -6,7 +6,9 @@ vi.mock('@/src/features/fila/consulta', () => ({ clienteDaCarteira: async () => 
 vi.mock('@/src/features/contato/historico', () => ({ lerHistorico: async () => ({ ok: true, contatos: [] }) }))
 vi.mock('../../carteira/[id]/ficha', () => ({ Ficha: ({ visita }: { visita: ReactNode }) => <>{visita}</> }))
 vi.mock('./registrar-visita', () => ({ RegistrarVisita: ({ empresaId }: { empresaId: string }) => <span data-visita={empresaId} /> }))
+// Import estático, não `await import` dentro do teste: o custo de transformar
+// a página fica na coleta, fora dos 5 s do teste. `vi.mock` é içado.
+import Pagina from '../../carteira/[id]/page'
 test('ficha autorizada monta registro de visita', async () => {
-  const { default: Pagina } = await import('../../carteira/[id]/page')
   expect(renderToStaticMarkup(await Pagina({ params: Promise.resolve({ id: 'empresa' }) }))).toContain('data-visita="empresa"')
 })
