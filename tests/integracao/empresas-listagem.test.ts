@@ -315,7 +315,7 @@ describe('gestor compartilha o resumo real sem comandos de vendedor', () => {
       await banco.sql('UPDATE negociacao SET etapa=$2 WHERE empresa_id=$1',[empresa,etapa])
       await conferir(etapa)
     }
-    await banco.sql('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())',[empresa,vendedor])
+    await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())",[empresa,vendedor])
     await conferir('cliente')
     await banco.sql('UPDATE empresa_vinculo SET arquivada_em=now() WHERE empresa_id=$1',[empresa])
     await conferir('sem_interesse')

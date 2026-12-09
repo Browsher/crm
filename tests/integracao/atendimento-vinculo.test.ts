@@ -41,7 +41,7 @@ test('só gestor lê pendências; operação de outro autor não é exposta ao v
 })
 
 test('mudança concorrente na tarefa não deixa referência de agenda incoerente', async () => {
-  const [{ id }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Tarefa concorrente',CURRENT_DATE) RETURNING id", [c.empresaId])
+  const [{ id }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Tarefa concorrente',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [c.empresaId])
   await comAdmin(banco.urlAdmin, async primeiro => {
     await primeiro.query('BEGIN')
     await primeiro.query('UPDATE contato SET proximo_passo=NULL,proximo_passo_data=NULL WHERE id=$1', [id])
@@ -62,8 +62,8 @@ test('mudança concorrente na tarefa não deixa referência de agenda incoerente
 
 test('agenda exige contato real da mesma empresa com tarefa e arquivada não guarda agenda', async () => {
   const [{ id: outra }] = await banco.sql<{ id: string }>("INSERT INTO empresa(razao_social,telefone) VALUES('Outra','11987654321') RETURNING id")
-  const [{ id: contato }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Tentar novamente',CURRENT_DATE) RETURNING id", [c.empresaId])
-  const [{ id: contatoAlheio }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Outro retorno',CURRENT_DATE) RETURNING id", [outra])
+  const [{ id: contato }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Tentar novamente',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [c.empresaId])
+  const [{ id: contatoAlheio }] = await banco.sql<{ id: string }>("INSERT INTO contato(empresa_id,tipo,proximo_passo,proximo_passo_data) VALUES($1,'nao_atendeu','Outro retorno',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [outra])
   await expect(banco.sql('UPDATE empresa_vinculo SET agenda_contato_id=$2 WHERE empresa_id=$1', [c.empresaId, contatoAlheio])).rejects.toMatchObject({ code: '23514' })
   await banco.sql('UPDATE empresa_vinculo SET agenda_contato_id=$2 WHERE empresa_id=$1', [c.empresaId, contato])
   await expect(banco.sql('UPDATE contato SET proximo_passo=NULL,proximo_passo_data=NULL WHERE id=$1', [contato])).rejects.toMatchObject({ code: '23514' })

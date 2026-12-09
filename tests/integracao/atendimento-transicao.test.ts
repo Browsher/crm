@@ -59,7 +59,7 @@ beforeAll(async () => {
     }
     await banco.sql("INSERT INTO contato(empresa_id,tipo,criado_por,criado_em) VALUES($1,'acompanhamento',$2,'2026-10-03')", [ids[1], a])
   } finally { await banco.sql('ALTER TABLE contato ENABLE TRIGGER contato_auditoria') }
-  for (const i of [0, 7]) await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,1000,gen_random_uuid())", [ids[i], a])
+  for (const i of [0, 7]) await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,1000,gen_random_uuid())", [ids[i], a])
   await banco.sql("INSERT INTO negociacao(empresa_id,vendedor_id,iniciada_em,encerrada_em,encerramento) VALUES($1,$2,'2026-09-01','2026-09-30','devolucao')", [ids[5], a])
   const [{ id: grupo }] = await banco.sql<{ id: string }>("INSERT INTO grupo_importacao(nome) VALUES('Grupo anterior à transição') RETURNING id")
   await banco.sql('INSERT INTO grupo_importacao_empresa(grupo_id,empresa_id) VALUES($1,$2)', [grupo, ids[0]])
