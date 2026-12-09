@@ -20,6 +20,7 @@ import { Skeleton } from '@/src/components/ui/skeleton'
 import { Textarea } from '@/src/components/ui/textarea'
 import { AbasFicha } from '@/src/components/crm/abas-ficha'
 import { CabecalhoPagina } from '@/src/components/crm/cabecalho-pagina'
+import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { EstadoVazio } from '@/src/components/crm/estado-vazio'
 import { PainelFiltros } from '@/src/components/crm/painel-filtros'
 import { PainelSobrepostoCrm } from '@/src/components/crm/painel-lateral'
@@ -34,6 +35,7 @@ const secoes = [
   ['botoes', 'Botões'],
   ['filtros', 'Filtros'],
   ['empresas', 'Empresas'],
+  ['telefones', 'Telefones da empresa'],
   ['funil', 'Funil'],
   ['tabelas', 'Tabelas'],
   ['ficha', 'Ficha e histórico'],
@@ -176,6 +178,14 @@ export function Galeria() {
             </Dialog>}
             {respostaDialogo && <p role="status">{respostaDialogo}</p>}
             {empresasFiltradas.length === 0 && <EstadoVazio titulo="Nenhuma empresa encontrada" descricao="Altere um filtro para ampliar a busca nos dados fictícios." acao={{ rotulo: 'Limpar filtros', variante: 'outline', aoAcionar: limparFiltros }} />}
+          </Secao>
+
+          <Secao id="telefones" titulo="Telefones da empresa" descricao="Ligar, WhatsApp e Copiar em cada número. Completa na ficha, compacta no card.">
+            <div className={styles.companyGrid}>
+              <div><h3>Completa</h3><TelefonesEmpresa variante="completa" telefones={['1133334444', '11988887777', '1144445555']} contatoNome="Maria" whatsappConfirmado="11988887777" /></div>
+              <div><h3>Compacta</h3><TelefonesEmpresa variante="compacta" telefones={['11988887777', '1133334444', '1144445555']} whatsappConfirmado="11988887777" /></div>
+              <div><h3>Sem telefone</h3><TelefonesEmpresa variante="completa" telefones={[]} /></div>
+            </div>
           </Secao>
 
           <Secao id="funil" titulo="Funil" descricao="Três etapas de negociação. Consulte as empresas sem interesse em Localizar empresas.">

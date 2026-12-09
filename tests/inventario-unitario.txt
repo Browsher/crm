@@ -73,6 +73,7 @@ app/design/galeria.test.tsx :: galeria compartilha shell e tema sem perder rascu
 app/design/galeria.test.tsx :: galeria usa somente um shell e mostra tabela com componentes reais
 app/design/galeria.test.tsx :: o descarte real fica fora das três etapas e responde à simulação
 app/design/galeria.test.tsx :: registra a confirmação junto à seção do diálogo
+app/design/galeria.test.tsx :: seção Telefones da empresa mostra as variantes completa, compacta e o vazio
 app/design/galeria.test.tsx :: simula busca com carregamento e resposta explícita
 app/design/galeria.test.tsx :: troca o tema no escopo da galeria
 app/design/galeria.test.tsx :: usa o card real com detalhe cadastral local e ausências explícitas
@@ -463,6 +464,12 @@ src/components/crm/shell.test.tsx :: grupos tem somente um item ativo na navega�
 src/components/crm/shell.test.tsx :: meu dia ativa seu próprio menu e aparece para o vendedor
 src/components/crm/shell.test.tsx :: usuários ativa seu menu e oferece tema próprio ao gestor
 src/components/crm/shell.test.tsx :: WhatsApp é exclusivo do menu do gestor
+src/components/crm/telefones-empresa.dom.test.tsx :: compacta com dois números diz "mais 1 número"
+src/components/crm/telefones-empresa.dom.test.tsx :: compacta mostra o principal e "mais 2 números", que abre a lista no card
+src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra todos com Ligar, WhatsApp e Copiar, contato e selo
+src/components/crm/telefones-empresa.dom.test.tsx :: Copiar escreve o texto formatado e anuncia "Copiado" por 2 s
+src/components/crm/telefones-empresa.dom.test.tsx :: Copiar sem permissão mostra a alternativa manual
+src/components/crm/telefones-empresa.dom.test.tsx :: lista vazia ou só inválidos mostra "Sem telefone cadastrado"
 src/components/crm/tema.dom.test.tsx :: tema escolhido na Gestão acompanha a galeria e volta à Gestão
 src/components/crm/tema.dom.test.tsx :: tema explícito prevalece e Sistema volta a acompanhar a preferência do dispositivo
 src/components/ui/choice.dom.test.tsx :: Choice conserva transporte nativo, ref, label e grupo de radio
@@ -1589,6 +1596,9 @@ src/lib/prospeccao-base/whatsapp.test.ts :: resposta incompleta ou ambígua é i
 src/lib/prospeccao-base/whatsapp.test.ts :: resposta incompleta ou ambígua é inconclusiva
 src/lib/prospeccao-base/whatsapp.test.ts :: revalidar sim permite consultar registro conclusivo
 src/lib/prospeccao-base/whatsapp.test.ts :: timeout não vaza erro de transporte e não descarta contato
+src/lib/telefone.test.ts :: celular de 11 dígitos com máscara e 55
+src/lib/telefone.test.ts :: fixo de 10 dígitos
+src/lib/telefone.test.ts :: telefone inválido devolve null
 src/lib/whatsapp-indicadores.test.ts :: conta conversas por fonte, pendências antigas e vendedores com envio hoje
 src/lib/whatsapp-indicadores.test.ts :: desconta noites e fim de semana do tempo até resposta
 src/lib/whatsapp-indicadores.test.ts :: dia é de Brasília, duplicatas não contam duas vezes e grupos/status são excluídos
