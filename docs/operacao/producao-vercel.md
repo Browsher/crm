@@ -387,3 +387,24 @@ Jornada autenticada validada no E2E local e dados reais pela identidade nativa
 do banco; não se criou sessão online. A prévia visual usa dados fictícios.
 Google, workflow, planilha e variáveis não foram alterados. PR55 permanece
 em rascunho, sem merge. Este registro posterior é somente documental.
+
+
+## Main f1cd748 publicada em 09/12/2026
+
+A main `f1cd748` (PRs #97, #98, #99, #100 e #101) foi publicada no deployment
+`dpl_CEm1ka37rRyy56iGUeQzrRSQhN8a`, READY, e promovida para o endereço estável
+[CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A produção anterior
+era a main `a2e7f2a` (PR #94).
+
+- **Fonte:** cópia limpa da main em worktree separada, sem arquivos fora do
+  Git. O `.env.local` que o `vercel link` baixou foi apagado antes do envio.
+  Como a cópia estava sem branch, o deployment não traz o SHA nos metadados.
+- **CI:** a árvore de `f1cd748` é idêntica à do último commit do #101, cuja
+  `catraca` passou. A CI da própria main ainda rodava na hora da promoção.
+- **Banco:** nenhuma migração aplicada nesta publicação. A conferência da CI
+  do #101 registrou 64 migrações, nada pendente e nenhuma divergência, já com
+  a 0063 (contato sem data mantém o retorno).
+- **Online:** o endereço estável resolveu para o novo deployment; `/login`
+  retornou 200, e `/meu-dia` e `/gestao` sem sessão retornaram 307 para login.
+  Não se criou sessão online.
+- Variáveis, Google, workflow e planilha não foram alterados.
