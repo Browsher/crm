@@ -82,3 +82,10 @@ test('Copiar sem permissão mostra a alternativa manual', async () => {
   await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Copiar (11) 3333-4444"]')!.click())
   expect(status().textContent).toBe('Não foi possível copiar. Selecione o número e copie manualmente.')
 })
+
+test('mesmo número com máscaras diferentes aparece uma vez, e todas as ações usam o tamanho de 44 px', async () => {
+  await montar({ telefones: ['1133334444', '(11) 3333-4444', '+55 11 3333-4444', '11988887777', '1144445555'], variante: 'compacta' })
+  expect(host.querySelectorAll('li')).toHaveLength(1)
+  expect([...host.querySelectorAll('button')].some(b => b.textContent === 'mais 2 números')).toBe(true)
+  for (const el of host.querySelectorAll('a, button')) expect(el.getAttribute('data-size')).toBe('lg')
+})

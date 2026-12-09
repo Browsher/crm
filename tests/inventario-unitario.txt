@@ -470,6 +470,7 @@ src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra todos com L
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar escreve o texto formatado e anuncia "Copiado" por 2 s
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar sem permissão mostra a alternativa manual
 src/components/crm/telefones-empresa.dom.test.tsx :: lista vazia ou só inválidos mostra "Sem telefone cadastrado"
+src/components/crm/telefones-empresa.dom.test.tsx :: mesmo número com máscaras diferentes aparece uma vez, e todas as ações usam o tamanho de 44 px
 src/components/crm/tema.dom.test.tsx :: tema escolhido na Gestão acompanha a galeria e volta à Gestão
 src/components/crm/tema.dom.test.tsx :: tema explícito prevalece e Sistema volta a acompanhar a preferência do dispositivo
 src/components/ui/choice.dom.test.tsx :: Choice conserva transporte nativo, ref, label e grupo de radio

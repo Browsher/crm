@@ -21,6 +21,7 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
   useEffect(() => () => { if (temporizador.current) clearTimeout(temporizador.current) }, [])
 
   const numeros = telefones.map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
+    .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
   if (numeros.length === 0) return <p className={styles.vazio}>Sem telefone cadastrado</p>
 
   const confirmado = whatsappConfirmado ? linkTelefone(whatsappConfirmado)?.digitos : undefined
@@ -49,17 +50,17 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
           {n.digitos === confirmado && <span className={styles.selo} aria-label="WhatsApp confirmado">✓WA</span>}
         </span>
         <span className={styles.acoes}>
-          <Button asChild variant="outline" className={styles.acao}>
+          <Button asChild variant="outline" size="lg" className={styles.acao}>
             <a href={n.tel} aria-label={`Ligar para ${n.texto}`}>Ligar</a>
           </Button>
-          <Button asChild variant="outline" className={styles.acao}>
+          <Button asChild variant="outline" size="lg" className={styles.acao}>
             <a href={n.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp para ${n.texto}`}>WhatsApp</a>
           </Button>
-          <Button type="button" variant="outline" className={styles.acao} aria-label={`Copiar ${n.texto}`} onClick={() => copiar(n.texto)}>Copiar</Button>
+          <Button type="button" variant="outline" size="lg" className={styles.acao} aria-label={`Copiar ${n.texto}`} onClick={() => copiar(n.texto)}>Copiar</Button>
         </span>
       </li>)}
     </ul>
-    {compacta && restantes > 0 && <Button type="button" variant="ghost" className={styles.alternar} aria-expanded={aberta} aria-controls={idLista} onClick={() => setAberta(!aberta)}>
+    {compacta && restantes > 0 && <Button type="button" variant="ghost" size="lg" className={styles.alternar} aria-expanded={aberta} aria-controls={idLista} onClick={() => setAberta(!aberta)}>
       {aberta ? 'mostrar menos' : restantes === 1 ? 'mais 1 número' : `mais ${restantes} números`}
     </Button>}
     <p role="status" className={styles.aviso}>{aviso}</p>
