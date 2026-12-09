@@ -9,7 +9,7 @@ vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: vi.fn(), re
 
 const aurora: LinhaMeuDia = {
   id: '11111111-1111-1111-1111-111111111111', cnpj: '11222333000181', razaoSocial: 'Aurora', nomeFantasia: null,
-  cnaePrincipal: null, ultimoContato: null, contatoNome: 'Ana', telefone: '11999999999', email: 'ana@aurora.com',
+  cnaePrincipal: null, ultimoContato: null, contatoNome: 'Ana', telefone: '11999999999', telefones: ['11999999999'], whatsappConfirmado: null, email: 'ana@aurora.com',
   cep: null, endereco: null, situacao: 'atendimento', versao: 1, reservadoAte: null, posse: true, proximoPasso: 'Ligar', proximoPassoData: '2026-09-10',
   situacaoRetorno: 'atrasado', vencido: true,
 }

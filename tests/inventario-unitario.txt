@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2210
+# Total: 2216
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -243,6 +243,8 @@ app/funil/modal.dom.test.tsx :: envio desconhecido do quadro bloqueia nova opera
 app/funil/modal.dom.test.tsx :: modal oferece apenas próximo avanço e última etapa não tem select nem avanço
 app/funil/modal.dom.test.tsx :: perda de posse bloqueia escrita mas preserva rascunho para copiar
 app/funil/modal.dom.test.tsx :: rascunho sobrevive ao Escape e erro de venda; envio bloqueia fechamento
+app/funil/modal.dom.test.tsx :: registrar atendimento mostra todos os telefones e o contato da negociação
+app/funil/modal.dom.test.tsx :: registrar atendimento sem telefone na negociação avisa que não há número
 app/funil/modal.dom.test.tsx :: resposta antiga do telefone não fecha novo formulário de venda
 app/funil/modal.dom.test.tsx :: resposta tardia após desmontagem não apresenta dados em outra abertura
 app/funil/quadro.dom.test.tsx :: arrasta em_negociacao para o único arquivo e mantém card durante envio e falha
@@ -433,6 +435,7 @@ src/components/crm/card-empresa.dom.test.tsx :: composição informativa não re
 src/components/crm/card-empresa.dom.test.tsx :: nome completo, ausências e rótulo centralizado; callbacks recebem referência e versão opaca
 src/components/crm/criterios-banco.test.tsx :: histórico anterior mantém a descrição de uma lista e onde pesquisar
 src/components/crm/criterios-banco.test.tsx :: histórico mostra listas e exclusões de cada regime sem misturar datas
+src/components/crm/empresa-detalhes.test.tsx :: Telefones na origem mostra a lista cadastral, não a lista completa do resumo
 src/components/crm/empresa-dialogo.dom.test.tsx :: falha não deixa dados antigos e retorno de foco preserva botão que abriu
 src/components/crm/empresa-dialogo.dom.test.tsx :: indisponibilidade salva distingue pendência e origem inativa sem ação comercial
 src/components/crm/empresa-dialogo.dom.test.tsx :: seleção B oculta A imediatamente e resposta atrasada A não substitui B; conteúdo só informativo
@@ -1308,7 +1311,10 @@ src/lib/empresa-visual.test.ts :: ação comum para primeiro_contato
 src/lib/empresa-visual.test.ts :: ação comum para proposta_enviada
 src/lib/empresa-visual.test.ts :: ação comum para sem_interesse
 src/lib/empresa-visual.test.ts :: continuação usa identidade explícita sem fallback global
+src/lib/empresa-visual.test.ts :: detalhesSnapshot usa a lista da busca como telefones e como telefones na origem
 src/lib/empresa-visual.test.ts :: funil usa negociação e ausência não inventa destino
+src/lib/empresa-visual.test.ts :: resumoEmpresa não cria os campos de telefone quando o resumo não os trouxe
+src/lib/empresa-visual.test.ts :: resumoEmpresa preserva telefones, contato e selo
 src/lib/empresa-visual.test.ts :: snapshot e indisponibilidade não concedem ações, mesmo com ID global correspondente
 src/lib/google/calendario.test.ts :: agenda de São Paulo em 2026-10-22T17:00:00-03:00 prepara 2026-10-23
 src/lib/google/calendario.test.ts :: agenda de São Paulo em 2026-10-23T16:59:00-03:00 prepara null

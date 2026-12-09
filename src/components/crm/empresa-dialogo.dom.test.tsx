@@ -9,7 +9,7 @@ import type { DetalhesEmpresa, ReferenciaEmpresa } from '@/src/lib/empresa-visua
 let root: ReturnType<typeof createRoot>
 let host: HTMLDivElement
 afterEach(async () => { if (root) await act(async () => root.unmount()); host?.remove(); vi.clearAllMocks() })
-function dados(nome: string): DetalhesEmpresa { return { nome, referencia: { tipo: 'cadastro', empresaId: nome }, id: nome, cnpj: null, cnae: null, atividade: null, bairro: null, cidade: null, uf: null, origens: ['google'], recebidaEm: null, situacao: 'a_contatar', versao: 1, negociacaoId: null, telefone: null, email: null, razaoSocial: nome, nomeFantasia: null, logradouro: null, numero: null, complemento: null, cep: null, porte: null, situacaoCadastral: null, dataAbertura: null, telefones: [], dadosCadastrais: null } }
+function dados(nome: string): DetalhesEmpresa { return { nome, referencia: { tipo: 'cadastro', empresaId: nome }, id: nome, cnpj: null, cnae: null, atividade: null, bairro: null, cidade: null, uf: null, origens: ['google'], recebidaEm: null, situacao: 'a_contatar', versao: 1, negociacaoId: null, telefone: null, email: null, razaoSocial: nome, nomeFantasia: null, logradouro: null, numero: null, complemento: null, cep: null, porte: null, situacaoCadastral: null, dataAbertura: null, telefones: [], telefonesOrigem: [], dadosCadastrais: null } }
 test('seleção B oculta A imediatamente e resposta atrasada A não substitui B; conteúdo só informativo', async () => {
   let concluir!: (r: { ok: true; dados: DetalhesEmpresa }) => void
   m.ler.mockImplementationOnce(() => new Promise(r => { concluir = r })).mockResolvedValueOnce({ ok: true, dados: dados('Empresa B') })

@@ -11,14 +11,15 @@ import { useTemaCrm } from '@/src/components/crm/tema'
 import { useGuardaNavegacaoEdicao } from '@/src/components/crm/descarte-edicao'
 import { FormularioContato } from '@/src/features/contato/formulario'
 import { contatoPendente, descartarRascunhoContato, rascunhoAlterado, rascunhoInicial } from '@/src/features/contato/rascunho'
-import type { NegociacaoDetalhe } from '@/src/features/funil/consulta'
+import type { NegociacaoDetalhe, TelefonesNegociacao } from '@/src/features/funil/consulta'
 import { proximaEtapa } from '@/src/lib/comercial'
+import { telefoneEmpresa } from '@/src/lib/empresa-visual'
 import { dataCivilSaoPaulo } from '@/src/lib/agenda-periodos'
 import { HistoricoComercial } from '@/src/components/crm/historico-comercial'
 import { filtrarEventosHistorico, type FiltroHistoricoComercial, type EventoHistoricoComercial } from '@/src/lib/historico-comercial'
 import { ROTULO, type TipoContato } from '@/src/features/contato/tipos'
 import { ROTULOS_ETAPA } from './rotulos'
-import { detalheAcao, telefoneAcao, etapaAcao, type EstadoFunil } from './acoes'
+import { detalheAcao, telefonesAcao, etapaAcao, type EstadoFunil } from './acoes'
 import { PainelLateralCrm } from '@/src/components/crm/painel-lateral'
 import styles from './negociacao.module.css'
 import { MenuPainelCrm } from '@/src/components/crm/menu-painel'
@@ -97,7 +98,7 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
   const [dataVenda, setDataVenda] = useState(DATA_VENDA_VAZIA)
   const data = dataVenda.atual
   const [confirmado,setConfirmado]=useState(false),[descarte,setDescarte]=useState<PedidoDescarte|null>(null)
-  const [pendente,setPendente]=useState(false),[telefone,setTelefone]=useState<string|null>(null),[buscandoTelefone,setBuscandoTelefone]=useState(false)
+  const [pendente,setPendente]=useState(false),[telefone,setTelefone]=useState<TelefonesNegociacao|null>(null),[buscandoTelefone,setBuscandoTelefone]=useState(false)
   const [indisponivel,setIndisponivel]=useState(false)
   const [rascunho,setRascunho]=useState(()=>rascunhoInicial(true))
   const bloqueado=useRef(false),vivo=useRef(true),sentinela=useRef<string|null>(null)
@@ -347,7 +348,7 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
     setErroTelefone(false)
     if (telefone !== null) return
     setAtendimentoAberto(true);setBuscandoTelefone(true);setErro('');setTelefone(null)
-    try{const t=await telefoneAcao(id);if(vivo.current&&pedido===pedidoTelefone.current){setTelefone(t);if(t===null)concluir('A negociação não está mais disponível.')}}
+    try{const t=await telefonesAcao(id);if(vivo.current&&pedido===pedidoTelefone.current){setTelefone(t);if(t===null)concluir('A negociação não está mais disponível.')}}
     catch{if(vivo.current&&pedido===pedidoTelefone.current){setErroTelefone(true);setErro('Não foi possível carregar o telefone. Tente novamente.')}}
     finally{if(vivo.current&&pedido===pedidoTelefone.current)setBuscandoTelefone(false)}
   }
@@ -432,7 +433,8 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
           {buscandoTelefone && <EstadoPainelCrm tipo="carregando" titulo="Carregando telefone" descricao="Aguarde para registrar o atendimento." />}
           {erroTelefone && <EstadoPainelCrm tipo="erro" titulo="Não foi possível carregar o telefone" descricao={erro} />}
           {telefone !== null && <>
-            <p>Telefone: <strong>{telefone || 'Não cadastrado'}</strong></p>
+            <p>Telefones: <strong>{telefone.telefones.length ? telefone.telefones.map(telefoneEmpresa).join(', ') : 'Não cadastrado'}</strong></p>
+            {telefone.contatoNome && <p>Contato: <strong>{telefone.contatoNome}</strong></p>}
             <FormularioContato empresaId={detalhe.empresaId} posse visual="fila" rascunho={rascunho} onDraftChange={setRascunho} onPendingChange={informarPendente}
               destinoAcoes={modo === 'atendimento' && !venda.comando ? destinoAcoes : null} bloqueado={bloqueada || venda.bloqueada || fechandoVenda}
               rotuloSalvar="Salvar atendimento" onCancel={() => pedir(origemTarefa)} onSaved={() => concluir('Atendimento registrado.')} />

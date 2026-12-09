@@ -19,7 +19,7 @@ const { Ficha } = await import('./ficha')
 
 const EMPRESA: EmpresaComigo = {
   id:'a',cnpj:'11222333000181',razaoSocial:'Aurora',nomeFantasia:null,cnaePrincipal:null,
-  ultimoContato:null,contatoNome:null,telefone:'11999999999',email:null,cep:null,endereco:null,
+  ultimoContato:null,contatoNome:null,telefone:'11999999999',telefones:['11999999999'],whatsappConfirmado:null,email:null,cep:null,endereco:null,
   situacao: 'atendimento', versao: 1, reservadoAte:null,posse:true,proximoPasso:null,proximoPassoData:null,situacaoRetorno:'sem_data',vencido:false,
 }
 

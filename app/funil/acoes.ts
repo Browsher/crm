@@ -3,7 +3,7 @@ import type { EstadoVenda } from '@/src/lib/venda-envio'
 import { lerDestinoVenda } from '@/src/server/vendas/pos-venda'
 import { revalidatePath } from 'next/cache'
 import { exigir } from '@/src/server/autenticacao/guarda'
-import { lerNegociacao, lerTelefoneNegociacao } from '@/src/features/funil/consulta'
+import { lerNegociacao, lerTelefonesNegociacao } from '@/src/features/funil/consulta'
 import { registrarVenda, mudarEtapa, type Resultado } from '@/src/features/funil/repositorio'
 import { validarVenda } from '@/src/features/funil/regras'
 import { proximaEtapa } from '@/src/lib/comercial'
@@ -24,7 +24,7 @@ function resultado(r:Resultado):EstadoFunil {
   return {ok:false,erro:mensagens[r.motivo],indisponivel:r.motivo==='sem_permissao'||r.motivo==='encerrada'}
 }
 export async function detalheAcao(id:string) {const eu=await exigir('vendedor');return lerNegociacao(eu.usuarioId,id)}
-export async function telefoneAcao(id:string) {const eu=await exigir('vendedor');return lerTelefoneNegociacao(eu.usuarioId,id)}
+export async function telefonesAcao(id:string) {const eu=await exigir('vendedor');return lerTelefonesNegociacao(eu.usuarioId,id)}
 export async function vendaAcao(form:FormData):Promise<EstadoVenda> {
   const eu=await exigir('vendedor')
   if(form.get('confirmado')!=='sim')return {ok:false,erro:'Confirme os dados antes de registrar.'}

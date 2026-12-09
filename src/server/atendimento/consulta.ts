@@ -74,7 +74,7 @@ export async function lerEmpresasAtendimento(usuarioId: string, somenteClientes 
         if (somenteComAgenda && (!empresa || empresa.situacao === 'indisponivel')) return []
         return [{ id: l.id, cnpj: l.cnpj, razaoSocial: l.razao_social, nomeFantasia: l.nome_fantasia, cnaePrincipal: l.cnae_principal,
           ultimoContato: l.ultimo_id ? { nota: l.nota, criadoEm: l.criado_em! } : null,
-          contatoNome: l.contato_nome, telefone: l.telefone, email: l.email, cep: l.cep, endereco: l.cep ? enderecos.get(l.cep) ?? null : null,
+          contatoNome: l.contato_nome, telefone: l.telefone, telefones: empresa?.telefones ?? [], whatsappConfirmado: empresa?.whatsappConfirmado ?? null, email: l.email, cep: l.cep, endereco: l.cep ? enderecos.get(l.cep) ?? null : null,
           reservadoAte: null, posse: true, proximoPasso: l.proximo_passo, proximoPassoData: l.data, situacaoRetorno: l.situacao_retorno,
           vencido: l.vencido, situacao: empresa?.situacao ?? l.situacao, versao: l.versao, empresa }]
       }) }

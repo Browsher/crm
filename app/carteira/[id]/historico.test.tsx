@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 const { Ficha } = await import('./ficha')
 const empresa: EmpresaComigo = {
   id: 'a', cnpj: null, razaoSocial: 'Aurora', nomeFantasia: null, cnaePrincipal: null,
-  ultimoContato: null, contatoNome: null, telefone: '11999999999', email: null, cep: null, endereco: null,
+  ultimoContato: null, contatoNome: null, telefone: '11999999999', telefones: ['11999999999'], whatsappConfirmado: null, email: null, cep: null, endereco: null,
   situacao: 'atendimento', versao: 1, reservadoAte: null, posse: true,
   proximoPasso: 'Agenda atual diferente', proximoPassoData: '2030-12-31', situacaoRetorno: 'sem_data', vencido: false,
 }

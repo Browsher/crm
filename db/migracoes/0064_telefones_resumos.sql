@@ -76,7 +76,7 @@ LANGUAGE sql STABLE SET search_path = '' AS $$
       WHEN v.iniciada_em IS NOT NULL OR f.vendedor_id=v.vendedor_id THEN 'atendimento' ELSE 'a_contatar' END,
     'motivoIndisponibilidade',estado.motivo,
     'telefones',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN public.empresa_telefones_lista(e.id,v.vendedor_id) ELSE '[]'::jsonb END,
-    'contatoNome',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN e.contato_nome ELSE NULL END,
+    'contatoNome',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN nullif(e.contato_nome,'') ELSE NULL END,
     'whatsappConfirmado',CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN public.empresa_whatsapp_confirmado(e.id,v.vendedor_id) ELSE NULL END)
   FROM alvos a JOIN estados estado ON estado.empresa_id=a.empresa_id JOIN public.empresa e ON e.id=a.empresa_id LEFT JOIN public.empresa_vinculo v ON v.empresa_id=e.id
   LEFT JOIN public.empresa_fila f ON f.empresa_id=e.id LEFT JOIN public.empresa_dados_cadastrais d ON d.empresa_id=e.id
@@ -177,4 +177,23 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) TO app_usuario;
+CREATE OR REPLACE FUNCTION empresa_detalhes_ler(p_empresa uuid) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_dados jsonb;
+BEGIN
+  IF NOT public.pode_ler() OR NOT (public.eh_gestor() OR EXISTS (SELECT 1 FROM public.empresa_vinculo v WHERE v.empresa_id=p_empresa AND v.vendedor_id=public.usuario_atual())) THEN
+    RETURN jsonb_build_object('ok',false,'motivo','sem_permissao');
+  END IF;
+  SELECT CASE WHEN public.eh_gestor() THEN (public.gestor_empresas_resumos_ler(ARRAY[e.id])->'empresas')->0 ELSE public.empresa_atendimento_resumo(e.id) END || jsonb_build_object(
+    'razaoSocial',e.razao_social,'nomeFantasia',e.nome_fantasia,'telefone',e.telefone,'email',e.email,
+    'telefonesOrigem',coalesce(d.telefones,'[]'::jsonb),'logradouro',coalesce(d.logradouro,c.logradouro),'numero',d.numero,
+    'complemento',d.complemento,'cep',e.cep,'porte',d.porte,'situacaoCadastral',d.situacao,
+    'dataAbertura',d.data_abertura,'dadosCadastrais',d.detalhes) INTO v_dados
+  FROM public.empresa e LEFT JOIN public.empresa_dados_cadastrais d ON d.empresa_id=e.id LEFT JOIN public.cep c ON c.cep=e.cep WHERE e.id=p_empresa;
+  IF v_dados IS NULL THEN RETURN jsonb_build_object('ok',false,'motivo','nao_encontrada'); END IF;
+  RETURN jsonb_build_object('ok',true,'dados',v_dados);
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION empresa_detalhes_ler(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION empresa_detalhes_ler(uuid) TO app_usuario;
 COMMIT;

@@ -9,12 +9,12 @@ import { FiltrosForm } from './filtros-form'
 import type { FiltrosMeuDia } from './agenda'
 import { historicoDaAgendaAcao } from './historico-acao'
 import { prepararContatoAcao, registrarContatoAcao } from '@/src/features/contato/acao'
-import { detalheAcao, semInteresseAcao, telefoneAcao } from '../funil/acoes'
+import { detalheAcao, semInteresseAcao, telefonesAcao } from '../funil/acoes'
 import { transmitirVenda } from '../venda-envio'
 const navegar = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => navegar }))
 vi.mock('./historico-acao', () => ({ historicoDaAgendaAcao: vi.fn() }))
-vi.mock('../funil/acoes', () => ({ detalheAcao: vi.fn(), telefoneAcao: vi.fn(), etapaAcao: vi.fn(), semInteresseAcao: vi.fn() }))
+vi.mock('../funil/acoes', () => ({ detalheAcao: vi.fn(), telefonesAcao: vi.fn(), etapaAcao: vi.fn(), semInteresseAcao: vi.fn() }))
 vi.mock('../venda-envio', () => ({ transmitirVenda: vi.fn() }))
 vi.mock('@/app/empresas/busca/detalhe-acao', () => ({ lerDetalhesEmpresaAcao: vi.fn().mockResolvedValue({ ok: false }) }))
 vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: vi.fn(), registrarContatoAcao: vi.fn() }))
@@ -22,7 +22,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 const filtros = { nome: '', retorno: '' as const, periodo: '' as const }
 const empresa = (id: string, nome: string): LinhaMeuDia => ({
   id, cnpj: null, razaoSocial: nome, nomeFantasia: null, cnaePrincipal: null,
-  ultimoContato: null, contatoNome: null, telefone: null, email: null, cep: null, endereco: null,
+  ultimoContato: null, contatoNome: null, telefone: null, telefones: [], whatsappConfirmado: null, email: null, cep: null, endereco: null,
   situacao: 'primeiro_contato', versao: 3, reservadoAte: null, posse: true,
   proximoPasso: 'Ligar', proximoPassoData: '2026-11-06', situacaoRetorno: 'futuro', vencido: false,
   empresa: { ...detalhesSnapshot({ razao_social: nome }, { tipo: 'cadastro', empresaId: id }), id, nome, situacao: 'primeiro_contato', versao: 3, negociacaoId: 'n-' + id },
@@ -315,7 +315,7 @@ test('Enter da pesquisa mantém recorte e período atuais em vez do primeiro bot
 })
 
 test('rascunho real em Atendimento permanece protegido no Histórico e no submit de pesquisa', async () => {
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: ['11999999999'], contatoNome: null, whatsappConfirmado: null })
   vi.mocked(prepararContatoAcao).mockResolvedValue({ ok: true, fase: 'negociacao', empresa: a.empresa! })
   await montar(); await abrir('Aurora'); await clicar('Negociação'); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
   const nota = host.querySelector('aside textarea')!
@@ -388,7 +388,7 @@ test('botões de seção e Escape mantêm o mapa de Voltar e Fechar sem protocol
 })
 
 test('replay explícito também respeita rascunho ativo quando comando chega de outro consumidor', async () => {
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: ['11999999999'], contatoNome: null, whatsappConfirmado: null })
   vi.mocked(prepararContatoAcao).mockResolvedValue({ ok: true, fase: 'negociacao', empresa: a.empresa! })
   vi.mocked(semInteresseAcao).mockResolvedValue({ ok: true, atual: true, repetida: true })
   await montar(); await abrir('Aurora'); await clicar('Negociação'); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
@@ -409,7 +409,7 @@ test('replay explícito também respeita rascunho ativo quando comando chega de 
 })
 
 test('envio real em voo bloqueia filtro e troca de painel e preserva versão para replay', async () => {
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: ['11999999999'], contatoNome: null, whatsappConfirmado: null })
   vi.mocked(prepararContatoAcao).mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { ...a.empresa!, versao: 9 } })
   let resolver!: (r: Awaited<ReturnType<typeof registrarContatoAcao>>) => void
   vi.mocked(registrarContatoAcao).mockReturnValue(new Promise(resolve => { resolver = resolve }))
@@ -460,7 +460,7 @@ test('replay pelo editor de outra empresa preserva seleção e continua permitin
   persistirComandoVenda({ usuarioId: 'u', empresaId: 'a', chave: 'venda-editor-a', alvo: { tipo: 'primeira', negociacaoId: 'n-a' }, entrada: { valor: '20', data: '2026-11-05', observacao: 'original' } })
   vi.mocked(transmitirVenda).mockResolvedValue({ ok: true })
   vi.mocked(detalheAcao).mockResolvedValue({ ...detalhe, id: 'n-b', empresaId: 'b', nome: 'Boreal', empresa: b.empresa! })
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: ['11999999999'], contatoNome: null, whatsappConfirmado: null })
   vi.mocked(prepararContatoAcao).mockResolvedValue({ ok: true, fase: 'negociacao', empresa: b.empresa! })
   await montar(); await abrir('Boreal'); await clicar('Negociação')
   await clicar('Verificar registro', host.querySelector('aside')!)

@@ -1,15 +1,17 @@
 import { expect, test, vi } from 'vitest'
-import { lerTelefoneNegociacao, lerFunil, contarSemInteresse } from './consulta'
+import { lerTelefonesNegociacao, lerFunil, contarSemInteresse } from './consulta'
 const resumos=vi.hoisted(()=>({ler:vi.fn()}))
 vi.mock('@/src/server/atendimento/consulta',()=>({lerResumosEmpresas:resumos.ler}))
 let linhas: unknown[] = []
 vi.mock('@/src/server/db/como-usuario', () => ({ comoUsuario: async (_id: string, trabalho: (e: unknown) => unknown) => trabalho(async () => ({ linhas })) }))
 test('empresa acessível sem telefone permite atendimento, empresa inacessível retorna null', async () => {
   const id = '00000000-0000-4000-8000-000000000001'
-  linhas = [{ telefone: null }]
-  expect(await lerTelefoneNegociacao(id, id)).toBe('')
+  linhas = [{ empresa: null }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  linhas = [{ empresa: { telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' } }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' })
   linhas = []
-  expect(await lerTelefoneNegociacao(id, id)).toBeNull()
+  expect(await lerTelefonesNegociacao(id, id)).toBeNull()
 })
 
 test('Funil enriquece em lotes de até100 e total não lê arquivo completo',async()=>{

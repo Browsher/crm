@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { criarBancoDeTeste, type BancoDeTeste } from './ajuda'
 import { cenarioAtendimento, vincularEmpresaTeste } from './atendimento-fixtures'
+import { contatoDireto } from './fixtures/contato-direto'
+import { lerEmpresasAtendimento } from '@/src/server/atendimento/consulta'
+import { lerTelefonesNegociacao } from '@/src/features/funil/consulta'
 
 type Resumo = { id: string; telefones?: string[]; contatoNome?: string | null; whatsappConfirmado?: string | null }
 let banco: BancoDeTeste
@@ -81,4 +84,36 @@ test('prospeccao_pessoal traz os três campos na linha da empresa', async () => 
   const id = await empresa(c.vendedorId, 'Pessoal')
   const r = await banco.comoUsuario(c.vendedorId, async sql => (await sql<{ r: { empresas: Record<string, unknown>[] } }>("SELECT prospeccao_pessoal('{}'::jsonb) r")).linhas[0].r)
   expect(r.empresas.find(e => e.id === id)).toMatchObject({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
+})
+
+test('contato vazio não existe na tabela, então a tela só recebe nome ou null', async () => {
+  await expect(banco.sql("INSERT INTO empresa(razao_social,contato_nome) VALUES('Contato vazio','')")).rejects.toThrow(/check/i)
+  const [e] = await banco.sql<{ id: string }>("INSERT INTO empresa(razao_social,telefone) VALUES('Sem contato','1133334444') RETURNING id")
+  await vincularEmpresaTeste(banco, e.id, c.vendedorId, 'legado')
+  expect((await ler([e.id])).empresas![0].contatoNome).toBeNull()
+})
+
+test('a ficha traz a lista completa em telefones e a lista cadastral em telefonesOrigem', async () => {
+  const id = await empresa(c.vendedorId, 'Ficha com Google')
+  await entregaGoogle(c.vendedorId, id, { telefone: '11944443333' })
+  const r = await banco.comoUsuario(c.vendedorId, async sql => (await sql<{ r: { ok: boolean; dados: Record<string, unknown> } }>('SELECT empresa_detalhes_ler($1) AS r', [id])).linhas[0].r)
+  expect(r.dados).toMatchObject({ telefones: ['1133334444', '11944443333'], telefonesOrigem: [] })
+})
+
+test('lerEmpresasAtendimento devolve a lista de telefones', async () => {
+  const id = await empresa(c.vendedorId, 'Meu dia')
+  await banco.sql("INSERT INTO empresa_dados_cadastrais(empresa_id,fonte,coletado_em,telefones) VALUES($1,'CNPJ.biz',now(),'[\"11977776666\"]')", [id])
+  await entregaGoogle(c.vendedorId, id, { telefone: '11977776666' }, { canais: ['whatsapp'] })
+  const r = await lerEmpresasAtendimento(c.vendedorId)
+  const linha = r.ok ? r.linhas.find(l => l.id === id) : undefined
+  expect(linha?.telefones).toEqual(['1133334444', '11977776666'])
+  expect(linha?.whatsappConfirmado).toBe('11977776666')
+})
+
+test('Funil devolve a lista, o contato e o selo da negociação', async () => {
+  const id = await empresa(c.vendedorId, 'No funil')
+  expect(await contatoDireto(banco, c.vendedorId, id, { tipo: 'interessado', nota: 'Quer proposta', proximoPasso: null, proximoPassoData: null })).toMatchObject({ ok: true })
+  const [{ id: negociacaoId }] = await banco.sql<{ id: string }>('SELECT id FROM negociacao WHERE empresa_id=$1', [id])
+  expect(await lerTelefonesNegociacao(c.vendedorId, negociacaoId)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(c.outroId, negociacaoId)).toBeNull()
 })

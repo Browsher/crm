@@ -502,4 +502,6 @@ por inatividade do responsável. Ver [0028](0028.md) para a implantação e limi
 `empresa_resumos_base` é a fonte única do resumo, e as leituras de vendedor,
 de gestor e a consulta pessoal partem dela. Desde a [0064](0064.md) ela traz
 `telefones`, `contatoNome` e `whatsappConfirmado`, preenchidos só para gestor ou
-para o dono do vínculo; para os demais vêm `[]`, `null` e `null`.
+para o dono do vínculo; para os demais vêm `[]`, `null` e `null`. A ficha
+(`empresa_detalhes_ler`) mantém essa lista em `telefones` e leva a lista crua
+da origem cadastral em `telefonesOrigem`.

@@ -17,7 +17,7 @@ const EMPRESA: EmpresaComigo = {
   razaoSocial: 'Aurora Comercio LTDA',
   nomeFantasia: 'Aurora Luz',
   contatoNome: 'Dona Aurora',
-  telefone: '11987654321',
+  telefone: '11987654321', telefones: ['11987654321'], whatsappConfirmado: null,
   email: null,
   cep: '01310100',
   endereco: null,
