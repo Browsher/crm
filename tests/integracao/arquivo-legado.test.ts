@@ -17,7 +17,7 @@ beforeAll(async () => {
   banco = await criarBancoDeTeste()
   c = await cenarioAtendimento(banco)
   grupos = (await banco.sql<{ grupo_id: string }>('SELECT grupo_id FROM grupo_importacao_empresa WHERE empresa_id=$1', [c.empresaId])).map(g => g.grupo_id)
-  await banco.sql("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Histórico original','Ligar amanhã',CURRENT_DATE) RETURNING id", [c.empresaId]).then(async linhas => {
+  await banco.sql("INSERT INTO contato(empresa_id,tipo,nota,proximo_passo,proximo_passo_data) VALUES($1,'interessado','Histórico original','Ligar amanhã',(now() AT TIME ZONE 'America/Sao_Paulo')::date) RETURNING id", [c.empresaId]).then(async linhas => {
     await banco.sql('UPDATE empresa_vinculo SET agenda_contato_id=$2 WHERE empresa_id=$1', [c.empresaId, (linhas[0] as { id: string }).id])
   })
   await banco.sql('INSERT INTO negociacao(empresa_id,vendedor_id) VALUES($1,$2)', [c.empresaId, c.vendedorId])
@@ -91,9 +91,9 @@ test('sem vínculo e pendência preservam atribuição original, sem inventar do
   expect(inventario.linhas[0].r.dados.pendencias.some(p => p.empresaId === semDono.id)).toBe(false)
   const cliente = await alvo('Venda sintética')
   await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [cliente.id,c.vendedorId])
-  await banco.sql('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave,observacao) VALUES($1,$2,CURRENT_DATE,12345,$3,\'Venda original\')', [cliente.id,c.vendedorId,randomUUID()])
+  await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave,observacao) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,12345,$3,'Venda original')", [cliente.id,c.vendedorId,randomUUID()])
   const chave = randomUUID()
-  const hoje = (await banco.sql<{ hoje: string }>("SELECT CURRENT_DATE::text AS hoje"))[0].hoje
+  const hoje = (await banco.sql<{ hoje: string }>("SELECT (now() AT TIME ZONE 'America/Sao_Paulo')::date::text AS hoje"))[0].hoje
   const vender = (key: string) => banco.comoUsuario(c.vendedorId, e => e<{ r: string }>('SELECT carteira_venda_registrar($1,$2,$3,7890,NULL) AS r', [cliente.id,key,hoje]))
   expect((await vender(chave)).linhas[0].r).toBe('ok')
   const original = await banco.sql('SELECT * FROM venda WHERE empresa_id=$1', [cliente.id])

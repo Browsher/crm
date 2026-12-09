@@ -410,7 +410,7 @@ test('atendimento do cliente conserva o envio após perder a resposta e confirma
   await banco.sql("INSERT INTO empresa(id,razao_social,telefone) VALUES($1,'Cliente para replay de atendimento','11999990305')", [empresa])
   await vincularEmpresaTeste(banco, empresa, vendedor.id, 'legado')
   await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [empresa, vendedor.id])
-  await banco.sql('INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())', [empresa, vendedor.id])
+  await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())", [empresa, vendedor.id])
   const url = '/carteira/' + empresa
   const armazenamento = 'crm:contato:v1:' + empresa
   const texto = 'Atendimento recuperado na mesma ficha'

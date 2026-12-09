@@ -37,7 +37,7 @@ async function devolver(ator:string) {
   return contatoDireto(banco,ator,empresa,{tipo:'sem_interesse',nota:'Arquivada',proximoPasso:null,proximoPassoData:null})
 }
 async function venda() {
-  await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,12500,gen_random_uuid())", [empresa,a])
+  await banco.sql("INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,12500,gen_random_uuid())", [empresa,a])
 }
 
 test('vínculo não cria ciclo; interesse repetido preserva ciclo e arquivo preserva dono',async()=>{
@@ -89,7 +89,7 @@ test('funil filtra autoria também no último contato e não devolve dados de ou
   // Nota alheia mais recente não pode contaminar o resumo da negociação.
   await banco.sql('ALTER TABLE contato DISABLE TRIGGER contato_auditoria')
   try {
-    await banco.sql("INSERT INTO contato(empresa_id,tipo,nota,criado_por,criado_em,proximo_passo,proximo_passo_data) VALUES($1,'acompanhamento','segredo alheio',$2,now()+interval '1 minute','passo alheio',CURRENT_DATE)",[empresa,a])
+    await banco.sql("INSERT INTO contato(empresa_id,tipo,nota,criado_por,criado_em,proximo_passo,proximo_passo_data) VALUES($1,'acompanhamento','segredo alheio',$2,now()+interval '1 minute','passo alheio',(now() AT TIME ZONE 'America/Sao_Paulo')::date)",[empresa,a])
   } finally { await banco.sql('ALTER TABLE contato ENABLE TRIGGER contato_auditoria') }
   const detalhe = await lerNegociacao(b,atual.id)
   expect(detalhe?.historico).toHaveLength(1)
@@ -126,7 +126,7 @@ test('prospecto de dono inativo não é redistribuído',async()=>{
 test('negociação e venda não aceitam escrita direta nem executáveis internos pelo app', async () => {
   await assumir(a)
   for (const ator of [a,gestor]) {
-    for (const sql of ['DELETE FROM negociacao','UPDATE negociacao SET etapa=\'proposta_enviada\'','DELETE FROM venda',"INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,CURRENT_DATE,100,gen_random_uuid())"]) {
+    for (const sql of ['DELETE FROM negociacao','UPDATE negociacao SET etapa=\'proposta_enviada\'','DELETE FROM venda',"INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())"]) {
       await expect(banco.comoUsuario(ator,e=>e(sql,sql.includes('$1')?[empresa,a]:undefined))).rejects.toMatchObject({code:'42501'})
     }
   }
