@@ -78,7 +78,6 @@ const lojasGames: SugestaoBanco = {
   cnaes: [{ codigo: '4763601', descricao: 'Comércio varejista de brinquedos e artigos recreativos' }],
   perfilEmpresa: {
     portes: { valor: ['ME', 'EPP'], motivo: 'Podem revender em volumes menores.' },
-    contato: { valor: 'email', motivo: 'Permite enviar o catálogo.' },
   },
 }
 

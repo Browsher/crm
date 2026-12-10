@@ -115,7 +115,7 @@ test('registra timeout sem expor o pedido e sem repetir uma chamada de resultado
   expect(JSON.stringify(aviso.mock.calls)).not.toMatch(/mensagem interna|armarinhos|chave-ficticia/i)
 })
 
-test('devolve filtros opcionais de perfil com o motivo comercial de cada um', async () => {
+test('devolve filtros opcionais de perfil com o motivo, descartando o contato sugerido pelo Claude', async () => {
   requisicao.mockResolvedValueOnce(resposta([{ ...lojas, perfilEmpresa: {
     portes: { valor: ['ME', 'EPP'], motivo: '  Podem comprar para revenda em caixa.  ' },
     mei: { valor: 'excluir', motivo: 'Priorizar pedidos maiores.' },
@@ -133,9 +133,18 @@ test('devolve filtros opcionais de perfil com o motivo comercial de cada um', as
       regime: { valor: 'simples', motivo: 'É um recorte para a campanha atual.' },
       estabelecimento: { valor: 'matriz', motivo: 'A matriz pode centralizar as compras.' },
       aberturaUltimosDias: { valor: 90, motivo: 'Lojas novas podem estar formando estoque.' },
-      contato: { valor: 'celulareemail', motivo: 'Permite contato por dois canais.' },
     },
   }] } })
+})
+
+test('contato devolvido pelo Claude não chega à sugestão', async () => {
+  requisicao.mockResolvedValueOnce(resposta([{ ...lojas, perfilEmpresa: {
+    portes: { valor: ['ME'], motivo: 'Pequenos varejistas.' },
+    contato: { valor: 'celulareemail', motivo: 'Permite contato por dois canais.' },
+  } }]))
+  const resultado = await sugerirFiltrosBancoAcao(descricao)
+  expect(resultado).toMatchObject({ ok: true, valor: { sugestoes: [{ perfilEmpresa: { portes: { valor: ['ME'] } } }] } })
+  if (resultado.ok) expect(resultado.valor.sugestoes[0].perfilEmpresa).not.toHaveProperty('contato')
 })
 
 test('pede ao Claude somente os campos de perfil suportados, com valor e motivo', async () => {
@@ -147,7 +156,8 @@ test('pede ao Claude somente os campos de perfil suportados, com valor e motivo'
   const perfil = publico.properties.perfilEmpresa
   expect(publico.required).not.toContain('perfilEmpresa')
   expect(perfil).toMatchObject({ additionalProperties: false })
-  expect(Object.keys(perfil.properties)).toEqual(['portes', 'mei', 'regime', 'estabelecimento', 'aberturaUltimosDias', 'contato'])
+  expect(Object.keys(perfil.properties)).toEqual(['portes', 'mei', 'regime', 'estabelecimento', 'aberturaUltimosDias'])
+  expect(JSON.stringify(corpo)).toContain('Não sugira capital social, contato disponível')
   for (const campo of Object.values(perfil.properties)) {
     expect(campo).toMatchObject({ additionalProperties: false, required: ['valor', 'motivo'] })
   }
