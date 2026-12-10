@@ -1,7 +1,8 @@
 # Tentativas que não se perdem (fatia 2 da facilitação do vendedor)
 
 Data: 10/12/2026. Base observada: `5bbb523` (main, PR #104).
-Estado: rascunho para aprovação do usuário.
+Estado: aprovada pelo usuário em 10/12/2026, depois da revisão de um leitor
+independente.
 Relacionado: `docs/superpowers/specs/2026-12-07-ligacao-rapida-design.md`
 (fatia 1, publicada em 10/12/2026 com a migração 0064). A lista das fatias
 está em `docs/db/divida-tecnica.md`, na seção da facilitação do vendedor.
