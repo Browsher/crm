@@ -254,7 +254,9 @@ test('atendimento lateral fecha em um clique após salvar sem a API Navigation',
   const registrar=painel.getByRole('button',{name:'Registrar',exact:true})
   await registrar.click()
   await expect(painel.getByText('Atendimento registrado.',{exact:true})).toBeVisible()
-  await expect(registrar).toBeEnabled()
+  // O formulário volta sem resultado escolhido (Prospecção sem pré-seleção): Registrar espera a escolha.
+  await expect(registrar).toBeDisabled()
+  await expect(painel.getByText('Escolha o que aconteceu',{exact:true})).toBeVisible()
   expect((await sql('SELECT id FROM contato WHERE empresa_id=$1',[ATENDIMENTO_LATERAL_SEM_NAVIGATION])).rowCount).toBe(1)
   await painel.getByRole('button',{name:'Fechar',exact:true}).click()
   await expect(page).toHaveURL(busca)
@@ -309,6 +311,7 @@ test('jornada explícita preserva notas, confirma resposta perdida e recusa aba 
   await expect(page.getByLabel('Nota',{exact:true})).toHaveCount(0)
   expect((await sql('SELECT id FROM contato WHERE empresa_id=$1',[A])).rowCount).toBe(1)
   await expect(page.getByRole('button',{name:'Registrar',exact:true})).toHaveCount(0)
+  await antiga.getByLabel('Liguei, não falei com ninguém',{exact:true}).check()
   await antiga.getByRole('button',{name:'Registrar',exact:true}).click()
   await expect(antiga.locator('[data-slot=alert]')).toContainText('outra aba')
   await expect(antiga.getByLabel('Nota',{exact:true})).toHaveValue('Nota da aba antiga')

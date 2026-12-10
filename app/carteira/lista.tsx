@@ -8,6 +8,7 @@ import { filtrarCarteira, localizacaoCarteira, urlFicha, type FiltrosCarteira } 
 import styles from './carteira.module.css'
 import { Card, CardContent, CardFooter, CardHeader } from '@/src/components/ui/card'
 import { Badge } from '@/src/components/ui/badge'
+import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { Button } from '@/src/components/ui/button'
 
 const SEM_FILTROS: FiltrosCarteira = { nome: '', uf: '', retorno: '' }
@@ -77,8 +78,8 @@ function CardCliente({ empresa, filtros }: { empresa: EmpresaComigo; filtros: Fi
       </dl>
     </CardContent>
     <CardFooter className={styles.clienteRodape}>
-      <p className={styles.contato}>{empresa.contatoNome ? <>Contato principal <strong>{empresa.contatoNome}</strong></> : 'Contato principal não informado'}</p>
-      <Button asChild variant="outline" size="sm"><Link href={urlFicha(empresa.id, filtros)} scroll={false} aria-describedby={titulo}>Ver cliente</Link></Button>
+      <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
+      <Button asChild variant="outline" size="sm"><Link className={styles.verCliente} href={urlFicha(empresa.id, filtros)} scroll={false} aria-describedby={titulo}>Ver cliente</Link></Button>
     </CardFooter>
   </Card>
 }

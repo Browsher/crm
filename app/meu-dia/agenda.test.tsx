@@ -15,7 +15,7 @@ import {
 function linha(p: Partial<EmpresaComigo> & { id: string }): EmpresaComigo {
   return {
     cnpj: '0', razaoSocial: 'Empresa', nomeFantasia: null,
-    cnaePrincipal: null, ultimoContato: null, contatoNome: null, telefone: '1',
+    cnaePrincipal: null, ultimoContato: null, contatoNome: null, telefone: '1', telefones: ['1'], whatsappConfirmado: null,
     email: null, cep: null, endereco: null, situacao: 'atendimento', versao: 1, reservadoAte: null, posse: true,
     proximoPasso: null, proximoPassoData: null, situacaoRetorno: 'sem_data',
     vencido: false, ...p,

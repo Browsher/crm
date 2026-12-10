@@ -63,8 +63,10 @@ export async function prepararMeuDia(banco: BancoDeTeste) {
 
   for (const [numero, nome, quando] of AGENDA) {
     const id = idDe(numero)
+    // A Posse Perdida tem número próprio: o teste de perda de vínculo confere que ele some da tela.
+    const telefone = id === EMPRESA_MEU_DIA_POSSE_PERDIDA ? '11999990508' : '11999990401'
     await banco.sql(`INSERT INTO empresa (id, cnpj, razao_social, telefone, cnae_principal)
-      VALUES ($1, $2, $3, '11999990401', '8877665')`, [id, cnpjDe(numero), nome])
+      VALUES ($1, $2, $3, $4, '8877665')`, [id, cnpjDe(numero), nome, telefone])
     await vincularEmpresaTeste(banco,id,vendedor.id,'legado')
     await banco.sql('INSERT INTO empresa_fila (empresa_id, vendedor_id) VALUES ($1, $2)', [id, vendedor.id])
     if(id===EMPRESA_MEU_DIA_REAGENDA || numero===516) await banco.sql(`INSERT INTO venda(empresa_id,autor_id,data,valor_centavos,chave) VALUES($1,$2,(now() AT TIME ZONE 'America/Sao_Paulo')::date,100,gen_random_uuid())`,[id,vendedor.id])

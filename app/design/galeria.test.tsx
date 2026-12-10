@@ -72,6 +72,15 @@ test('expõe as seções e dados fictícios da referência', () => {
   expect(container.querySelector<HTMLTextAreaElement>('#anotacoes-expiradas')?.disabled).toBe(false)
 })
 
+test('seção Telefones da empresa mostra as variantes completa, compacta e o vazio', () => {
+  const secao = container.querySelector('#telefones')!
+  expect(secao.querySelector('h2')?.textContent).toBe('Telefones da empresa')
+  expect(secao.querySelector('a[href="tel:+551133334444"]')).not.toBeNull()
+  expect(secao.querySelectorAll('[aria-label="WhatsApp confirmado"]')).toHaveLength(2)
+  expect([...secao.querySelectorAll('button')].some((b) => b.textContent === 'mais 2 números')).toBe(true)
+  expect(secao.textContent).toContain('Sem telefone cadastrado')
+})
+
 test('aplica os filtros aos dados fictícios e limpar restaura a lista', async () => {
   const nome = container.querySelector<HTMLInputElement>('#nome')
   await act(async () => {
@@ -100,7 +109,7 @@ test('usa o card real com detalhe cadastral local na lateral e restaura o foco',
   expect(painel.querySelector('[data-painel-corpo]')?.textContent).toContain('Telefone principal')
   expect(painel.textContent).toContain('Dados fictícios para demonstração.')
   expect(card?.textContent).not.toContain('Ausente')
-  expect(card?.textContent).toContain('AtividadeNão informado')
+  expect(card?.textContent).not.toContain('Atividade')
 
   await act(async () => document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })))
   await act(async () => vi.runOnlyPendingTimersAsync())

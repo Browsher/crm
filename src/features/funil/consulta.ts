@@ -39,6 +39,16 @@ function conferirEtapa<T extends { etapa: string }>(dado: T): T & { etapa: Etapa
   return { ...dado, etapa: dado.etapa }
 }
 
+// Spec do Funil: o telefone fica no fluxo de atendimento (lerTelefonesNegociacao), sem ampliar a
+// exposição no resumo. O resumo da 0064 traz telefones; o quadro e o detalhe não os repassam.
+function semTelefones(empresa: ResumoEmpresa): ResumoEmpresa {
+  const resto = { ...empresa }
+  delete resto.telefones
+  delete resto.contatoNome
+  delete resto.whatsappConfirmado
+  return resto
+}
+
 function agendaDisponivel(empresa: ResumoEmpresa): boolean {
   return empresa.situacao !== 'indisponivel' && empresa.situacao !== 'sem_interesse'
 }
@@ -67,7 +77,7 @@ export async function lerFunil(usuarioId: string): Promise<NegociacaoResumo[]> {
     const empresa = porId.get(l.empresaId)
     if (!empresa?.versao) return []
     const mostrarAgenda = l.versao === empresa.versao && agendaDisponivel(empresa)
-    return [{ ...l, empresa, versao: empresa.versao, proximoPasso: mostrarAgenda ? l.proximoPasso : null, retorno: mostrarAgenda ? l.retorno : null }]
+    return [{ ...l, empresa: semTelefones(empresa), versao: empresa.versao, proximoPasso: mostrarAgenda ? l.proximoPasso : null, retorno: mostrarAgenda ? l.retorno : null }]
   })
 }
 
@@ -120,15 +130,22 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
   const empresa=r.ok?r.empresas.find(e=>e.id===detalhe.empresaId):null
   if(!empresa?.versao)return null
   const mostrarAgenda=agendaDisponivel(empresa)
-  return {...detalhe,empresa,versao:empresa.versao,
+  return {...detalhe,empresa:semTelefones(empresa),versao:empresa.versao,
     proximoPasso:mostrarAgenda?detalhe.proximoPasso:null,retorno:mostrarAgenda?detalhe.retorno:null}
 }
 
-export async function lerTelefoneNegociacao(usuarioId:string,id:string):Promise<string|null> {
+export type TelefonesNegociacao = { telefones: string[]; contatoNome: string | null; whatsappConfirmado: string | null }
+
+// A lista vem do resumo, que já aplica a regra de quem pode ver telefones. Sem a chave telefones
+// (código no ar antes da 0064), vale o principal que esta leitura já devolvia antes da ligação
+// rápida, com a mesma origem e o mesmo filtro. Lista vazia vinda da 0064 fica vazia.
+export async function lerTelefonesNegociacao(usuarioId:string,id:string):Promise<TelefonesNegociacao|null> {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null
   return comoUsuario(usuarioId,async executar=>{
-    const r=await executar<{telefone:string|null}>(`SELECT e.telefone ${ORIGEM} ${FILTRO_ATIVA} AND n.id=$2`,[usuarioId,id])
-    return r.linhas[0] ? r.linhas[0].telefone ?? '' : null
+    const r=await executar<{telefone:string|null;empresa:Partial<TelefonesNegociacao>|null}>(`SELECT e.telefone,empresas_resumos_ler(ARRAY[n.empresa_id])->'empresas'->0 AS empresa ${ORIGEM} ${FILTRO_ATIVA} AND n.id=$2`,[usuarioId,id])
+    if (!r.linhas[0]) return null
+    const {telefone,empresa:e}=r.linhas[0]
+    return { telefones: e?.telefones ?? (telefone ? [telefone] : []), contatoNome: e?.contatoNome ?? null, whatsappConfirmado: e?.whatsappConfirmado ?? null }
   })
 }
 

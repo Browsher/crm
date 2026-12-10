@@ -3,13 +3,14 @@ import { act, createRef, type ComponentProps } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
 import { PainelNegociacao, type PedirFecharNegociacao } from './modal'
-import { detalheAcao, vendaAcao, telefoneAcao, etapaAcao } from './acoes'
+import { detalheAcao, vendaAcao, telefonesAcao, etapaAcao } from './acoes'
 import { vendaCarteiraAcao } from '../carteira/venda-acao'
 import { criarComandoVenda, lerComandoVenda, persistirComandoVenda } from '@/src/lib/venda-envio'
 import { detalhesSnapshot } from '@/src/lib/empresa-visual'
+import type { TelefonesNegociacao } from '@/src/features/funil/consulta'
 import { pedirSaidaDaEdicao } from '@/src/components/crm/descarte-edicao'
 vi.mock('../carteira/venda-acao',()=>({vendaCarteiraAcao:vi.fn()}))
-vi.mock('./acoes',()=>({detalheAcao:vi.fn(),telefoneAcao:vi.fn(),etapaAcao:vi.fn(),vendaAcao:vi.fn(),devolverAcao:vi.fn()}))
+vi.mock('./acoes',()=>({detalheAcao:vi.fn(),telefonesAcao:vi.fn(),etapaAcao:vi.fn(),vendaAcao:vi.fn(),devolverAcao:vi.fn()}))
 const editorReal = vi.hoisted(() => ({ ativo: false }))
 const prepararContato = vi.hoisted(() => vi.fn())
 const gravarContato = vi.hoisted(() => vi.fn())
@@ -20,11 +21,12 @@ vi.mock('@/src/features/contato/formulario', async importar => {
   return { FormularioContato: (props: ComponentProps<typeof real.FormularioContato>) => editorReal.ativo ? <real.FormularioContato {...props} /> : <>
     <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:''})}>Editar rascunho de teste</button>
     <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''})}>Reverter rascunho de teste</button>
-    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
+    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
     <button onClick={props.onCancel}>Cancelar</button>
   </> }
 })
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true})
+const TELEFONES:TelefonesNegociacao={telefones:['11999999999'],contatoNome:null,whatsappConfirmado:null}
 let root:ReturnType<typeof createRoot>,host:HTMLDivElement
 const detalhe={id:'a',empresaId:'e',nome:'Aurora',cidade:null,uf:null,cnpj:'123',etapa:'primeiro_contato' as const,versao:3,empresa:{...detalhesSnapshot({razao_social:'Aurora'},{tipo:'cadastro',empresaId:'e'}),id:'e',versao:3,situacao:'primeiro_contato' as const,negociacaoId:'a'},proximoPasso:null,retorno:null,historico:[]}
 afterEach(async()=>{if(root)await act(async()=>root.unmount());host?.remove();sessionStorage.clear();editorReal.ativo=false;vi.restoreAllMocks()})
@@ -93,7 +95,7 @@ test('troca de painel sujo só segue depois do descarte e restauração do hist�
 
 test('troca após manter rascunho preserva o envio desconhecido de atendimento', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   vi.spyOn(history, 'back').mockImplementation(() => {})
   const salvo = JSON.stringify({ envio: { chave: 'original', versao: 2, valor: { nota: 'Preservar' } } })
   sessionStorage.setItem('crm:contato:v1:e', salvo)
@@ -166,7 +168,7 @@ test('link interno do CRM protege rascunho do Funil com a confirmação existent
 
 test('saída do CRM aguarda o Back da guarda do Funil antes de continuar', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   const voltar = vi.spyOn(history, 'back').mockImplementation(() => {})
   const salvo = JSON.stringify({ envio: { chave: 'original', versao: 2, valor: { nota: 'Preservar' } } })
   sessionStorage.setItem('crm:contato:v1:e', salvo)
@@ -194,7 +196,7 @@ test('saída do CRM aguarda o Back da guarda do Funil antes de continuar', async
 
 test('arraste fica bloqueado durante edição e volta a ser permitido no resumo', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   const aoMudarBloqueioDeArraste = vi.fn()
   await montar('a', { aoMudarBloqueioDeArraste })
   expect(aoMudarBloqueioDeArraste).toHaveBeenLastCalledWith(false)
@@ -214,7 +216,7 @@ test('envio desconhecido do quadro bloqueia nova operação no modal do deep-lin
 })
 
 test('descarte externo não perde envio desconhecido e permite fechar mantendo sessão',async()=>{
-  vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   vi.spyOn(history,'back').mockImplementation(()=>{})
   const salvo=JSON.stringify({envio:{chave:'original',versao:2,valor:{nota:'Preservar'}}})
   sessionStorage.setItem('crm:contato:v1:e',salvo)
@@ -333,7 +335,7 @@ test('perda de posse bloqueia escrita mas preserva rascunho para copiar',async()
 })
 test('telefone tardio não reabre seção nem fecha novo formulário de venda',async()=>{
   vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.spyOn(history,'back').mockImplementation(()=>{})
-  let liberar!:(t:string|null)=>void;vi.mocked(telefoneAcao).mockReturnValue(new Promise(r=>liberar=r))
+  let liberar!:(t:TelefonesNegociacao|null)=>void;vi.mocked(telefonesAcao).mockReturnValue(new Promise(r=>liberar=r))
   const fechar=await montar();await abrirAtendimento();await clicar('Voltar');await abrirVenda();await escrever('40,00')
   await act(async()=>liberar(null));expect(fechar).not.toHaveBeenCalled();expect(document.querySelector('input')?.value).toBe('40,00')
  expect(host.querySelector('section:not([hidden]) form')).toBeNull()
@@ -341,12 +343,12 @@ test('telefone tardio não reabre seção nem fecha novo formulário de venda',a
 })
 
 test('contato confirmado no modal conserva callback de fechamento contextual',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const fechar=await montar();await abrirAtendimento();await clicar('Confirmar contato de teste')
  expect(fechar).toHaveBeenCalledWith('Atendimento registrado.')
 })
 test('acompanhamento intocado do modal volta à leitura de origem sem descarte',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const fechar=await montar();await abrirAtendimento();await clicar('Voltar')
  expect(document.body.textContent).not.toContain('Descartar alterações?')
  expect(document.body.textContent).toContain('Registrar venda')
@@ -355,7 +357,7 @@ test('acompanhamento intocado do modal volta à leitura de origem sem descarte',
 })
 
 test('reverter ao baseline remove proteção temporária do histórico do modal',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste');await clicar('Reverter rascunho de teste')
  expect(voltar).toHaveBeenCalledTimes(1)
@@ -365,7 +367,7 @@ test('reverter ao baseline remove proteção temporária do histórico do modal'
 })
 
 test('fechamento após contato aguarda popstate da sentinela e só então chama o Quadro',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste')
  await clicar('Confirmar contato de teste')
@@ -376,7 +378,7 @@ test('fechamento após contato aguarda popstate da sentinela e só então chama 
  expect(fechar).toHaveBeenCalledWith('Atendimento registrado.')
 })
 test('Escape durante retirada por reversão aguarda a mesma navegação sem recuar duas vezes',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste');await clicar('Reverter rascunho de teste')
  await escapar()
@@ -394,7 +396,7 @@ test('Escape intocado fecha imediatamente sem recuo de histórico',async()=>{
 })
 
 test('X intocado fecha sem sentinela e Voltar ao resumo não navega',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Voltar')
  expect(fechar).not.toHaveBeenCalled();expect(voltar).not.toHaveBeenCalled()
@@ -402,7 +404,7 @@ test('X intocado fecha sem sentinela e Voltar ao resumo não navega',async()=>{
  expect(fechar).toHaveBeenCalledTimes(1);expect(voltar).not.toHaveBeenCalled()
 })
 test.each(['Voltar','Escape'])('retorno interno com %s preserva comando desconhecido e mantém guarda no passo',async(como)=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const valor={tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''}
  const salvo=JSON.stringify({valor,envio:{chave:'anterior',versao:2,valor}})
@@ -420,7 +422,7 @@ test.each(['Voltar','Escape'])('retorno interno com %s preserva comando desconhe
  expect(sessionStorage.getItem('crm:contato:v1:e')).toBe(salvo)
 })
 test('Voltar do navegador confirmado remove só a sentinela e a intenção original de voltar',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{}),ir=vi.spyOn(history,'go').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste')
  await popstate()
@@ -430,7 +432,7 @@ test('Voltar do navegador confirmado remove só a sentinela e a intenção origi
 })
 
 test('nova edição enquanto a sentinela sai continua protegida no próximo Voltar',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste');await clicar('Reverter rascunho de teste');await clicar('Editar rascunho de teste')
  await popstate()
@@ -440,7 +442,7 @@ test('nova edição enquanto a sentinela sai continua protegida no próximo Volt
 })
 
 test('Voltar ao resumo durante retirada reavalia edição antes do popstate e rearma próxima guarda',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  const voltar=vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste');await clicar('Reverter rascunho de teste')
  await clicar('Voltar');await clicar('Editar rascunho de teste')
@@ -510,7 +512,7 @@ test('desmontar antes do frame impede callback antigo sem perder a confirmação
  expect(fechar).not.toHaveBeenCalled()
 })
 test('edição refeita continua guardada se próximo Back chega antes do frame de conclusão',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999');vi.spyOn(history,'back').mockImplementation(()=>{})
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES);vi.spyOn(history,'back').mockImplementation(()=>{})
  const fechar=await montar();await abrirAtendimento();await clicar('Editar rascunho de teste');await clicar('Reverter rascunho de teste');await clicar('Voltar');await clicar('Editar rascunho de teste')
  await act(async()=>{window.dispatchEvent(new PopStateEvent('popstate'));window.dispatchEvent(new PopStateEvent('popstate'))})
  expect(document.body.textContent).toContain('Descartar alterações?');expect(fechar).not.toHaveBeenCalled()
@@ -533,7 +535,7 @@ test('modal aberto por negociação recupera recompra pelo alvo salvo e permanec
 })
 
 test('confirmar recompra não fecha nem desarma a guarda de um rascunho de atendimento',async()=>{
- vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+ vi.mocked(detalheAcao).mockResolvedValue(detalhe);vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
  vi.mocked(vendaAcao).mockReset().mockResolvedValue({ok:true})
  vi.mocked(vendaCarteiraAcao).mockReset().mockResolvedValue({ok:true})
  const fechar=await montar()
@@ -561,7 +563,7 @@ test('editor inicia no menu e mantém ações fixas em passo e histórico', asyn
 
 test('Atendimento monta somente na primeira abertura e preserva o editor ao visitar Histórico', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockClear().mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockClear().mockResolvedValue(TELEFONES)
   await montar()
   expect(host.querySelector('button')?.textContent).toBe('Fechar')
   expect(host.textContent).not.toContain('Editar rascunho de teste')
@@ -573,7 +575,7 @@ test('Atendimento monta somente na primeira abertura e preserva o editor ao visi
   expect(editor.closest('[hidden]')).not.toBeNull()
   await abrirAtendimento()
   expect([...host.querySelectorAll('button')].find(b => b.textContent === 'Editar rascunho de teste')).toBe(editor)
-  expect(telefoneAcao).toHaveBeenCalledTimes(1)
+  expect(telefonesAcao).toHaveBeenCalledTimes(1)
 })
 
 test('envio de contato bloqueia descarte e arquivo mesmo com Histórico ativo', async () => {
@@ -596,12 +598,12 @@ test('envio de contato bloqueia descarte e arquivo mesmo com Histórico ativo', 
 test('preparação real captura versão só ao abrir Atendimento e preserva snapshot em outra aba', async () => {
   editorReal.ativo = true
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockClear().mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockClear().mockResolvedValue(TELEFONES)
   prepararContato.mockReset().mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { versao: 9, situacao: 'primeiro_contato' } })
   await montar()
   await abrirHistoricoMantendoRascunho()
   expect(prepararContato).not.toHaveBeenCalled()
-  expect(telefoneAcao).not.toHaveBeenCalled()
+  expect(telefonesAcao).not.toHaveBeenCalled()
   expect(host.querySelector('form')).toBeNull()
   await abrirAtendimento()
   expect(prepararContato).toHaveBeenCalledOnce()
@@ -645,7 +647,7 @@ test('Voltar do cabeçalho é único e retorna ao menu; rótulo contextual perma
 
 test('arquivo aguarda descarte do rascunho em aba inativa e retirada da sentinela', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   vi.spyOn(history, 'back').mockImplementation(() => {})
   const arquivar = vi.fn()
   await montar('a', { aoPedirArquivar: arquivar })
@@ -703,7 +705,7 @@ test('confirmar venda de outra negociação mantém editor aberto e utilizável'
 
 test('empresa indisponível desde a abertura bloqueia novas operações por clique e teclado e conserva Histórico', async () => {
   vi.mocked(detalheAcao).mockResolvedValue({ ...detalhe, empresa: { ...detalhe.empresa, situacao: 'indisponivel' } })
-  vi.mocked(telefoneAcao).mockClear()
+  vi.mocked(telefonesAcao).mockClear()
   vi.mocked(vendaAcao).mockClear()
   vi.mocked(etapaAcao).mockClear()
   prepararContato.mockClear()
@@ -721,7 +723,7 @@ test('empresa indisponível desde a abertura bloqueia novas operações por cliq
   await clicar('Voltar'); await clicar('Histórico')
   expect(host.querySelector('[aria-label="Histórico comercial"]')).not.toBeNull()
   expect(host.querySelector('form')).toBeNull()
-  expect(telefoneAcao).not.toHaveBeenCalled()
+  expect(telefonesAcao).not.toHaveBeenCalled()
   expect(prepararContato).not.toHaveBeenCalled()
   expect(vendaAcao).not.toHaveBeenCalled()
   expect(etapaAcao).not.toHaveBeenCalled()
@@ -767,14 +769,14 @@ async function abrirHistoricoMantendoRascunho() {
 }
 test('negociação começa no menu sem abas ou Resumo e só prepara atendimento após tarefa explícita', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockClear().mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockClear().mockResolvedValue(TELEFONES)
   await montar()
   expect(host.querySelector('[role="tablist"]')).toBeNull()
   expect(host.textContent).not.toContain('Resumo')
   await clicar('Atendimento e próximo passo')
-  expect(telefoneAcao).not.toHaveBeenCalled()
+  expect(telefonesAcao).not.toHaveBeenCalled()
   await clicar('Registrar atendimento')
-  expect(telefoneAcao).toHaveBeenCalledOnce()
+  expect(telefonesAcao).toHaveBeenCalledOnce()
 })
 test('tarefa volta à seção de origem e confirmação central não fecha o painel', async () => {
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
@@ -803,7 +805,7 @@ test('retry repete somente a leitura autorizada', async () => {
 test('ações externas continuam no formulário certo e viewport não remonta envio', async () => {
   editorReal.ativo = true
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   prepararContato.mockReset().mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { versao: 9, situacao: 'primeiro_contato' } })
   let resolver!: (r: { ok: false; erro: string }) => void
   gravarContato.mockReset().mockReturnValue(new Promise(r => { resolver = r }))
@@ -827,7 +829,7 @@ test('ações externas continuam no formulário certo e viewport não remonta en
 test('recusa imediata de contato libera cabeçalho sem criar outro envio', async () => {
   editorReal.ativo = true
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockResolvedValue('11999999999')
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
   prepararContato.mockReset().mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { versao: 9, situacao: 'primeiro_contato' } })
   gravarContato.mockReset().mockResolvedValue({ ok: false, erro: 'Entrada inválida', motivo: 'dados_invalidos' })
   await montar(); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
@@ -868,22 +870,22 @@ test('filtro vazio oferece Ver todos fora do corpo e mantém foco ao restaurar a
 test('retry de telefone mantém autorização da tarefa e resposta tardia não entra em outra empresa', async () => {
   editorReal.ativo = true
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
-  vi.mocked(telefoneAcao).mockReset().mockRejectedValueOnce(Error('rede'))
+  vi.mocked(telefonesAcao).mockReset().mockRejectedValueOnce(Error('rede'))
   prepararContato.mockClear(); gravarContato.mockClear(); vi.mocked(vendaAcao).mockClear()
   await montar(); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
   expect(host.querySelector('[data-tipo="erro"]')?.textContent).toContain('telefone')
-  let resolver!: (telefone: string) => void
-  vi.mocked(telefoneAcao).mockReturnValueOnce(new Promise(r => { resolver = r }))
+  let resolver!: (telefones: TelefonesNegociacao) => void
+  vi.mocked(telefonesAcao).mockReturnValueOnce(new Promise(r => { resolver = r }))
   await clicar('Tentar novamente')
-  expect(telefoneAcao).toHaveBeenCalledTimes(2)
-  expect(vi.mocked(telefoneAcao).mock.calls).toEqual([['a'], ['a']])
+  expect(telefonesAcao).toHaveBeenCalledTimes(2)
+  expect(vi.mocked(telefonesAcao).mock.calls).toEqual([['a'], ['a']])
   await clicar('Voltar')
   await act(async () => root.unmount()); host.remove()
   vi.mocked(detalheAcao).mockResolvedValue({ ...detalhe, id: 'b', empresaId: 'b', nome: 'Boreal' })
   await montar('b')
-  await act(async () => resolver('11999999999'))
+  await act(async () => resolver(TELEFONES))
   expect(host.textContent).toContain('Boreal')
-  expect(host.textContent).not.toContain('11999999999')
+  expect(host.textContent).not.toMatch(/99999-?9999/)
   expect(host.querySelector('form')).toBeNull()
   expect(prepararContato).not.toHaveBeenCalled(); expect(gravarContato).not.toHaveBeenCalled(); expect(vendaAcao).not.toHaveBeenCalled()
 })
@@ -925,4 +927,22 @@ test('erro de replay continua visível sem detalhe da negociação e preserva co
   await montar('negociacao-indisponivel'); await clicar('Verificar registro')
   expect(host.querySelector('[role=alert]')?.textContent).toContain('Recompra ainda não confirmada')
   expect(lerComandoVenda('teste')).toEqual(comando)
+})
+
+test('registrar atendimento mostra todos os telefones e o contato da negociação', async () => {
+  vi.mocked(detalheAcao).mockResolvedValue(detalhe)
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: ['1133334444', '11977776666'], contatoNome: 'Maria', whatsappConfirmado: null })
+  await montar(); await abrirAtendimento()
+  const secao = host.querySelector('section:not([hidden]) h3')!.closest('section')!
+  expect(secao.textContent).toContain('(11) 3333-4444')
+  expect(secao.textContent).toContain('(11) 97777-6666')
+  expect(secao.textContent).toContain('Contato: Maria')
+  expect(secao.querySelector('a[href="tel:+551133334444"]')).not.toBeNull()
+})
+
+test('registrar atendimento sem telefone na negociação avisa que não há número', async () => {
+  vi.mocked(detalheAcao).mockResolvedValue(detalhe)
+  vi.mocked(telefonesAcao).mockResolvedValue({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  await montar(); await abrirAtendimento()
+  expect(host.textContent).toContain('Sem telefone cadastrado')
 })

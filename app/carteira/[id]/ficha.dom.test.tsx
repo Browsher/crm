@@ -19,7 +19,7 @@ const { Ficha } = await import('./ficha')
 
 const EMPRESA: EmpresaComigo = {
   id:'a',cnpj:'11222333000181',razaoSocial:'Aurora',nomeFantasia:null,cnaePrincipal:null,
-  ultimoContato:null,contatoNome:null,telefone:'11999999999',email:null,cep:null,endereco:null,
+  ultimoContato:null,contatoNome:null,telefone:'11999999999',telefones:['11999999999'],whatsappConfirmado:null,email:null,cep:null,endereco:null,
   situacao: 'atendimento', versao: 1, reservadoAte:null,posse:true,proximoPasso:null,proximoPassoData:null,situacaoRetorno:'sem_data',vencido:false,
 }
 
@@ -210,6 +210,7 @@ describe('Ficha no navegador', () => {
     try {
       const tela = await montar()
       await clicarNaFicha('Registrar atendimento', tela)
+      await act(async () => tela.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
       await act(async () => tela.querySelector('form')!.requestSubmit())
       expect(executar).toHaveBeenCalledOnce()
 
@@ -283,7 +284,8 @@ describe('Ficha no navegador', () => {
     expect(tela.querySelector('textarea')).toBe(nota)
     expect(nota.value).toBe('Não perder')
     expect(new FormData(tela.querySelector<HTMLFormElement>('form[data-visual="fila"]')!).get('id')).toBe(EMPRESA.id)
-    expect(new FormData(tela.querySelector<HTMLFormElement>('form[data-visual="fila"]')!).get('tipo')).toBe('nao_liguei')
+    // Em prospecção o resultado começa sem escolha; o rascunho preservado também.
+    expect(new FormData(tela.querySelector<HTMLFormElement>('form[data-visual="fila"]')!).get('tipo')).toBeNull()
     expect(tela.querySelector('[name=posse]')).toBeNull()
   })
 
@@ -310,6 +312,7 @@ describe('Ficha no navegador', () => {
       Object.getOwnPropertyDescriptor(prototipo, 'value')!.set!.call(campo, valor)
       campo.dispatchEvent(new Event('input', { bubbles: true }))
     })
+    await act(async () => tela.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
     await preencher(tela.querySelector('textarea')!, 'Em gravação')
     await preencher(tela.querySelector<HTMLInputElement>('input[name="proximoPasso"]')!, 'Retornar')
     await preencher(tela.querySelector<HTMLInputElement>('input[name="proximoPassoData"]')!, '2030-10-01')
@@ -377,6 +380,7 @@ test('sucesso de contato fecha editor da ficha sem navegar ao Funil',async()=>{
  acao.executar=async()=>({ok:true,erro:null,repetida:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})
  const tela=await montar()
  await act(async()=>[...tela.querySelectorAll('button')].find(b=>b.textContent==='Registrar atendimento')!.click())
+ await act(async()=>tela.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
  await act(async()=>tela.querySelector('form')!.requestSubmit())
  await act(async()=>window.dispatchEvent(new PopStateEvent('popstate')))
  expect(tela.querySelector('form')).toBeNull()

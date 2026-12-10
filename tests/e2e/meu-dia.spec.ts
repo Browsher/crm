@@ -3,8 +3,10 @@ import { comBancoGrupos } from './dados-grupos'
 import { EMPRESA_MEU_DIA_PRIVADA, EMPRESA_MEU_DIA_POSSE_PERDIDA, EMPRESA_MEU_DIA_REAGENDA } from './dados-meu-dia'
 
 const lista = (page: Page) => page.getByTestId('lista-meu-dia')
+// Os cards são os filhos diretos da lista: cada card tem a própria lista de telefones.
+const itens = (page: Page) => lista(page).locator(':scope > li')
 const painel = (page: Page) => page.locator('[data-painel-lateral]')
-const card = (page: Page, nome: string) => lista(page).getByRole('listitem').filter({ has: page.locator('strong', { hasText: nome }) })
+const card = (page: Page, nome: string) => itens(page).filter({ has: page.locator('strong', { hasText: nome }) })
 const filtros = (page: Page) => page.getByRole('group', { name: 'Filtrar retornos' })
 
 async function entrar(page: Page, apelido = 'meudiae2e') {
@@ -27,18 +29,18 @@ test('cards iniciam sem seleção nem leitura, incluem futuros e filtram por per
   await expect(page.getByText('Nenhum retorno selecionado', { exact: true })).toBeVisible()
   await expect(painel(page)).toHaveCount(0)
   expect(leituras).toEqual([])
-  await expect(lista(page).getByRole('listitem')).toHaveCount(18)
+  await expect(itens(page)).toHaveCount(18)
   await expect(page.getByText('18 de 18 retornos', { exact: true })).toBeVisible()
   expect((await lista(page).locator('li strong').allTextContents()).slice(0, 2)).toEqual(['Meu Dia Atraso A14', 'Meu Dia Atraso A13'])
   for (const excluida of ['Meu Dia SemContato Ignorado', 'Meu Dia Arquivada', 'Meu Dia Privada Ignorada']) {
     await expect(page.getByRole('main')).not.toContainText(excluida)
   }
   await filtros(page).getByRole('button', { name: 'Atrasos', exact: true }).click()
-  await expect(lista(page).getByRole('listitem')).toHaveCount(10)
+  await expect(itens(page)).toHaveCount(10)
   await filtros(page).getByRole('button', { name: 'Hoje', exact: true }).click()
-  await expect(lista(page).getByRole('listitem')).toHaveCount(4)
+  await expect(itens(page)).toHaveCount(4)
   await filtros(page).getByRole('button', { name: 'Próximos', exact: true }).click()
-  await expect(lista(page).getByRole('listitem')).toHaveCount(4)
+  await expect(itens(page)).toHaveCount(4)
   const periodos = [['amanha', 'Meu Dia Amanhã'], ['semana_que_vem', 'Meu Dia Semana Que Vem'], ['mes_que_vem', 'Meu Dia Mês Que Vem']] as const
   // Datas esperadas vêm do PG local, sem reaproveitar a função de filtro do app.
   const datas = await comBancoGrupos(async c => (await c.query<{ nome: string; data: string; amanha: boolean; semana_que_vem: boolean; mes_que_vem: boolean }>(`SELECT e.razao_social nome,to_char(c.proximo_passo_data,'YYYY-MM-DD') data,
@@ -50,7 +52,7 @@ test('cards iniciam sem seleção nem leitura, incluem futuros e filtram por per
     await page.getByLabel('Período dos próximos retornos').selectOption(periodo)
     await page.getByRole('button', { name: 'Filtrar', exact: true }).click()
     const esperadas = datas.filter(d => d[periodo])
-    await expect(lista(page).getByRole('listitem')).toHaveCount(esperadas.length)
+    await expect(itens(page)).toHaveCount(esperadas.length)
     await expect(card(page, nome)).toBeVisible()
     for (const linha of esperadas) await expect(card(page, linha.nome).locator('time')).toHaveAttribute('datetime', linha.data)
     await expect(page.getByText('Nenhum retorno selecionado', { exact: true })).toBeVisible()
@@ -66,11 +68,12 @@ test('retorno, Histórico, Dados e Negociação restauram origem e foco', async 
     await page.getByRole('combobox', { name: 'Tema do Meu dia' }).selectOption(tema)
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-    const alturas = await lista(page).getByRole('listitem').evaluateAll(itens => itens.map(i => i.getBoundingClientRect().height))
+    const alturas = await itens(page).evaluateAll(itens => itens.map(i => i.getBoundingClientRect().height))
     expect(new Set(alturas).size).toBe(1)
     const gatilho = card(page, 'Meu Dia Aurora').getByRole('button', { name: 'Abrir retorno', exact: true })
     await page.getByLabel('Nome', { exact: true }).focus()
-    for (let i = 0; i < 50 && !await gatilho.evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab')
+    // Cada card tem Ligar, WhatsApp e Copiar antes das ações: o caminho de Tab ficou mais longo.
+    for (let i = 0; i < 200 && !await gatilho.evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab')
     await expect(gatilho).toBeFocused()
     expect(await gatilho.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
     await gatilho.press('Enter')
@@ -105,7 +108,7 @@ test('cliente leva todos os filtros para a Carteira e retorna sem selecionar viz
   await expect(page).toHaveURL(agendaSemPeriodo)
   await page.getByLabel('Período dos próximos retornos').selectOption('amanha')
   await page.getByLabel('Nome', { exact: true }).press('Enter')
-  await expect(lista(page).getByRole('listitem')).toHaveCount(1)
+  await expect(itens(page)).toHaveCount(1)
   await expect(page).toHaveURL(/periodo=amanha/)
   const query = new URL(page.url()).search
   await abrirRetorno(page, 'Meu Dia Amanhã')
@@ -166,7 +169,10 @@ test('reagendar para o futuro mantém empresa na agenda e na Carteira', async ({
 
 test('perda de vínculo ao abrir remove card sem serializar histórico privado', async ({ page }) => {
   await entrar(page)
-  const total = await lista(page).getByRole('listitem').count()
+  const total = await itens(page).count()
+  // Controle positivo: antes da perda, o card mostra o número próprio da empresa.
+  const ligar = page.locator('a[href="tel:+5511999990508"]')
+  await expect(card(page, 'Meu Dia Posse Perdida').locator('a[href="tel:+5511999990508"]')).toHaveCount(1)
   await comBancoGrupos(c => c.query('UPDATE empresa_vinculo SET vendedor_id=(SELECT id FROM usuario WHERE email=$2) WHERE empresa_id=$1', [EMPRESA_MEU_DIA_POSSE_PERDIDA, 'meudiaprivadae2e@teste.local']))
   let payload = ''
   await page.route('**/meu-dia*', async rota => {
@@ -180,8 +186,12 @@ test('perda de vínculo ao abrir remove card sem serializar histórico privado',
   expect(payload).not.toBe('')
   expect(payload).not.toContain('Nota de Meu Dia Posse Perdida')
   await expect(painel(page)).toHaveCount(0)
-  await expect(lista(page).getByRole('listitem')).toHaveCount(total - 1)
-  await expect(page.getByRole('main')).not.toContainText('11999990401')
+  await expect(itens(page)).toHaveCount(total - 1)
+  // A tela mostra o número formatado; a ausência é conferida no link e no texto formatado.
+  await expect(ligar).toHaveCount(0)
+  await expect(page.locator('a[href="https://wa.me/5511999990508"]')).toHaveCount(0)
+  await expect(page.getByRole('main')).not.toContainText('99999-0508')
+  expect(payload).not.toContain('11999990508')
 })
 
 

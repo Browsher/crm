@@ -8,7 +8,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) { 
 export type GrupoEmpresa = 'contato' | 'cadastro' | 'atividades'
 export function EmpresaDetalhes({ empresa: e, contatosPrimeiro = false, grupo }: { empresa: DetalhesEmpresa; contatosPrimeiro?: boolean; grupo?: GrupoEmpresa }) {
   const d = e.dadosCadastrais
-  const telefones = [...new Set([e.telefone, ...e.telefones].filter((t): t is string => Boolean(t)))]
+  const telefones = [...new Set([e.telefone, ...(e.telefonesOrigem ?? [])].filter((t): t is string => Boolean(t)))]
   const capital = d?.capital_social
   const contatos = <Secao titulo="Contatos"><Campo nome="Telefone principal">{telefoneEmpresa(e.telefone)}</Campo><Campo nome="Telefones na origem">{telefones.length ? <ul>{telefones.map(t => <li key={t}>{telefoneEmpresa(t)}</li>)}</ul> : null}</Campo><Campo nome="Email">{e.email}</Campo></Secao>
   const cadastro = <Secao titulo="Cadastro"><Campo nome="Razão social">{e.razaoSocial}</Campo><Campo nome="Nome fantasia">{e.nomeFantasia}</Campo><Campo nome="CNPJ">{formatarCnpj(e.cnpj)}</Campo><Campo nome="Situação cadastral">{e.situacaoCadastral}</Campo><Campo nome="Porte">{e.porte}</Campo><Campo nome="Data de abertura">{dataEmpresa(e.dataAbertura)}</Campo><Campo nome="Natureza jurídica">{d?.natureza_juridica}</Campo><Campo nome="Capital social">{capital && /^[0-9]+(?:\.[0-9]+)?$/.test(capital) ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(capital)) : capital}</Campo></Secao>

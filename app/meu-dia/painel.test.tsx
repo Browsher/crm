@@ -9,7 +9,7 @@ vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: vi.fn(), re
 
 const aurora: LinhaMeuDia = {
   id: '11111111-1111-1111-1111-111111111111', cnpj: '11222333000181', razaoSocial: 'Aurora', nomeFantasia: null,
-  cnaePrincipal: null, ultimoContato: null, contatoNome: 'Ana', telefone: '11999999999', email: 'ana@aurora.com',
+  cnaePrincipal: null, ultimoContato: null, contatoNome: 'Ana', telefone: '11999999999', telefones: ['11999999999'], whatsappConfirmado: null, email: 'ana@aurora.com',
   cep: null, endereco: null, situacao: 'atendimento', versao: 1, reservadoAte: null, posse: true, proximoPasso: 'Ligar', proximoPassoData: '2026-09-10',
   situacaoRetorno: 'atrasado', vencido: true,
 }
@@ -31,7 +31,18 @@ test('HTML inicial entrega cards sem painel, dados de contato ou seleção autom
   expect(html).toContain('Abrir retorno')
   expect(html).toContain('Nenhum retorno selecionado')
   expect(html).not.toContain('<aside')
-  expect(html).not.toContain('11999999999')
+  expect(html).toContain('href="tel:+5511999999999"')
+  expect(html).not.toContain('ana@aurora.com')
   expect(html).not.toContain('aria-current')
   expect(html).not.toContain('Resumo')
+})
+
+test('a linha mostra o telefone principal e a última nota em uma linha, com data dd/mm e corte em 80', () => {
+  const nota = 'Pediu retorno na semana que vem '.repeat(5)
+  const html = renderToStaticMarkup(<PainelMeuDia usuarioId="u" linhas={[{ ...aurora, ultimoContato: { nota, criadoEm: new Date('2026-09-10T15:30:00-03:00') } }]} agenda={[aurora]} filtros={filtros} />)
+  expect(html).toContain('10/09: ' + nota.slice(0, 79).trimEnd() + '…')
+  expect(html).not.toContain(nota.slice(0, 90))
+  const curta = renderToStaticMarkup(<PainelMeuDia usuarioId="u" linhas={[{ ...aurora, ultimoContato: { nota: 'Falei com Ana', criadoEm: new Date('2026-09-10T15:30:00-03:00') } }]} agenda={[aurora]} filtros={filtros} />)
+  expect(curta).toContain('Falei com Ana')
+  expect(renderToStaticMarkup(<PainelMeuDia usuarioId="u" linhas={[aurora]} agenda={[aurora]} filtros={filtros} />)).not.toContain('10/09:')
 })

@@ -34,10 +34,11 @@ test('cadastro parcial histórico permanece interno; vínculo explícito autoriz
   // Atribuição administrativa exclusiva da fixture: cadastro interno não distribui automaticamente.
   await comBancoGrupos(async c=>{await c.query("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) SELECT o.empresa_id,u.id,'legado' FROM empresa_origem_google o CROSS JOIN usuario u WHERE o.google_place_id LIKE 'place-catalogo-jornada-%' AND u.email='catalogovendedore2e@teste.local'")})
   await vendedor.goto('/fila/localizar?nome=Aurora%20Jornada')
-  const lista=vendedor.getByRole('region',{name:'Todas as minhas empresas',exact:true}).getByRole('list')
-  await expect(lista.getByRole('listitem')).toHaveCount(20)
+  // Conta-se o card: cada card tem a própria lista de telefones.
+  const lista=vendedor.getByRole('region',{name:'Todas as minhas empresas',exact:true}).locator('[data-slot=card]')
+  await expect(lista).toHaveCount(20)
   await vendedor.getByRole('link',{name:'Próxima página',exact:true}).click()
-  await expect(lista.getByRole('listitem')).toHaveCount(3)
+  await expect(lista).toHaveCount(3)
   await vendedor.goto('/fila/localizar?nome='+encodeURIComponent(nomeEmpresa+' 21'))
   await vendedor.getByRole('button',{name:'Iniciar atendimento',exact:true}).click()
   await vendedor.getByLabel('Falei, tem interesse',{exact:true}).check()

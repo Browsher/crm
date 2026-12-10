@@ -12,11 +12,12 @@ import { Label } from '@/src/components/ui/label'
 import { Textarea } from '@/src/components/ui/textarea'
 import { Alert } from '@/src/components/ui/alert'
 
-export type ConfirmacaoContato = Extract<EstadoContato, { ok: true }> & { chave: string; rascunho: RascunhoContato }
+// seguir: o envio veio do botão rotuloSeguir ("Registrar e próxima"); o comando gravado é o mesmo.
+export type ConfirmacaoContato = Extract<EstadoContato, { ok: true }> & { chave: string; rascunho: RascunhoContato; seguir: boolean }
 type Props = {
   empresaId: string; posse?: boolean; comDevolver?: boolean; tipoInicial?: TipoContato; voltarPara?: string
   versao?: number; fase?: 'inicial' | 'negociacao' | 'cliente'
-  onCancel?: () => void; rotuloSalvar?: string
+  onCancel?: () => void; rotuloSalvar?: string; rotuloSeguir?: string
   somenteConfirmacao?: boolean
   rascunho?: RascunhoContato; onDraftChange?: (valor: RascunhoContato) => void
   onSaved?: (empresaId: string, confirmacao: ConfirmacaoContato) => void; bloqueado?: boolean; somenteLeitura?: boolean
@@ -31,11 +32,11 @@ function assinarSessao(avisar: () => void) {
 // A chave e a entrada ficam na sessão da aba ANTES da chamada. Recarregar a página
 // não transforma uma resposta perdida em outro comando nem sincroniza uma aba antiga.
 export function FormularioContato(props: Props) { return <EditorContato key={props.empresaId} {...props} /> }
-function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', destinoAcoes }: Props) {
+function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', rotuloSeguir, destinoAcoes }: Props) {
   const camposId = useId()
   const router = useRouter()
   const chaveStorage = 'crm:contato:v1:' + empresaId
-  const [interno, setInterno] = useState<RascunhoContato>(() => ({ ...rascunhoInicial(false), tipo: tipoInicial ?? 'nao_liguei' }))
+  const [interno, setInterno] = useState<RascunhoContato>(() => ({ ...rascunhoInicial(false), tipo: tipoInicial ?? '' }))
   const [preparado, setPreparado] = useState<{ versao: number; fase: NonNullable<Props['fase']> } | null>(() => versao && fase ? { versao, fase } : null)
   const snapshot = useSyncExternalStore(assinarSessao, () => lerSessaoContato(empresaId), () => null)
   const [confirmado, setConfirmado] = useState<string | null>(null)
@@ -82,8 +83,10 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     const proximo = { ...atual, ...mudanca }
     salvar(proximo, envio); setInterno(proximo); onDraftChange?.(proximo)
   }
-  const [estado, agir, pendente] = useActionState(async (): Promise<EstadoContato> => {
+  const [estado, agir, pendente] = useActionState(async (_anterior: EstadoContato, dados: FormData): Promise<EstadoContato> => {
+    const seguir = dados.get('seguir') === '1'
     if (bloqueado || !carregado || !envio && (somenteConfirmacao || !preparado)) return { ok: false, erro: 'Aguarde a preparação do atendimento.' }
+    if (!envio && atual.tipo === '') return { ok: false, erro: null }
     try { onPendingChange?.(true) } catch { /* A guarda local não altera o resultado da gravação. */ }
     let comando: EnvioContato
     let r: EstadoContato
@@ -110,7 +113,7 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
         if (correspondente) {
           setInterno(rascunhoInicial(false)); setPreparado(null)
           try { if (!onSaved) onDraftChange?.(rascunhoInicial(false)) } catch { r = { ...r, aviso: 'Atendimento registrado. Atualize a página para conferir os dados.' } }
-          try { onSaved?.(empresaId, { ...r, chave: comando.chave, rascunho: atual }) } catch { r = { ...r, aviso: 'Atendimento registrado. Não foi possível abrir o destino. Atualize a página ou abra o Funil.' } }
+          try { onSaved?.(empresaId, { ...r, chave: comando.chave, rascunho: atual, seguir }) } catch { r = { ...r, aviso: 'Atendimento registrado. Não foi possível abrir o destino. Atualize a página ou abra o Funil.' } }
           try { router.refresh() } catch { r = { ...r, aviso: 'Atendimento registrado. Atualize a página para conferir os dados.' } }
           if (limpo) {
             try {
@@ -131,6 +134,9 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   const avisoConfirmacao = estado.ok ? estado.aviso || (estado.leituraDestino?.ok === false ? 'Atendimento registrado. Não foi possível abrir o destino. Atualize a página ou abra o Funil.' : null) : null
   if (somenteConfirmacao && !envio) return mensagemConfirmacao ? <div><p role="status">{mensagemConfirmacao}</p>{avisoConfirmacao && <p role="status">{avisoConfirmacao}</p>}</div> : null
   const formularioId = camposId + '-formulario'
+  // Uma regra para todo botão que registra: sem resultado escolhido, nada é enviado.
+  const semResultado = !envio && atual.tipo === ''
+  const dicaId = camposId + '-dica'
   const acoesComplementares = <>
     {!envio && !onCancel && <Button type="button" variant="ghost" disabled={pendente || destinoAcoes !== undefined && bloqueado} onClick={() => { limpar(); setInterno(rascunhoInicial(false)); onDraftChange?.(rascunhoInicial(false)) }}>Descartar anotações</Button>}
     {envio?.resolvido && <Button type="button" variant="outline" disabled={destinoAcoes !== undefined && (pendente || bloqueado)} onClick={async () => {
@@ -139,11 +145,15 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
       salvar(atual, null); setPreparado({ versao: r.empresa.versao, fase: r.fase }); router.refresh()
     }}>Atualizar atendimento para novo envio</Button>}
   </>
+  // Registrar e "Registrar e próxima" enviam o mesmo comando: a mesma trava vale para os dois.
+  const registroBloqueado = pendente || bloqueado || !envio && !preparado || !carregado || Boolean(envio?.resolvido) || semResultado
   const acoes = <>
     {onCancel && <Button type="button" variant="outline" disabled={pendente || bloqueado} onClick={onCancel}>Cancelar</Button>}
-    <Button type="submit" form={formularioId} className={onCancel ? 'min-w-0 px-2' : 'self-start'} disabled={pendente || bloqueado || !envio && !preparado || !carregado || Boolean(envio?.resolvido)}>{pendente ? 'Registrando…' : envio && !envio.resolvido ? 'Confirmar envio anterior' : rotuloSalvar}</Button>
+    <Button type="submit" form={formularioId} className={onCancel ? 'min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{pendente ? 'Registrando…' : envio && !envio.resolvido ? 'Confirmar envio anterior' : rotuloSalvar}</Button>
+    {rotuloSeguir && <Button type="submit" form={formularioId} name="seguir" value="1" variant="outline" className={onCancel ? 'col-span-2 min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{rotuloSeguir}</Button>}
+    {semResultado && <p id={dicaId} className="col-span-2 self-center text-sm text-muted-foreground">Escolha o que aconteceu</p>}
   </>
-  return <form id={formularioId} data-visual={visual} action={agir} onSubmit={e => { if (pendente || bloqueado) e.preventDefault() }} className="flex flex-col gap-4">
+  return <form id={formularioId} data-visual={visual} action={agir} onSubmit={e => { if (pendente || bloqueado || semResultado) e.preventDefault() }} className="flex flex-col gap-4">
     <input type="hidden" name="id" value={empresaId} />
     {(estado.erro || erroPreparacao || sessao.erro) && <Alert variant="danger">{estado.erro || erroPreparacao || 'Não foi possível recuperar as anotações desta aba.'}</Alert>}
     {mensagemConfirmacao && <p role="status">{mensagemConfirmacao}</p>}

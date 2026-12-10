@@ -8,10 +8,14 @@ export type ResumoEmpresa = {
   bairro: string | null; cidade: string | null; uf: string | null; origens: ('google' | 'banco' | 'legado')[]
   recebidaEm: string | null; situacao: SituacaoEmpresa; versao: number | null; negociacaoId: string | null
   motivoIndisponibilidade?: 'pendente' | 'origem_inativa' | 'responsavel_inativo' | 'outro_responsavel' | 'arquivada' | null
+  // Vêm de empresa_resumos_base (0064). Ausentes, o card não mostra telefones.
+  telefones?: string[]; contatoNome?: string | null; whatsappConfirmado?: string | null
 }
 export type ResumoEmpresaGestor = ResumoEmpresa & { responsavel: { id: string; nome: string; ativo: boolean } | null }
 export type DetalhesEmpresa = ResumoEmpresa & {
-  razaoSocial: string | null; nomeFantasia: string | null; telefone: string | null; email: string | null; telefones: string[]
+  razaoSocial: string | null; nomeFantasia: string | null; telefone: string | null; email: string | null
+  // telefones é a lista completa do resumo; telefonesOrigem, a lista crua da origem cadastral.
+  telefones: string[]; telefonesOrigem: string[]
   logradouro: string | null; numero: string | null; complemento: string | null; cep: string | null
   porte: string | null; situacaoCadastral: string | null; dataAbertura: string | null; dadosCadastrais: DetalhesBanco | null
 }
@@ -30,7 +34,11 @@ export function acaoEmpresa(e: ResumoEmpresa): AcaoEmpresa | null {
   return e.negociacaoId ? { tipo: 'funil', rotulo: 'Abrir no funil', href: `/funil?negociacao=${encodeURIComponent(e.negociacaoId)}` } : null
 }
 export function resumoEmpresa(e: ResumoEmpresa): ResumoEmpresa {
-  return { referencia: e.referencia, id: e.id, nome: e.nome, cnpj: e.cnpj, cnae: e.cnae, atividade: e.atividade, bairro: e.bairro, cidade: e.cidade, uf: e.uf, origens: e.origens, recebidaEm: e.recebidaEm, situacao: e.situacao, versao: e.versao, negociacaoId: e.negociacaoId, motivoIndisponibilidade: e.motivoIndisponibilidade }
+  const r: ResumoEmpresa = { referencia: e.referencia, id: e.id, nome: e.nome, cnpj: e.cnpj, cnae: e.cnae, atividade: e.atividade, bairro: e.bairro, cidade: e.cidade, uf: e.uf, origens: e.origens, recebidaEm: e.recebidaEm, situacao: e.situacao, versao: e.versao, negociacaoId: e.negociacaoId, motivoIndisponibilidade: e.motivoIndisponibilidade }
+  if (e.telefones !== undefined) r.telefones = e.telefones
+  if (e.contatoNome !== undefined) r.contatoNome = e.contatoNome
+  if (e.whatsappConfirmado !== undefined) r.whatsappConfirmado = e.whatsappConfirmado
+  return r
 }
 export { formatarCnpj }
 export function telefoneEmpresa(telefone: string | null) {
@@ -50,5 +58,5 @@ export type EmpresaSnapshot = {
   porte?: string | null; situacao?: string | null; data_abertura?: string | null; telefones?: string[]; detalhes?: DetalhesBanco
 }
 export function detalhesSnapshot(e: EmpresaSnapshot, referencia: ReferenciaEmpresa, recebidaEm: string | null = null): DetalhesEmpresa {
-  return { referencia, id: null, nome: e.nome_fantasia || e.razao_social || 'Não informado', cnpj: e.cnpj || null, cnae: e.cnae_principal || null, atividade: null, bairro: e.bairro || null, cidade: e.cidade || null, uf: e.uf || null, origens: ['banco'], recebidaEm, situacao: 'indisponivel', versao: null, negociacaoId: null, razaoSocial: e.razao_social || null, nomeFantasia: e.nome_fantasia || null, telefone: e.telefone || null, email: e.email || null, telefones: e.telefones || [], logradouro: e.logradouro || null, numero: e.numero || null, complemento: e.complemento || null, cep: e.cep || null, porte: e.porte || null, situacaoCadastral: e.situacao || null, dataAbertura: e.data_abertura || null, dadosCadastrais: e.detalhes || null }
+  return { referencia, id: null, nome: e.nome_fantasia || e.razao_social || 'Não informado', cnpj: e.cnpj || null, cnae: e.cnae_principal || null, atividade: null, bairro: e.bairro || null, cidade: e.cidade || null, uf: e.uf || null, origens: ['banco'], recebidaEm, situacao: 'indisponivel', versao: null, negociacaoId: null, razaoSocial: e.razao_social || null, nomeFantasia: e.nome_fantasia || null, telefone: e.telefone || null, email: e.email || null, telefones: e.telefones || [], telefonesOrigem: e.telefones || [], logradouro: e.logradouro || null, numero: e.numero || null, complemento: e.complemento || null, cep: e.cep || null, porte: e.porte || null, situacaoCadastral: e.situacao || null, dataAbertura: e.data_abertura || null, dadosCadastrais: e.detalhes || null }
 }

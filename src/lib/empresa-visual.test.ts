@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { acaoEmpresa, rotuloSituacao, type ResumoEmpresa, type SituacaoEmpresa } from './empresa-visual'
+import { acaoEmpresa, detalhesSnapshot, resumoEmpresa, rotuloSituacao, type ResumoEmpresa, type SituacaoEmpresa } from './empresa-visual'
 
 export const empresaTeste: ResumoEmpresa = { referencia: { tipo: 'cadastro', empresaId: 'empresa' }, id: 'empresa', nome: 'Loja', cnpj: null, cnae: null, atividade: null, bairro: null, cidade: null, uf: null, origens: ['google'], recebidaEm: null, situacao: 'a_contatar', versao: 7, negociacaoId: null }
 test.each<[SituacaoEmpresa, string]>([['a_contatar','Iniciar atendimento'],['atendimento','Continuar atendimento'],['primeiro_contato','Abrir no funil'],['em_negociacao','Abrir no funil'],['proposta_enviada','Abrir no funil'],['cliente','Abrir na carteira'],['sem_interesse','Retomar atendimento']])('ação comum para %s', (situacao, rotulo) => {
@@ -20,4 +20,19 @@ test('funil usa negociação e ausência não inventa destino', () => {
 })
 test('continuação usa identidade explícita sem fallback global', () => {
   expect(acaoEmpresa({ ...empresaTeste, situacao: 'atendimento' })).toMatchObject({ href: '/fila/atendimento/empresa' })
+})
+test('resumoEmpresa preserva telefones, contato e selo', () => {
+  const r = resumoEmpresa({ ...empresaTeste, telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
+  expect(r).toMatchObject({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
+})
+test('resumoEmpresa não cria os campos de telefone quando o resumo não os trouxe', () => {
+  const r = resumoEmpresa(empresaTeste)
+  expect(Object.keys(r)).not.toContain('telefones')
+  expect(Object.keys(r)).not.toContain('contatoNome')
+  expect(Object.keys(r)).not.toContain('whatsappConfirmado')
+})
+test('detalhesSnapshot usa a lista da busca como telefones e como telefones na origem', () => {
+  const d = detalhesSnapshot({ telefones: ['1133334444', '11977776666'] }, { tipo: 'busca', buscaId: 'busca', cnpj: '12345678000199' })
+  expect(d).toMatchObject({ telefones: ['1133334444', '11977776666'], telefonesOrigem: ['1133334444', '11977776666'] })
+  expect(detalhesSnapshot({}, { tipo: 'busca', buscaId: 'busca', cnpj: '12345678000199' })).toMatchObject({ telefones: [], telefonesOrigem: [] })
 })

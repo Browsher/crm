@@ -23,7 +23,7 @@ function empresa(parcial: Partial<EmpresaComigo> & Pick<EmpresaComigo, 'id' | 'r
     cnaePrincipal: null,
     ultimoContato: null,
     contatoNome: null,
-    telefone: '11987654321',
+    telefone: '11987654321', telefones: ['11987654321'], whatsappConfirmado: null,
     email: null,
     cep: null,
     endereco: null,

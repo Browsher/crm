@@ -13,7 +13,7 @@ import { Ficha } from './[id]/ficha'
 
 const empresa: EmpresaComigo = {
   id: 'empresa', cnpj: null, razaoSocial: 'Aurora', nomeFantasia: null, cnaePrincipal: null,
-  ultimoContato: null, contatoNome: null, telefone: null, email: null, cep: null, endereco: null,
+  ultimoContato: null, contatoNome: null, telefone: null, telefones: [], whatsappConfirmado: null, email: null, cep: null, endereco: null,
   reservadoAte: null, posse: true, proximoPasso: null, proximoPassoData: null,
   situacaoRetorno: 'sem_data', vencido: false, situacao: 'cliente', versao: 1,
 }

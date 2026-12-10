@@ -15,7 +15,7 @@ const UMA: EmpresaComigo = {
   razaoSocial: 'Aurora Comercio LTDA',
   nomeFantasia: null,
   contatoNome: null,
-  telefone: '11987654321',
+  telefone: '11987654321', telefones: ['11987654321'], whatsappConfirmado: null,
   email: null,
   cep: null,
   endereco: null,
@@ -112,7 +112,8 @@ describe('ListaCarteira', () => {
       ultimoContato: { nota, criadoEm: new Date('2026-09-10T15:30:00-03:00') },
     }
     const saida = renderToStaticMarkup(<ListaCarteira linhas={[empresa]} />)
-    expect(saida).toContain('Ana Souza')
+    expect(saida).toContain('Contato: Ana Souza')
+    expect(saida).toContain('href="tel:+5511987654321"')
     expect(saida).toContain('Campinas, SP')
     expect(saida).toContain('10/09/2026')
     expect(saida).toContain(`${nota.slice(0, 179).trimEnd()}…`)
@@ -121,7 +122,8 @@ describe('ListaCarteira', () => {
 
   test('explicita ausencias sem inventar contato ou historico', () => {
     const saida = renderToStaticMarkup(<ListaCarteira linhas={[UMA]} />)
-    expect(saida).toContain('Contato principal não informado')
+    expect(saida).not.toContain('Contato:')
+    expect(renderToStaticMarkup(<ListaCarteira linhas={[{ ...UMA, telefones: [], telefone: null }]} />)).toContain('Sem telefone cadastrado')
     expect(saida).toContain('Localização não informada')
     expect(saida).toContain('Ainda não há uma atividade registrada')
   })
@@ -175,7 +177,7 @@ test('card conserva cabeçalho, rótulos das informações e rodapé', () => {
   expect(saida).toContain('data-slot="card-footer"')
   expect(saida).toContain('<dt>Última atividade</dt>')
   expect(saida).toContain('<dt>Próximo passo</dt>')
-  expect(saida).toContain('Contato principal não informado')
+  expect(saida).not.toContain('Contato:')
   expect(saida).toContain('Localização não informada')
   expect(saida).toContain('Ver cliente')
 })

@@ -20,6 +20,7 @@ test('sucesso da rota limpa rascunho correspondente no contexto e abre negociaç
  await act(async()=>root.render(<RascunhosProvider><Entradas/><Formulario empresa={empresa} fase="inicial" contatos={[]} filtros={{}}/></RascunhosProvider>))
  await act(async()=>{const campo=host.querySelector('textarea')!;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(campo,'Nota A');campo.dispatchEvent(new Event('input',{bubbles:true}))})
  expect(host.querySelector('[data-entradas]')!.textContent).toBe('A')
+ await act(async()=>host.querySelector<HTMLInputElement>('input[value=interessado]')!.click())
  await act(async()=>host.querySelector('form')!.requestSubmit())
  expect(host.querySelector('[data-entradas]')!.textContent).toBe('')
  expect(replace).toHaveBeenCalledWith('/funil?negociacao=atual')

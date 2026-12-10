@@ -48,7 +48,7 @@ test('papel do gestor vem da sessão e dispensa limite de vendedor', async () =>
 })
 
 test('empresa recente usa identidade autenticada e só componente de dados, sem metadados/limite/fornecedor',async()=>{
- const dados={nome:'Empresa B',cnpj:'99887766000105',telefones:[],dadosCadastrais:null}
+ const dados={nome:'Empresa B',cnpj:'99887766000105',telefones:[],telefonesOrigem:[],dadosCadastrais:null}
  m.detalhes.mockResolvedValue({ok:true,dados})
  const r=await lerEmpresaBuscaAcao('busca',dados.cnpj)
  expect(m.exigir).toHaveBeenCalledWith('usuario')

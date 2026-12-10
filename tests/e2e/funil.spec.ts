@@ -29,7 +29,7 @@ test('Funil protege notas, conserva rascunho e registra primeira venda sem perde
       await expect(cardVisual.getByRole('heading',{name:'Funil Aurora',exact:true})).toHaveCSS('font-size','15px')
       await expect(cardVisual.getByRole('heading',{name:'Funil Aurora',exact:true})).toHaveCSS('line-height','22px')
       await cardVisual.getByRole('button',{name:'Negociação',exact:true}).click()
-      const modal=page.locator('[data-painel-lateral]');await expect(page.locator('[data-slot="dialog-content"]')).toHaveCount(0);await modal.getByRole('button',{name:'Histórico',exact:true}).click();await modal.getByRole('button',{name:'Expandir todos',exact:true}).click();await expect(modal.getByText('Nota própria Aurora',{exact:true})).toBeVisible();await expect(modal).not.toContainText('SEGREDO DO COLEGA');await expect(modal).not.toContainText('11977778888')
+      const modal=page.locator('[data-painel-lateral]');await expect(page.locator('[data-slot="dialog-content"]')).toHaveCount(0);await modal.getByRole('button',{name:'Histórico',exact:true}).click();await modal.getByRole('button',{name:'Expandir todos',exact:true}).click();await expect(modal.getByText('Nota própria Aurora',{exact:true})).toBeVisible();await expect(modal).not.toContainText('SEGREDO DO COLEGA');await expect(modal).not.toContainText('11977778888');await expect(modal).not.toContainText('97777-8888');await expect(modal.locator('a[href^="tel:"], a[href^="https://wa.me/"]')).toHaveCount(0)
       await expect(modal.getByRole('region',{name:'Histórico comercial',exact:true})).toBeVisible()
       const tituloModal=(await modal.getByRole('heading',{level:2}).boundingBox())!
       const fecharModal=(await modal.getByRole('button',{name:'Voltar',exact:true}).boundingBox())!
@@ -64,7 +64,7 @@ test('Funil protege notas, conserva rascunho e registra primeira venda sem perde
   await avancar.focus();await avancar.press('Enter')
   await expect(page.locator('[data-painel-lateral]')).toHaveCount(0)
   await expect(page.getByRole('region',{name:'Proposta enviada'})).toContainText('Funil Aurora')
-  await card.getByRole('button',{name:'Negociação',exact:true}).click();await expect(page.getByRole('button',{name:/Avançar para/})).toHaveCount(0);await page.getByRole('button',{name:'Atendimento e próximo passo',exact:true}).click();await page.getByRole('button',{name:'Registrar atendimento',exact:true}).click();await expect(page.locator('[data-painel-lateral]')).toContainText('11977778888');await page.getByRole('button',{name:'Voltar',exact:true}).click()
+  await card.getByRole('button',{name:'Negociação',exact:true}).click();await expect(page.getByRole('button',{name:/Avançar para/})).toHaveCount(0);await page.getByRole('button',{name:'Atendimento e próximo passo',exact:true}).click();await page.getByRole('button',{name:'Registrar atendimento',exact:true}).click();await expect(page.locator('[data-painel-lateral]').getByRole('link',{name:'Ligar para (11) 97777-8888',exact:true})).toHaveAttribute('href','tel:+5511977778888');await page.getByRole('button',{name:'Voltar',exact:true}).click()
   await abrirLeitura(page)
   const hojeEmSaoPaulo = await page.evaluate(() => new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -146,7 +146,10 @@ test('negociação de origem indisponível conserva Histórico e bloqueia novas 
         await expect(painel.getByRole('region', { name: 'Histórico comercial', exact: true })).toBeVisible()
         await painel.getByRole('button', { name: 'Expandir todos', exact: true }).click()
         await expect(painel.locator('details[open]')).toHaveCount(1)
+        // O número aparece formatado na tela: a ausência é conferida no link e no texto formatado.
         await expect(painel).not.toContainText('11977778888')
+        await expect(painel).not.toContainText('97777-8888')
+        await expect(painel.locator('a[href^="tel:"], a[href^="https://wa.me/"]')).toHaveCount(0)
         await expect(painel.locator('form')).toHaveCount(0)
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
         await page.screenshot({ path: testInfo.outputPath(`indisponivel-${tema}-${width}.png`), animations: 'disabled' })

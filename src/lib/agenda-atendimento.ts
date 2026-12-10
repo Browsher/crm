@@ -9,7 +9,10 @@ export type EmpresaComigo = {
   cnaePrincipal: string | null
   ultimoContato: { nota: string | null; criadoEm: Date } | null
   contatoNome: string | null
+  // O principal fica por compatibilidade; a lista e o selo vêm do resumo.
   telefone: string | null
+  telefones: string[]
+  whatsappConfirmado: string | null
   email: string | null
   cep: string | null
   endereco: Endereco | null

@@ -14,6 +14,7 @@ test('ações externas continuam no formulário certo e preservam editor e envio
   const cancelar = vi.fn()
   const renderizar = (alvo: HTMLElement | null) => root.render(<FormularioContato empresaId="externa" versao={3} fase="negociacao" onCancel={cancelar} destinoAcoes={alvo} />)
   await act(async () => renderizar(destino))
+  await act(async () => host.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
   const formulario = host.querySelector('form')!
   const submit = destino.querySelector<HTMLButtonElement>('button[type=submit]')!
   expect(submit).not.toBeNull()
@@ -43,6 +44,7 @@ test('sem destinoAcoes mantém rodapé legado e associação nativa de submit', 
 test('ações de recuperação de recusa conclusiva também ficam no destino externo', async () => {
   gravar.mockResolvedValue({ ok: false, erro: 'Empresa desatualizada', motivo: 'desatualizada' })
   await act(async () => root.render(<FormularioContato empresaId="recuperar" versao={3} fase="negociacao" destinoAcoes={destino} onCancel={vi.fn()} />))
+  await act(async () => host.querySelector<HTMLInputElement>('input[value=nao_atendeu]')!.click())
   await act(async () => destino.querySelector<HTMLButtonElement>('button[type=submit]')!.click())
   expect(destino.textContent).toContain('Atualizar atendimento para novo envio')
   expect(host.textContent).toContain('Empresa desatualizada')
