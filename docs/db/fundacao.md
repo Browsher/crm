@@ -511,3 +511,7 @@ A [0065](0065.md) tira de `telefones` os números riscados (registro em
 acrescenta `telefonesRiscados`, `telefonesTentativas` (a situação de cada
 número), `tentativas` (o contador da empresa) e `retornoCombinado`, com a mesma
 máscara: para quem não é gestor nem dono vêm `[]`, `[]`, `{}`, `null` e `null`.
+A tabela `telefone_marcacao` só tem `SELECT` para `app_usuario`, filtrado por
+RLS (`pode_ler()` e a empresa visível); a escrita passa pela função definidora,
+que confere dono do vínculo ou gestor. O "tentar de novo" do Meu dia vem de
+`atendimento_tentar_de_novo`, calculado na leitura, sem nada gravado.
