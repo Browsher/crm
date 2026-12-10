@@ -14,6 +14,7 @@ import { useGuardaPainelEdicao } from '@/src/components/crm/guarda-painel-edicao
 import { useTemaCrm } from '@/src/components/crm/tema'
 import { contatoPendente, decodificarSessaoContato, descartarRascunhoContato, lerSessaoContato, rascunhoAlterado } from '@/src/features/contato/rascunho'
 import { rotuloSituacao } from '@/src/lib/empresa-visual'
+import { textoTentativas } from '@/src/lib/tentativas'
 import { Formulario, type PropsFormulario } from '../formulario'
 import { ID_CONTINUAR_FIM, ID_TITULO_RESULTADOS, idGatilhoAtendimento } from '../localizar/navegacao'
 import { lerOrdem, pedidoDepoisDe, pedirProxima, retirarAvisoDaOrdem } from '../localizar/proxima'
@@ -100,7 +101,8 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
     guarda.confirmar()
   }
 
-  const editor = !guarda.restaurando && <PainelSobrepostoCrm titulo={dados.empresa.nome} descricao={rotuloSituacao(dados.empresa.situacao)}
+  const editor = !guarda.restaurando && <PainelSobrepostoCrm titulo={dados.empresa.nome}
+        descricao={(dados.empresa.tentativas ?? 0) >= 1 ? `${rotuloSituacao(dados.empresa.situacao)} · ${textoTentativas(dados.empresa.tentativas!)}` : rotuloSituacao(dados.empresa.situacao)}
         aoFechar={voltar} rotuloFechar={dadosAbertos ? 'Voltar' : 'Fechar'} fecharBloqueado={pendente || Boolean(guarda.pedido)}
         ocupado={pendente} rodape={dadosAbertos ? null : <div ref={setDestinoAcoes} />} onCloseAutoFocus={evento => {
           evento.preventDefault()

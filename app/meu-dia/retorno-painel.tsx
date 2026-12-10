@@ -1,6 +1,8 @@
 'use client'
 
 import Link from 'next/link'
+import { dataHoraCurta } from '@/src/lib/tentativas'
+import { textoPasso } from './passo'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
 import { eventosDeContatos, LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
@@ -75,8 +77,8 @@ export function RetornoPainel({ empresa, filtros, aba, bloqueado = false, aoMuda
     rodape={rodape} ocupado={aba === 'historico' && !historico}>
     {aba === 'passo' ? <div className={styles.conteudoRetorno}>
       <dl className={styles.dados}>
-        <div><dt>Próximo passo</dt><dd>{empresa.proximoPasso ?? 'Sem próximo passo combinado'}</dd></div>
-        <div><dt>Retorno</dt><dd>{empresa.proximoPassoData ? <time dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}</time> : 'Sem retorno agendado'}</dd></div>
+        <div><dt>Próximo passo</dt><dd>{textoPasso(empresa)}</dd></div>
+        <div><dt>Retorno</dt><dd>{empresa.proximoPassoData ? <time dateTime={empresa.proximoPassoData}>{dataHoraCurta(empresa.proximoPassoData, empresa.proximoPassoHora ?? null)}</time> : 'Sem retorno agendado'}</dd></div>
       </dl>
       <MenuPainelCrm rotulo="Seções da empresa" itens={[
         { id: 'meu-dia-dados-' + empresa.id, titulo: 'Dados da empresa', desabilitado: bloqueado, aoAbrir: aoDados },

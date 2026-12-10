@@ -15,12 +15,14 @@ export type NegociacaoResumo = {
   empresa: ResumoEmpresa
   proximoPasso?: string | null
   retorno?: string | null
+  retornoHora?: string | null
 }
 export type NegociacaoDetalhe = NegociacaoResumo & {
   cnpj: string | null
   uf: string | null
   proximoPasso: string | null
   retorno: string | null
+  retornoHora?: string | null
   historico: { id: string; tipo: string; nota: string | null; em: string; proximoPasso: string | null; retorno: string | null }[]
 }
 
@@ -59,10 +61,11 @@ function agendaDisponivel(empresa: ResumoEmpresa): boolean {
 export async function lerFunil(usuarioId: string): Promise<NegociacaoResumo[]> {
   const linhas=await comoUsuario(usuarioId, async executar => {
     const r = await executar<Pick<NegociacaoResumo, 'id' | 'empresaId' | 'nome' | 'cidade' | 'etapa'> & {
-      versao: number | null; proximoPasso: string | null; retorno: string | null
+      versao: number | null; proximoPasso: string | null; retorno: string | null; retornoHora: string | null
     }>(`SELECT n.id, n.empresa_id AS "empresaId",
       coalesce(e.razao_social,e.nome_fantasia) AS nome, endereco.localidade AS cidade, n.etapa,
-      v.versao, c.proximo_passo AS "proximoPasso", to_char(c.proximo_passo_data,'YYYY-MM-DD') AS retorno
+      v.versao, c.proximo_passo AS "proximoPasso", to_char(c.proximo_passo_data,'YYYY-MM-DD') AS retorno,
+      to_char(c.proximo_passo_hora,'HH24:MI') AS "retornoHora"
       ${ORIGEM}
       LEFT JOIN empresa_vinculo v ON v.empresa_id=n.empresa_id AND v.vendedor_id=$1 AND v.arquivada_em IS NULL
       LEFT JOIN contato c ON c.id=v.agenda_contato_id AND c.empresa_id=v.empresa_id
@@ -80,7 +83,7 @@ export async function lerFunil(usuarioId: string): Promise<NegociacaoResumo[]> {
     const empresa = porId.get(l.empresaId)
     if (!empresa?.versao) return []
     const mostrarAgenda = l.versao === empresa.versao && agendaDisponivel(empresa)
-    return [{ ...l, empresa: semTelefones(empresa), versao: empresa.versao, proximoPasso: mostrarAgenda ? l.proximoPasso : null, retorno: mostrarAgenda ? l.retorno : null }]
+    return [{ ...l, empresa: semTelefones(empresa), versao: empresa.versao, proximoPasso: mostrarAgenda ? l.proximoPasso : null, retorno: mostrarAgenda ? l.retorno : null, retornoHora: mostrarAgenda ? l.retornoHora : null }]
   })
 }
 
@@ -115,7 +118,7 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
         FROM contato c JOIN alvo a ON a.empresa_id=c.empresa_id
         WHERE c.criado_por=$1
       ), agenda AS (
-        SELECT c.proximo_passo,to_char(c.proximo_passo_data,'YYYY-MM-DD') AS retorno
+        SELECT c.proximo_passo,to_char(c.proximo_passo_data,'YYYY-MM-DD') AS retorno,to_char(c.proximo_passo_hora,'HH24:MI') AS hora
         FROM alvo a JOIN empresa_vinculo v ON v.empresa_id=a.empresa_id AND v.vendedor_id=$1
         JOIN contato c ON c.id=v.agenda_contato_id AND c.empresa_id=v.empresa_id
         WHERE v.arquivada_em IS NULL
@@ -124,6 +127,7 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
         'cnpj',a.cnpj,'cidade',a.cidade,'uf',a.uf,'etapa',a.etapa,
         'proximoPasso',(SELECT proximo_passo FROM agenda),
         'retorno',(SELECT retorno FROM agenda),
+        'retornoHora',(SELECT hora FROM agenda),
         'historico',coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.em DESC,c.id DESC) FROM contatos c),'[]'::jsonb)
       ) AS detalhe FROM alvo a`, [usuarioId,id])
     return r.linhas[0] ? conferirEtapa(r.linhas[0].detalhe) : null
@@ -134,7 +138,7 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
   if(!empresa?.versao)return null
   const mostrarAgenda=agendaDisponivel(empresa)
   return {...detalhe,empresa:semTelefones(empresa),versao:empresa.versao,
-    proximoPasso:mostrarAgenda?detalhe.proximoPasso:null,retorno:mostrarAgenda?detalhe.retorno:null}
+    proximoPasso:mostrarAgenda?detalhe.proximoPasso:null,retorno:mostrarAgenda?detalhe.retorno:null,retornoHora:mostrarAgenda?detalhe.retornoHora??null:null}
 }
 
 export type TelefonesNegociacao = {

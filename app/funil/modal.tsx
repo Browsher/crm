@@ -429,7 +429,7 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
           <Button ref={registrarAtendimento} disabled={novasOperacoesBloqueadas} onClick={() => void atender()}>Registrar atendimento</Button>
           <dl className={styles.dados}>
             <div><dt>Próximo passo</dt><dd>{detalhe.proximoPasso ?? 'Sem próximo passo combinado'}</dd></div>
-            <div><dt>Retorno</dt><dd>{detalhe.retorno ? <time dateTime={detalhe.retorno}>{dataCurta(detalhe.retorno)}</time> : 'Sem retorno agendado'}</dd></div>
+            <div><dt>Retorno</dt><dd>{detalhe.retorno ? <time dateTime={detalhe.retorno}>{dataCurta(detalhe.retorno)}{detalhe.retornoHora ? ` às ${detalhe.retornoHora}` : ''}</time> : 'Sem retorno agendado'}</dd></div>
           </dl>
           {etapaSeguinte && <Button variant="outline" disabled={acoesBloqueadas} onClick={() => void executar(etapaAcao, { etapa: etapaSeguinte, anterior: detalhe.etapa }, 'Etapa atualizada.')}>
             Avançar para {ROTULOS_ETAPA[etapaSeguinte]}

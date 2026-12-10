@@ -142,3 +142,10 @@ test('reload com anotação ainda não enviada reabre o rascunho sem retirar a e
   expect(voltar).not.toHaveBeenCalled()
   expect(m.registrar).not.toHaveBeenCalled()
 })
+
+test('o painel mostra o contador de tentativas ao lado do nome', async () => {
+  const carregar = vi.fn().mockResolvedValue({ ok: true, dados: { ...dados, empresa: { ...empresa, tentativas: 1 } } })
+  await montar(carregar)
+  await clicar('Continuar atendimento')
+  expect(painel()?.textContent).toContain('1 tentativa')
+})

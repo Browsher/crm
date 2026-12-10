@@ -326,7 +326,7 @@ function FichaCliente({ usuarioId, empresa, contatos, marcacoes = [], erroHistor
               <dl className={styles.dados}>
                 <dt>Próximo passo</dt><dd>{empresa.proximoPasso ?? 'Sem próximo passo combinado.'}</dd>
                 <dt>Retorno</dt><dd>{empresa.proximoPassoData
-                  ? <time className={empresa.vencido ? styles.atrasado : undefined} dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}{empresa.vencido ? ' · Atrasado' : ''}</time>
+                  ? <time className={empresa.vencido ? styles.atrasado : undefined} dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}{empresa.proximoPassoHora ? ` às ${empresa.proximoPassoHora}` : ''}{empresa.vencido ? ' · Atrasado' : ''}</time>
                   : 'Sem retorno agendado.'}</dd>
               </dl>
               {arquivada && <>

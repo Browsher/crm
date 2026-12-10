@@ -649,3 +649,18 @@ test('Atendimento em Dados passa pela guarda de links durante replay pendente', 
     await act(async () => resolver({ ok: false, erro: 'Sem confirmação' }))
   }
 })
+
+test('tentar de novo: rótulo, última tentativa no lugar do passo e data com hora', async () => {
+  const tentar = { ...empresa('t', 'Tentativa'), proximoPasso: null, proximoPassoData: '2026-11-06', origemRetorno: 'tentar_de_novo' as const,
+    ultimaTentativa: { tipo: 'nao_atendeu' as const, em: '2026-11-04T15:00:00.000Z' } }
+  const comHora = { ...empresa('h', 'Com hora'), proximoPassoData: '2026-12-12', proximoPassoHora: '15:00', origemRetorno: 'combinado' as const }
+  await montar([tentar, comHora])
+  const itens = [...host.querySelectorAll('[data-testid=lista-meu-dia] > li')]
+  const linhaTentar = itens.find(li => li.textContent?.includes('Tentativa'))!
+  expect(linhaTentar.textContent).toContain('Tentar de novo')
+  expect(linhaTentar.textContent).toContain('Não atendeu em 04/11')
+  expect(linhaTentar.textContent).not.toContain('Sem próximo passo combinado')
+  const linhaHora = itens.find(li => li.textContent?.includes('Com hora'))!
+  expect(linhaHora.textContent).toContain('12/12 às 15:00')
+  expect(linhaHora.textContent).not.toContain('Tentar de novo')
+})
