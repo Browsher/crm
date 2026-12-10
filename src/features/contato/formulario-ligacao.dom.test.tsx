@@ -85,6 +85,13 @@ test('tecla com Ctrl ou fora de 1 a 4 não muda o resultado', async () => {
   expect(marcado()).toBeUndefined()
 })
 
+test('tecla repetida por segurar não muda o resultado', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '1')
+  await act(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '3', repeat: true, bubbles: true })) })
+  expect(marcado()).toBe('nao_atendeu')
+})
+
 test('tecla dentro do campo de nota não muda o resultado', async () => {
   await act(async () => root.render(ligacao()))
   await tecla(document.body, '1')

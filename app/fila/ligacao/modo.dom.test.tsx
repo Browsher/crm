@@ -1,0 +1,244 @@
+// @vitest-environment jsdom
+import { act, type ComponentProps } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { CHAVE_RODADA, urlLigacao, type EmpresaLigacao, type Rodada } from '@/src/lib/modo-ligacao'
+import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
+import type { Contato } from '@/src/features/contato/historico'
+
+const m = vi.hoisted(() => ({ pagina: vi.fn(), historico: vi.fn(), gravar: vi.fn(), detalhes: vi.fn() }))
+vi.mock('./acoes', () => ({ lerPaginaLigacaoAcao: m.pagina, lerHistoricoLigacaoAcao: m.historico }))
+vi.mock('@/src/features/contato/acao', () => ({ registrarContatoAcao: m.gravar, prepararContatoAcao: vi.fn(async () => ({ ok: false })) }))
+vi.mock('@/app/empresas/busca/detalhe-acao', () => ({ lerDetalhesEmpresaAcao: m.detalhes }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }))
+vi.mock('next/link', () => ({
+  default: ({ prefetch, scroll, replace, onNavigate, ...props }: ComponentProps<'a'> & { prefetch?: boolean; scroll?: boolean; replace?: boolean; onNavigate?: unknown }) => {
+    void prefetch; void scroll; void replace; void onNavigate
+    return <a {...props} />
+  },
+  useLinkStatus: () => ({ pending: false }),
+}))
+import { ModoLigacao } from './modo'
+
+const FILTROS: FiltrosPessoais = { nicho: 'Restaurantes', disponibilidade: 'disponivel' }
+const empresa = (id: string, extra: Partial<EmpresaLigacao> = {}): EmpresaLigacao => ({
+  id, versao: 1, nome: 'Empresa ' + id.toUpperCase(), cnpj: null, cnae: null, cep: null, porte: 'ME', abertura: '2015-03-02',
+  bairro: 'Savassi', cidade: 'Belo Horizonte', uf: 'MG', origens: ['google'], nichos: ['Restaurantes'], regioes: [],
+  entrada: '2026-12-01T10:00:00Z', situacao: 'a_contatar', recebidaEm: '2026-12-01T10:00:00Z',
+  telefones: ['31988887777'], contatoNome: null, whatsappConfirmado: null, ...extra,
+})
+const contato = (id: string, nota: string): Contato => ({ id, tipo: 'nao_atendeu', nota, proximoPasso: null, proximoPassoData: null, criadoEm: new Date('2026-12-01T12:00:00Z'), autor: 'Ana' })
+function paginas(lista: Record<number, EmpresaLigacao[]>, total: number) {
+  m.pagina.mockImplementation(async (_f: FiltrosPessoais, p: number) => ({ ok: true, empresas: lista[p] ?? [], total }))
+}
+function semearRodada(r: Partial<Rodada>) {
+  const base: Rodada = { consulta: urlLigacao(FILTROS, true), total: 0, registradas: [], puladas: [], semTelefone: [], atual: null, anteriores: 0 }
+  sessionStorage.setItem(CHAVE_RODADA, JSON.stringify({ ...base, ...r }))
+}
+const rodada = (): Rodada => JSON.parse(sessionStorage.getItem(CHAVE_RODADA)!)
+
+let host: HTMLDivElement, root: ReturnType<typeof createRoot>
+beforeEach(() => {
+  sessionStorage.clear(); vi.clearAllMocks()
+  m.historico.mockResolvedValue({ ok: true, contatos: [] })
+  m.detalhes.mockReturnValue(new Promise(() => {}))
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+})
+afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+
+async function esperar() {
+  for (let i = 0; i < 10; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)) })
+}
+async function montar(pularSemTelefone = true) {
+  await act(async () => root.render(<ModoLigacao filtros={FILTROS} pularSemTelefone={pularSemTelefone} rotuloFiltros="Minha prospecção: Restaurantes" />))
+  await esperar()
+}
+const nomeDaVez = () => document.querySelector('h2')?.textContent
+const botao = (texto: string) => [...document.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent === texto)
+const link = (texto: string) => [...document.querySelectorAll<HTMLAnchorElement>('a')].find(a => a.textContent === texto)
+const radios = () => [...host.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+const marcado = () => radios().find(r => r.checked)?.value
+async function clicar(el: HTMLElement) { await act(async () => el.click()); await esperar() }
+async function tecla(alvo: EventTarget, key: string) {
+  await act(async () => { alvo.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
+}
+
+test('mostra a primeira empresa A contatar com número grande, Ligar e 0 de N', async () => {
+  paginas({ 1: [empresa('a'), empresa('b'), empresa('c')] }, 3)
+  await montar()
+  expect(host.textContent).toContain('Modo ligação')
+  expect(host.textContent).toContain('Minha prospecção: Restaurantes')
+  expect(host.textContent).toContain('A contatar')
+  expect(nomeDaVez()).toBe('Empresa A')
+  expect(host.textContent).toContain('Telefone principal')
+  expect(host.textContent).toContain('(31) 98888-7777')
+  const ligar = host.querySelector<HTMLAnchorElement>('a[href^="tel:+55"]')!
+  expect(ligar.textContent).toBe('Ligar')
+  expect(ligar.getAttribute('href')).toBe('tel:+5531988887777')
+  expect(link('WhatsApp')!.getAttribute('href')).toBe('https://wa.me/5531988887777')
+  expect(host.textContent).toContain('0 de 3')
+  const sair = link('Sair')!.getAttribute('href')!
+  expect(sair.startsWith('/fila/localizar?')).toBe(true)
+  expect(sair).toContain('nicho=Restaurantes')
+  expect(sair).not.toContain('disponibilidade')
+  expect(m.pagina).toHaveBeenCalledWith(FILTROS, 1)
+  expect(rodada()).toMatchObject({ total: 3, atual: { id: 'a' } })
+  expect(host.textContent).toContain('Sobre a empresa')
+  expect(host.textContent).toContain('Google')
+  expect(host.textContent).toContain('2015')
+  expect(host.textContent).not.toContain('Outro número')
+})
+
+test('com o nome do contato, mostra Falar com no lugar de Telefone principal', async () => {
+  paginas({ 1: [empresa('a', { contatoNome: 'Marta' })] }, 1)
+  await montar()
+  expect(host.textContent).toContain('Falar com Marta')
+  expect(host.textContent).not.toContain('Telefone principal')
+})
+
+test('pula sem telefone quando pedido e conta no progresso', async () => {
+  paginas({ 1: [empresa('a', { telefones: [] }), empresa('b')] }, 2)
+  await montar()
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(host.textContent).toContain('1 de 2')
+  expect(rodada().semTelefone).toEqual(['a'])
+})
+
+test('sem pedir para pular, a empresa sem telefone aparece', async () => {
+  paginas({ 1: [empresa('a', { telefones: [] }), empresa('b')] }, 2)
+  await montar(false)
+  expect(nomeDaVez()).toBe('Empresa A')
+  expect(host.textContent).toContain('Sem telefone cadastrado')
+  expect(host.querySelector('a[href^="tel:"]')).toBeNull()
+})
+
+test('Registrar e próxima mostra a seguinte e o aviso de Funil quando houver', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  m.gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'funil', negociacaoId: 'n1' } } })
+  await montar()
+  await tecla(document.body, '4')
+  await clicar(botao('Registrar e próxima')!)
+  expect(m.gravar).toHaveBeenCalledOnce()
+  expect((m.gravar.mock.calls[0][1] as FormData).get('id')).toBe('a')
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(host.textContent).toContain('Empresa A foi para o Funil.')
+  expect(link('Abrir')!.getAttribute('href')).toBe('/funil?negociacao=n1')
+  expect(host.textContent).toContain('1 de 2')
+  expect(rodada().registradas).toEqual(['a'])
+  expect(marcado()).toBeUndefined()
+})
+
+test('registro que permanece em A contatar avança sem aviso', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  m.gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } })
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(host.textContent).not.toContain('foi para')
+})
+
+test('Pular esta empresa mostra a seguinte sem chamar registrarContatoAcao', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  await montar()
+  await clicar(botao('Pular esta empresa')!)
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(m.gravar).not.toHaveBeenCalled()
+  expect(rodada().puladas).toEqual(['a'])
+  expect(host.textContent).toContain('1 de 2')
+})
+
+test('procura na página seguinte quando a primeira está toda pulada', async () => {
+  const primeira = Array.from({ length: 20 }, (_, i) => empresa('p' + (i + 1)))
+  semearRodada({ total: 25, puladas: primeira.map(e => e.id) })
+  paginas({ 1: primeira, 2: [empresa('p21')] }, 25)
+  await montar()
+  expect(m.pagina).toHaveBeenCalledWith(FILTROS, 2)
+  expect(nomeDaVez()).toBe('Empresa P21')
+})
+
+test('Ver histórico fica desativado com Nenhum contato registrado ainda', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  await montar()
+  expect(m.historico).toHaveBeenCalledWith('a')
+  const ver = botao('Ver histórico')!
+  expect(ver.disabled).toBe(true)
+  expect(document.getElementById(ver.getAttribute('aria-describedby')!)!.textContent).toBe('Nenhum contato registrado ainda')
+})
+
+test('falha ao ler o histórico também desativa Ver histórico', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  m.historico.mockResolvedValue({ ok: false })
+  await montar()
+  const ver = botao('Ver histórico')!
+  expect(ver.disabled).toBe(true)
+  expect(document.getElementById(ver.getAttribute('aria-describedby')!)!.textContent).toBe('Nenhum contato registrado ainda')
+})
+
+test('Ver histórico (2) abre a linha do tempo sem mudar o resultado marcado', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  m.historico.mockResolvedValue({ ok: true, contatos: [contato('c1', 'Caiu na caixa postal'), contato('c2', 'Recepção pediu para ligar à tarde')] })
+  await montar()
+  await tecla(document.body, '1')
+  const ver = botao('Ver histórico (2)')!
+  expect(ver.disabled).toBe(false)
+  await clicar(ver)
+  const painel = document.querySelector('[role="dialog"]')!
+  expect(painel.textContent).toContain('Caiu na caixa postal')
+  expect(painel.textContent).toContain('Recepção pediu para ligar à tarde')
+  await tecla(painel.querySelector('h2') ?? painel, '3')
+  expect(marcado()).toBe('nao_atendeu')
+})
+
+test('empresa que mudou em outra aba mostra o erro e deixa Pular', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  m.gravar.mockResolvedValue({ ok: false, motivo: 'desatualizada', erro: 'Esta empresa mudou em outra tela. Atualize e tente de novo.' })
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(nomeDaVez()).toBe('Empresa A')
+  expect(host.textContent).toContain('Esta empresa mudou em outra tela. Atualize e tente de novo.')
+  const pular = botao('Pular esta empresa')!
+  expect(pular.disabled).toBe(false)
+  await clicar(pular)
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(rodada().puladas).toEqual(['a'])
+  expect(rodada().registradas).toEqual([])
+})
+
+test('recarregar volta para a empresa da vez guardada na rodada', async () => {
+  semearRodada({ total: 3, puladas: ['a', 'b'], atual: empresa('c') })
+  await montar()
+  expect(m.pagina).not.toHaveBeenCalled()
+  expect(nomeDaVez()).toBe('Empresa C')
+  expect(host.textContent).toContain('2 de 3')
+})
+
+test('Ver ficha abre os dados e mantém o resultado marcado', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  await montar()
+  await tecla(document.body, '2')
+  expect(marcado()).toBe('retornar_depois')
+  await clicar(botao('Ver ficha')!)
+  expect(m.detalhes).toHaveBeenCalledWith({ tipo: 'cadastro', empresaId: 'a' })
+  const painel = document.querySelector('[data-painel-lateral]')!
+  expect(painel.textContent).toContain('Dados da empresa')
+  await tecla(painel.querySelector('h2')!, '3')
+  expect(marcado()).toBe('retornar_depois')
+  await clicar(botao('Fechar')!)
+  expect(document.querySelector('[data-painel-lateral]')).toBeNull()
+  expect(marcado()).toBe('retornar_depois')
+  expect(nomeDaVez()).toBe('Empresa A')
+})
+
+test('Outro número só aparece com mais de um telefone', async () => {
+  paginas({ 1: [empresa('a'), empresa('b', { telefones: ['31988887777', '3133334444', '31977776666'] })] }, 2)
+  await montar()
+  expect(host.textContent).not.toContain('Outro número')
+  await clicar(botao('Pular esta empresa')!)
+  const outro = botao('Outro número (2)')!
+  expect(host.querySelector('a[aria-label^="Ligar para"]')).toBeNull()
+  await clicar(outro)
+  expect(host.querySelectorAll('a[aria-label^="Ligar para"]')).toHaveLength(3)
+  expect(host.textContent).toContain('(31) 3333-4444')
+})

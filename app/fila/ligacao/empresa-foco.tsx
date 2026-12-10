@@ -1,0 +1,116 @@
+'use client'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { Badge } from '@/src/components/ui/badge'
+import { BotaoLink } from '@/src/components/ui/botao-link'
+import { Button } from '@/src/components/ui/button'
+import { Dialog } from '@/src/components/ui/dialog'
+import { DadosEmpresaPainel } from '@/src/components/crm/empresa-dialogo'
+import { PainelSobrepostoCrm } from '@/src/components/crm/painel-lateral'
+import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
+import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
+import type { Contato } from '@/src/features/contato/historico'
+import { dataEmpresa } from '@/src/lib/empresa-visual'
+import type { EmpresaLigacao } from '@/src/lib/modo-ligacao'
+import { linkTelefone, type LinkTelefone } from '@/src/lib/telefone'
+import type { AvisoDestino } from '../localizar/proxima'
+import styles from './ligacao.module.css'
+
+const ORIGENS: Record<string, string> = { google: 'Google', banco: 'Banco', legado: 'Legado' }
+const PORTES: Record<string, string> = { MEI: 'MEI', ME: 'Microempresa (ME)', EPP: 'Pequeno porte (EPP)', DEMAIS: 'Demais portes' }
+
+export function CabecalhoLigacao({ rotuloFiltros, feitas, total, hrefSair }: { rotuloFiltros: string; feitas: number; total: number; hrefSair: string }) {
+  return <header className={styles.cabecalho}>
+    <div className={styles.titulo}><h1>Modo ligação</h1><p>{rotuloFiltros}</p></div>
+    <div className={styles.progresso}>
+      <progress max={Math.max(total, 1)} value={feitas} aria-label="Progresso da rodada" />
+      <span>{feitas} de {total}</span>
+    </div>
+    <BotaoLink href={hrefSair} variant="outline">Sair</BotaoLink>
+  </header>
+}
+
+type Props = {
+  empresa: EmpresaLigacao
+  cabecalho: ReactNode
+  aviso: AvisoDestino | null
+  // null enquanto a leitura não volta; falha de leitura chega como lista vazia.
+  historico: Contato[] | null
+  formulario: ReactNode
+  aoPular: () => void
+}
+
+// Só apresentação. A rodada e a escolha da próxima ficam em modo.tsx.
+export function EmpresaFoco({ empresa, cabecalho, aviso, historico, formulario, aoPular }: Props) {
+  const ids = useId()
+  const [outrosAbertos, setOutrosAbertos] = useState(false)
+  const [painel, setPainel] = useState<'historico' | 'ficha' | null>(null)
+  const botaoHistorico = useRef<HTMLButtonElement>(null)
+  const botaoFicha = useRef<HTMLButtonElement>(null)
+  const numeros = (empresa.telefones ?? []).map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
+    .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
+  const principal = numeros[0]
+  const local = [empresa.bairro, [empresa.cidade, empresa.uf].filter(Boolean).join('/')].filter(Boolean).join(', ')
+  const descricao = [empresa.nichos.join(', '), local].filter(Boolean).join(' · ')
+  const semHistorico = historico !== null && historico.length === 0
+  const verFicha = <Button ref={botaoFicha} type="button" variant="outline" size="lg" onClick={() => setPainel('ficha')}>Ver ficha</Button>
+
+  return <main className={styles.pagina}>
+    {cabecalho}
+    {aviso && <p role="status" className={styles.aviso}>{aviso.texto}<BotaoLink href={aviso.href} variant="outline" size="sm">Abrir</BotaoLink></p>}
+    <div className={styles.corpo}>
+      <section className={styles.principal} aria-labelledby={ids + '-nome'}>
+        <Badge variant="success" className={styles.etiqueta}>A contatar</Badge>
+        <h2 id={ids + '-nome'} className={styles.nome}>{empresa.nome}</h2>
+        {descricao && <p className={styles.descricao}>{descricao}</p>}
+        <div className={styles.telefone}>
+          {principal
+            ? <>
+              <p className={styles.rotuloTelefone}>{empresa.contatoNome ? `Falar com ${empresa.contatoNome}` : 'Telefone principal'}</p>
+              <p className={styles.numero}>{principal.texto}</p>
+              <Button asChild size="lg" className={styles.ligar}><a href={principal.tel}>Ligar</a></Button>
+              <div className={styles.acoesMenores}>
+                <Button asChild variant="outline" size="lg"><a href={principal.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
+                {numeros.length > 1 && <Button type="button" variant="outline" size="lg" aria-expanded={outrosAbertos} aria-controls={ids + '-outros'} onClick={() => setOutrosAbertos(!outrosAbertos)}>Outro número ({numeros.length - 1})</Button>}
+                {verFicha}
+              </div>
+              {outrosAbertos && <div id={ids + '-outros'} className={styles.outros}>
+                <TelefonesEmpresa telefones={empresa.telefones ?? []} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} variante="completa" />
+              </div>}
+            </>
+            : <>
+              {empresa.contatoNome && <p className={styles.rotuloTelefone}>Falar com {empresa.contatoNome}</p>}
+              <p className={styles.semTelefone}>Sem telefone cadastrado</p>
+              <div className={styles.acoesMenores}>{verFicha}</div>
+            </>}
+        </div>
+        <div className={styles.registro}>
+          <p className={styles.dicaTeclas}>Atalhos do teclado: 1 a 4</p>
+          {formulario}
+          <Button type="button" variant="ghost" size="lg" className={styles.pular} onClick={aoPular}>Pular esta empresa</Button>
+        </div>
+      </section>
+      <section className={styles.sobre} aria-labelledby={ids + '-sobre'}>
+        <h2 id={ids + '-sobre'}>Sobre a empresa</h2>
+        <dl className={styles.dados}>
+          <div><dt>Origem</dt><dd>{empresa.origens.map(o => ORIGENS[o] ?? o).join(', ') || 'Não informado'}</dd></div>
+          <div><dt>Entrou em</dt><dd>{dataEmpresa(empresa.recebidaEm ?? null)}</dd></div>
+          <div><dt>Porte</dt><dd>{(empresa.porte && PORTES[empresa.porte]) || 'Não informado'}</dd></div>
+          <div><dt>Abertura</dt><dd>{empresa.abertura?.slice(0, 4) || 'Não informado'}</dd></div>
+        </dl>
+        <Button ref={botaoHistorico} type="button" variant="outline" size="lg" disabled={!historico?.length}
+          aria-describedby={semHistorico ? ids + '-sem-historico' : undefined} onClick={() => setPainel('historico')}>
+          {historico?.length ? `Ver histórico (${historico.length})` : 'Ver histórico'}
+        </Button>
+        {semHistorico && <p id={ids + '-sem-historico'} className={styles.semHistorico}>Nenhum contato registrado ainda</p>}
+      </section>
+    </div>
+    {painel === 'historico' && historico && <Dialog open>
+      <PainelSobrepostoCrm titulo="Histórico" descricao={empresa.nome} aoFechar={() => setPainel(null)}
+        onCloseAutoFocus={evento => { evento.preventDefault(); botaoHistorico.current?.focus({ preventScroll: true }) }}>
+        <LinhaDoTempo contatos={historico} />
+      </PainelSobrepostoCrm>
+    </Dialog>}
+    {painel === 'ficha' && <DadosEmpresaPainel referencia={{ tipo: 'cadastro', empresaId: empresa.id }}
+      aoFechar={() => { setPainel(null); botaoFicha.current?.focus({ preventScroll: true }) }} />}
+  </main>
+}

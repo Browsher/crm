@@ -42,6 +42,12 @@ function ehCampoDeTexto(alvo: EventTarget | null): boolean {
   return ['TEXTAREA', 'SELECT'].includes(alvo.tagName) || alvo.isContentEditable
 }
 
+// Histórico e ficha abrem por cima do formulário (diálogo ou painel lateral). Tecla lá dentro
+// é de quem está lendo o painel, não troca o que já está marcado em "Como foi?".
+function dentroDePainel(alvo: EventTarget | null): boolean {
+  return alvo instanceof Element && alvo.closest('[role="dialog"], [data-painel-lateral]') !== null
+}
+
 export function CamposLigacao({ atual, alterar, congelado, idBase }: Props) {
   const [escolhendoData, setEscolhendoData] = useState(false)
   const [notaAberta, setNotaAberta] = useState(false)
@@ -59,7 +65,7 @@ export function CamposLigacao({ atual, alterar, congelado, idBase }: Props) {
     alterar({ tipo, proximoPasso: '', proximoPassoData: '' })
   }
   const aoTeclar = useEffectEvent((e: KeyboardEvent) => {
-    if (congelado || e.ctrlKey || e.altKey || e.metaKey || ehCampoDeTexto(e.target) || !/^[1-4]$/.test(e.key)) return
+    if (congelado || e.repeat || e.ctrlKey || e.altKey || e.metaKey || ehCampoDeTexto(e.target) || dentroDePainel(e.target) || !/^[1-4]$/.test(e.key)) return
     escolher(RESULTADOS[Number(e.key) - 1].tipo)
   })
   useEffect(() => {

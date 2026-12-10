@@ -20,6 +20,9 @@ export const ARQUIVOS_PRIORIDADE_1 = [
   'app/fila/cartao.tsx',
   'app/fila/sem-interesse/page.tsx',
   'app/fila/atendimento/[id]/page.tsx',
+  'app/fila/ligacao/page.tsx',
+  'app/fila/ligacao/modo.tsx',
+  'app/fila/ligacao/empresa-foco.tsx',
 ]
 
 const BOTAO_LINK_PURO = /<Button\b[^>]*\basChild\b[^>]*>\s*<Link\b/

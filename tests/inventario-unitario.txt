@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3035
+# Total: 3067
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -399,6 +399,33 @@ app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude co
 app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "   ")
 app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "")
 app/fila/google/sugestoes-ia.test.tsx :: usa apenas a ficha do SKU escolhido e só aplica o tipo explícito compatível
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao lê com a identidade da sessão
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao responde ok:false para id inválido, recusa ou falha
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao devolve erro quando a leitura falha
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao força disponível e descarta linhas sem id ou versão
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao recusa filtro ou página inválidos sem consultar
+app/fila/ligacao/acoes.test.tsx :: sem sessão, nenhuma action lê nada
+app/fila/ligacao/modo.dom.test.tsx :: com o nome do contato, mostra Falar com no lugar de Telefone principal
+app/fila/ligacao/modo.dom.test.tsx :: empresa que mudou em outra aba mostra o erro e deixa Pular
+app/fila/ligacao/modo.dom.test.tsx :: falha ao ler o histórico também desativa Ver histórico
+app/fila/ligacao/modo.dom.test.tsx :: mostra a primeira empresa A contatar com número grande, Ligar e 0 de N
+app/fila/ligacao/modo.dom.test.tsx :: Outro número só aparece com mais de um telefone
+app/fila/ligacao/modo.dom.test.tsx :: procura na página seguinte quando a primeira está toda pulada
+app/fila/ligacao/modo.dom.test.tsx :: pula sem telefone quando pedido e conta no progresso
+app/fila/ligacao/modo.dom.test.tsx :: Pular esta empresa mostra a seguinte sem chamar registrarContatoAcao
+app/fila/ligacao/modo.dom.test.tsx :: recarregar volta para a empresa da vez guardada na rodada
+app/fila/ligacao/modo.dom.test.tsx :: Registrar e próxima mostra a seguinte e o aviso de Funil quando houver
+app/fila/ligacao/modo.dom.test.tsx :: registro que permanece em A contatar avança sem aviso
+app/fila/ligacao/modo.dom.test.tsx :: sem pedir para pular, a empresa sem telefone aparece
+app/fila/ligacao/modo.dom.test.tsx :: Ver ficha abre os dados e mantém o resultado marcado
+app/fila/ligacao/modo.dom.test.tsx :: Ver histórico (2) abre a linha do tempo sem mudar o resultado marcado
+app/fila/ligacao/modo.dom.test.tsx :: Ver histórico fica desativado com Nenhum contato registrado ainda
+app/fila/ligacao/page.test.tsx :: filtro inválido mostra a mensagem da Localizar e o link de volta
+app/fila/ligacao/page.test.tsx :: filtros válidos abrem o modo com disponível e o rótulo da rodada
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {"endereco":"Savassi"}
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {"nicho":"Restaurantes"}
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {}
+app/fila/ligacao/page.test.tsx :: vendedor é exigido
 app/fila/localizar/atendimento/redirecionar.dom.test.tsx :: espera retirar a entrada duplicada antes de substituir pela rota canônica
 app/fila/localizar/navegacao.test.tsx :: aposenta grupo e escolha de lista mantendo refinamento e paginação
 app/fila/localizar/navegacao.test.tsx :: ida e volta do arquivo conservam situação e todos os refinamentos
@@ -1408,6 +1435,7 @@ src/features/contato/formulario-ligacao.dom.test.tsx :: sem visual ligacao o for
 src/features/contato/formulario-ligacao.dom.test.tsx :: tecla 2 escolhe Pediu para ligar depois e preenche Ligar de novo e amanhã
 src/features/contato/formulario-ligacao.dom.test.tsx :: tecla com Ctrl ou fora de 1 a 4 não muda o resultado
 src/features/contato/formulario-ligacao.dom.test.tsx :: tecla dentro do campo de nota não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla repetida por segurar não muda o resultado
 src/features/contato/formulario-ligacao.dom.test.tsx :: Tem interesse envia sem próximo passo
 src/features/contato/formulario-rodape.dom.test.tsx :: ações de recuperação de recusa conclusiva também ficam no destino externo
 src/features/contato/formulario-rodape.dom.test.tsx :: ações externas continuam no formulário certo e preservam editor e envio ao ocultar o destino
@@ -2383,6 +2411,9 @@ src/retorno-de-toque.test.ts :: app/fila/google/entrega.tsx não tem Button asCh
 src/retorno-de-toque.test.ts :: app/fila/google/entregas.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/google/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/google/planejamento.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/empresa-foco.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/modo.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/localizar/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/localizar/pessoal.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/sem-interesse/page.tsx não tem Button asChild com Link puro
@@ -2660,6 +2691,7 @@ src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\acoes.ts s
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\sugestoes-ia.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\sugestoes-ia.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\fila\ligacao\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\localizar\registrar-visita-acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\funil\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\login\acao.ts só exporta função
