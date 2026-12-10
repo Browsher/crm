@@ -104,3 +104,94 @@ test('mesmo número com máscaras diferentes aparece uma vez, e todas as ações
   expect([...host.querySelectorAll('button')].some(b => b.textContent === 'mais 2 números')).toBe(true)
   for (const el of host.querySelectorAll('a, button')) expect(el.getAttribute('data-size')).toBe('lg')
 })
+
+// Fatia 2: riscados, situação por número, "usar" e marcação.
+const botao = (texto: string) => [...host.querySelectorAll('button')].find(b => b.textContent === texto)
+const RISCADO = { numero: '1144445555', motivo: 'nao_existe' as const, por: 'Ana', em: '2026-12-09T15:00:00.000Z' }
+
+test('Ligar e WhatsApp avisam qual número foi usado, sem impedir o link', async () => {
+  const aoUsar = vi.fn()
+  await montar({ telefones: ['11987651201'], variante: 'completa', aoUsar })
+  let cancelado: boolean | null = null
+  // Depois do React (a raiz fica no host): registra se o componente cancelou o link e impede o jsdom de navegar.
+  document.addEventListener('click', e => { cancelado = e.defaultPrevented; e.preventDefault() }, { once: true })
+  await act(async () => host.querySelector<HTMLAnchorElement>('a[href="tel:+5511987651201"]')!.click())
+  expect(aoUsar).toHaveBeenLastCalledWith('11987651201', 'ligacao')
+  expect(cancelado).toBe(false)
+  document.addEventListener('click', e => e.preventDefault(), { once: true })
+  await act(async () => host.querySelector<HTMLAnchorElement>('a[href="https://wa.me/5511987651201"]')!.click())
+  expect(aoUsar).toHaveBeenLastCalledWith('11987651201', 'whatsapp')
+})
+
+test('completa mostra a situação de cada número', async () => {
+  await montar({
+    telefones: ['11987651201', '11977776666', '1133334444'], variante: 'completa',
+    tentativasPorNumero: {
+      '11987651201': { semResposta: 3, ultimaEm: '2026-12-09T15:00:00.000Z', falouEm: null },
+      '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-08T15:00:00.000Z' },
+    },
+  })
+  const linhas = [...host.querySelectorAll('li')].map(l => l.textContent)
+  expect(linhas[0]).toContain('3× sem resposta · última 09/12')
+  expect(linhas[1]).toContain('falou em 08/12')
+  expect(linhas[2]).not.toMatch(/sem resposta|falou em/)
+})
+
+test('riscados vêm por último, riscados, sem Ligar, com motivo, autor e Desfazer', async () => {
+  const desmarcar = vi.fn().mockResolvedValue(true)
+  await montar({ telefones: ['11987651201'], riscados: [RISCADO], variante: 'completa', marcacao: { marcar: vi.fn(), desmarcar } })
+  const linhas = [...host.querySelectorAll('li')]
+  expect(linhas).toHaveLength(2)
+  expect(linhas[1].querySelector('s')?.textContent).toBe('(11) 4444-5555')
+  expect(linhas[1].textContent).toContain('Não existe · Ana · 09/12')
+  expect(linhas[1].querySelector('a')).toBeNull()
+  expect(linhas[1].textContent).not.toContain('Copiar')
+  await act(async () => linhas[1].querySelector<HTMLButtonElement>('button')!.click())
+  expect(desmarcar).toHaveBeenCalledWith('1144445555')
+})
+
+test('riscado sem autor aparece como sistema', async () => {
+  await montar({ telefones: [], riscados: [{ ...RISCADO, por: null, motivo: 'outra_empresa' }], variante: 'completa' })
+  expect(host.textContent).toContain('Sem telefone cadastrado')
+  expect(host.textContent).toContain('É de outra empresa · sistema · 09/12')
+})
+
+test('Marcar número abre os motivos na linha e Não existe chama marcar', async () => {
+  let responder: (ok: boolean) => void = () => {}
+  const marcar = vi.fn(() => new Promise<boolean>(r => { responder = r }))
+  await montar({ telefones: ['11987651201', '11977776666'], variante: 'completa', marcacao: { marcar, desmarcar: vi.fn() } })
+  const linha = host.querySelectorAll('li')[1]
+  await act(async () => linha.querySelector<HTMLButtonElement>('button[aria-label="Marcar número (11) 97777-6666"]')!.click())
+  expect([...linha.querySelectorAll('button')].map(b => b.textContent)).toEqual(expect.arrayContaining(['Não existe', 'É de outra empresa', 'Cancelar']))
+  await act(async () => [...linha.querySelectorAll('button')].find(b => b.textContent === 'Não existe')!.click())
+  expect(marcar).toHaveBeenCalledWith('11977776666', 'nao_existe')
+  // Ocupados: os botões da marcação. Copiar continua útil enquanto espera.
+  expect([...linha.querySelectorAll('[role=group] button')].every(b => (b as HTMLButtonElement).disabled)).toBe(true)
+  await act(async () => responder(false))
+  expect(status().textContent).toBe('Não foi possível marcar o número. Tente novamente.')
+})
+
+test('Cancelar fecha os motivos sem marcar', async () => {
+  const marcar = vi.fn()
+  await montar({ telefones: ['11987651201'], variante: 'completa', marcacao: { marcar, desmarcar: vi.fn() } })
+  await act(async () => botao('Marcar número')!.click())
+  await act(async () => botao('Cancelar')!.click())
+  expect(botao('Não existe')).toBeUndefined()
+  expect(marcar).not.toHaveBeenCalled()
+})
+
+test('sem marcacao não há botão de marcar nem Desfazer', async () => {
+  await montar({ telefones: ['11987651201'], riscados: [RISCADO], variante: 'completa' })
+  expect(botao('Marcar número')).toBeUndefined()
+  expect(botao('Desfazer')).toBeUndefined()
+})
+
+test('compacta ignora riscados, situação e marcação', async () => {
+  await montar({
+    telefones: ['11987651201'], riscados: [RISCADO], variante: 'compacta', marcacao: { marcar: vi.fn(), desmarcar: vi.fn() },
+    tentativasPorNumero: { '11987651201': { semResposta: 2, ultimaEm: '2026-12-09T15:00:00.000Z', falouEm: null } },
+  })
+  expect(host.textContent).not.toContain('4444-5555')
+  expect(host.textContent).not.toContain('sem resposta')
+  expect(botao('Marcar número')).toBeUndefined()
+})
