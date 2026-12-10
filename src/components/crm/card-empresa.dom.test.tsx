@@ -36,11 +36,11 @@ test('composição informativa não renderiza comandos mesmo com versão recebid
   expect(ver).toHaveBeenCalledWith(empresa.referencia, gatilho)
 })
 
-test('card de cadastro mostra o telefone principal e não mostra Atividade', async () => {
+test('card de cadastro mostra os dois telefones e não mostra Atividade', async () => {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
   await act(async () => root.render(<CardEmpresa empresa={{ ...empresa, atividade: 'Comércio varejista', telefones: ['1133334444', '11977776666'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' }} aoVer={vi.fn()} />))
   expect(host.querySelector('a[href="tel:+551133334444"]')).not.toBeNull()
-  expect(host.querySelector('a[href="tel:+5511977776666"]')).toBeNull()
+  expect(host.querySelector('a[href="tel:+5511977776666"]')).not.toBeNull()
   expect(host.textContent).toContain('Contato: Maria')
   expect(host.querySelector('[aria-label="WhatsApp confirmado"]')).not.toBeNull()
   expect(host.textContent).not.toContain('Atividade')

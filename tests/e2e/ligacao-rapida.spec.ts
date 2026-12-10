@@ -35,7 +35,7 @@ test.describe.serial('Registrar e próxima na Localizar empresas', () => {
     const a = card(page, LIGACAO.a.nome)
     await expect(a.getByRole('link', { name: 'Ligar para (11) 98765-1201', exact: true })).toHaveAttribute('href', 'tel:+5511987651201')
     await expect(a.getByRole('link', { name: 'WhatsApp para (11) 98765-1201', exact: true })).toHaveAttribute('href', 'https://wa.me/5511987651201')
-    await a.getByRole('button', { name: 'mais 1 número', exact: true }).click()
+    await expect(a.getByRole('button', { name: /^mais \d/ })).toHaveCount(0)
     await expect(a.getByRole('link', { name: 'Ligar para (11) 3333-0001', exact: true })).toHaveAttribute('href', 'tel:+551133330001')
     await a.getByRole('button', { name: 'Iniciar atendimento', exact: true }).click()
 
@@ -170,7 +170,7 @@ test('o número aparece no Meu dia e na Carteira com Ligar e WhatsApp', async ({
   await expect(meuDia.locator('a[href^="https://wa.me/55"]')).toHaveAttribute('href', 'https://wa.me/5511987651207')
   await expect(meuDia.getByText('Contato: ' + cliente.contato, { exact: true })).toBeVisible()
   await expect(meuDia.getByText(`${data}: ${cliente.nota}`, { exact: true })).toBeVisible()
-  await expect(meuDia.getByRole('button', { name: 'mais 1 número', exact: true })).toBeVisible()
+  await expect(meuDia.getByRole('link', { name: 'Ligar para (11) 3333-0007', exact: true })).toBeVisible()
   await expect(meuDia.getByText('Ligar para fechar o pedido', { exact: true })).toBeVisible()
   // O card tem trilhas novas para os telefones e a nota: a imagem fica para conferir de olho.
   await meuDia.screenshot({ path: 'test-results/ligacao-rapida-meu-dia-card-1440.png' })

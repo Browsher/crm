@@ -5,7 +5,6 @@
 .numero { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 0; }
 .selo { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 600; line-height: 18px; background: var(--ui-success-background); color: var(--ui-success); }
 .acoes { display: flex; flex-wrap: wrap; gap: 8px; }
-.acao { min-width: 44px; }
+.acao { min-width: 44px; width: 44px; padding: 0; }
 .alternar { justify-self: start; }
-.aviso { margin: 0; min-height: 21px; font-size: 14px; line-height: 21px; color: var(--muted-foreground); }
 .vazio { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }

@@ -180,7 +180,7 @@ export function Galeria() {
             {empresasFiltradas.length === 0 && <EstadoVazio titulo="Nenhuma empresa encontrada" descricao="Altere um filtro para ampliar a busca nos dados fictícios." acao={{ rotulo: 'Limpar filtros', variante: 'outline', aoAcionar: limparFiltros }} />}
           </Secao>
 
-          <Secao id="telefones" titulo="Telefones da empresa" descricao="Ligar, WhatsApp e Copiar em cada número. Completa na ficha, compacta no card.">
+          <Secao id="telefones" titulo="Telefones da empresa" descricao="Ícones de Ligar e WhatsApp em cada número. Completa na ficha, compacta no card com até dois números à vista.">
             <div className={styles.companyGrid}>
               <div><h3>Completa</h3><TelefonesEmpresa variante="completa" telefones={['1133334444', '11988887777', '1144445555']} contatoNome="Maria" whatsappConfirmado="11988887777" /></div>
               <div><h3>Compacta</h3><TelefonesEmpresa variante="compacta" telefones={['11988887777', '1133334444', '1144445555']} whatsappConfirmado="11988887777" /></div>
