@@ -1540,3 +1540,38 @@ Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
 | WhatsApp no notebook: abre o aplicativo do computador ou o WhatsApp Web na conversa do número | notebook | a fazer | |
 | WhatsApp no celular: abre o aplicativo na conversa do número | Android e iPhone | a fazer | |
 | Copiar: "Copiado" aparece e o número colado sai formatado | notebook e celular | a fazer | |
+
+## Assistente do Banco por categoria: pendências
+
+Spec: `docs/superpowers/specs/2026-12-10-categorias-assistente-banco-design.md`
+(PR #106). A revisão final da branch achou estes pontos menores. Nenhum perde
+dado nem quebra a busca; ficaram para quando doer.
+
+- **Trocar tipo ou categoria durante a geração.** O resultado velho é
+  descartado, mas o painel fica em "gerando", com Aplicar indisponível e sem
+  fechar, até a chamada antiga terminar (até o tempo limite da IA). Saída:
+  travar categoria e tipo enquanto gera, ou fazer `invalidar()` limpar o
+  pendente. Falta teste de "troca o tipo no meio e o resultado velho é
+  ignorado".
+- **47 KB de categorias em toda abertura da página.** `page.tsx` entrega
+  `categoriasBanco()` inteiro ao cliente, com `ficha`, `motivo` e `rotulo` que
+  o painel não lê, e mesmo com o assistente desligado. Saída: uma versão
+  enxuta, só quando `assistenteIaDisponivel('banco')`.
+- **Nomes de campo globais.** Os radios `name="tipo"` e as caixas
+  `name="cnae"` estão num portal fora de `<form>`; radios sem formulário com o
+  mesmo nome viram um grupo só no documento, e `src/features/contato/formulario.tsx`
+  também usa `tipo`. Saída: nomes com `useId`, como já fazem as sugestões.
+- **Gerar desabilitado sem `aria-describedby`.** A orientação "Escolha o tipo
+  de empresa para gerar sugestões." não está ligada ao botão; leitor de tela
+  não explica por que ele está indisponível.
+- **Com sugestão escolhida, não há volta às caixas.** Para aplicar só os CNAEs
+  marcados, o vendedor precisa mudar algo e perder a sugestão, que já custou
+  uma chamada à IA. Decisão de produto: um "Usar os CNAEs marcados" ou desmarcar
+  a sugestão.
+- **Toda sugestão mostra "Escopo amplo".** Cada CNAE da categoria vai como
+  `amplo: true` (`src/server/contexto-assistente-ia.ts`), então o aviso deixa
+  de separar nada. Decidir se volta a ser seletivo.
+- **Resto do Banco antigo no componente compartilhado.** O modo `revisao` de
+  `src/components/crm/assistente-ia-busca.tsx` só servia ao Banco e ficou sem
+  uso; o painel novo ainda importa o mascote e os estilos de lá. Saída: tirar o
+  `revisao` e mover mascote e estilos comuns para um módulo neutro.
