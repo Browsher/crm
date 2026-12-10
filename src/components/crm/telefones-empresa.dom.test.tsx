@@ -63,6 +63,21 @@ test('lista vazia ou só inválidos mostra "Sem telefone cadastrado"', async () 
   expect(host.textContent).toContain('Sem telefone cadastrado')
 })
 
+test('sem número válido, o contato aparece acima de "Sem telefone cadastrado"', async () => {
+  await montar({ telefones: ['123'], contatoNome: 'Maria', variante: 'compacta' })
+  const textos = [...host.querySelectorAll('p')].map(p => p.textContent)
+  expect(textos).toEqual(['Contato: Maria', 'Sem telefone cadastrado'])
+  await act(async () => root.render(<TelefonesEmpresa telefones={[]} contatoNome={null} variante="completa" />))
+  expect(host.textContent).toBe('Sem telefone cadastrado')
+})
+
+test('o selo ✓WA é uma imagem com o nome acessível "WhatsApp confirmado"', async () => {
+  await montar({ telefones: tres, whatsappConfirmado: '11988887777', variante: 'completa' })
+  const selo = host.querySelector('[aria-label="WhatsApp confirmado"]')!
+  expect(selo.getAttribute('role')).toBe('img')
+  expect(selo.textContent).toBe('✓WA')
+})
+
 test('Copiar escreve o texto formatado e anuncia "Copiado" por 2 s', async () => {
   vi.useFakeTimers()
   const escrever = vi.fn().mockResolvedValue(undefined)

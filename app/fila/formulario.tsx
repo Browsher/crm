@@ -36,11 +36,15 @@ function cortarNota(nota: string): string {
   return nota.length <= 140 ? nota : `${nota.slice(0, 139).trimEnd()}…`
 }
 
+// Só a data não diz nada ao vendedor: sem nota nem próximo passo, o bloco não aparece.
 export function UltimaNota({ contato }: { contato: Contato }) {
+  const nota = contato.nota?.trim() ? contato.nota : null
+  const proximoPasso = contato.proximoPasso?.trim() ? contato.proximoPasso : null
+  if (!nota && !proximoPasso) return null
   return <section aria-label="Última nota" className="grid gap-1 text-sm">
     <p className="m-0 text-xs text-muted-foreground"><time dateTime={contato.criadoEm.toISOString()}>{dataCompleta(contato.criadoEm)}</time></p>
-    {contato.nota && <p className="m-0">{cortarNota(contato.nota)}</p>}
-    {contato.proximoPasso && <p className="m-0 text-muted-foreground">Próximo passo: {contato.proximoPasso}</p>}
+    {nota && <p className="m-0">{cortarNota(nota)}</p>}
+    {proximoPasso && <p className="m-0 text-muted-foreground">Próximo passo: {proximoPasso}</p>}
   </section>
 }
 

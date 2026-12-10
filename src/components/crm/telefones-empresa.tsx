@@ -22,7 +22,11 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
 
   const numeros = telefones.map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
     .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
-  if (numeros.length === 0) return <p className={styles.vazio}>Sem telefone cadastrado</p>
+  const contato = contatoNome && <p className={styles.contato}>Contato: {contatoNome}</p>
+  if (numeros.length === 0) return <div className={styles.raiz}>
+    {contato}
+    <p className={styles.vazio}>Sem telefone cadastrado</p>
+  </div>
 
   const confirmado = whatsappConfirmado ? linkTelefone(whatsappConfirmado)?.digitos : undefined
   const compacta = variante === 'compacta'
@@ -42,12 +46,12 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
   }
 
   return <div className={styles.raiz}>
-    {contatoNome && <p className={styles.contato}>Contato: {contatoNome}</p>}
+    {contato}
     <ul id={idLista} className={styles.lista}>
       {visiveis.map(n => <li key={n.digitos} className={styles.linha}>
         <span className={styles.numero}>
           {n.texto}
-          {n.digitos === confirmado && <span className={styles.selo} aria-label="WhatsApp confirmado">✓WA</span>}
+          {n.digitos === confirmado && <span className={styles.selo} role="img" aria-label="WhatsApp confirmado">✓WA</span>}
         </span>
         <span className={styles.acoes}>
           <Button asChild variant="outline" size="lg" className={styles.acao}>

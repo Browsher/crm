@@ -62,6 +62,17 @@ test('painel lateral esconde telefones quando a empresa está indisponível ou a
     try {expect(m.host.querySelectorAll('a[href^="tel:"]').length).toBe(0)} finally {await m.fechar()}
   }
 })
+test('última nota só aparece com nota ou próximo passo, nunca só com a data',async()=>{
+  const ultima=(host:HTMLElement)=>host.querySelector('section[aria-label="Última nota"]')
+  for (const nota of [null,'','   ']) {
+    const m=montar(base2,[{...contato(''),nota}],true);await m.pronto
+    try {expect(ultima(m.host)).toBeNull()} finally {await m.fechar()}
+  }
+  const passo=montar(base2,[{...contato(''),nota:null,proximoPasso:'Enviar proposta'}],true);await passo.pronto
+  try {expect(ultima(passo.host)?.textContent).toContain('Próximo passo: Enviar proposta')} finally {await passo.fechar()}
+  const comNota=montar(base2,[contato('Falou com a Maria')],true);await comNota.pronto
+  try {expect(ultima(comNota.host)?.textContent).toContain('Falou com a Maria')} finally {await comNota.fechar()}
+})
 test('a nota é cortada em 140 caracteres com reticências e nota curta fica sem elas',async()=>{
   const longa='a'.repeat(139)+'b'.repeat(10)
   const m=montar(base2,[contato(longa)],true);await m.pronto

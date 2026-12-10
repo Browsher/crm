@@ -108,6 +108,8 @@ test('controles mantêm tema e medidas em desktop e toque', async ({ page, brows
   await expect(card).toHaveCSS('padding-top', '24px')
   await expect(card).toHaveCSS('box-shadow', 'none')
   await expect(page.getByText('Card do contrato', { exact: true })).toHaveCSS('line-height', '24px')
+  // O selo ✓WA entra na árvore de acessibilidade como imagem com nome, nas duas variantes da galeria.
+  await expect(page.locator('#telefones').getByRole('img', { name: 'WhatsApp confirmado', exact: true })).toHaveCount(2)
 
   const toque = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 1280, height: 900 } })
   try {
