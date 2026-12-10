@@ -120,4 +120,56 @@ CREATE FUNCTION contato_registrar_direto(p_empresa uuid,p_chave uuid,p_versao in
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.atendimento_executar(p_empresa,p_chave,p_versao,'contato',jsonb_build_object('tipo',p_tipo,'nota',nullif(btrim(p_nota),''),'proximoPasso',nullif(btrim(p_passo),''),'proximoPassoData',nullif(btrim(p_data),''),'proximoPassoHora',nullif(btrim(p_hora),''),'telefone',nullif(btrim(p_telefone),''),'canal',nullif(btrim(p_canal),''))); $$;
 REVOKE EXECUTE ON FUNCTION contato_registrar_direto(uuid,uuid,integer,text,text,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION contato_registrar_direto(uuid,uuid,integer,text,text,text,text,text,text,text) TO app_usuario;
+CREATE TABLE telefone_marcacao (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  empresa_id uuid NOT NULL REFERENCES empresa(id) ON DELETE RESTRICT,
+  telefone text NOT NULL CHECK (telefone ~ '^[0-9]{10,11}$'),
+  acao text NOT NULL CHECK (acao IN ('marcou','desfez')),
+  motivo text,
+  criado_em timestamptz NOT NULL DEFAULT now(),
+  criado_por uuid REFERENCES usuario(id),
+  CHECK ((acao='marcou') = (motivo IS NOT NULL) AND (motivo IS NULL OR motivo IN ('nao_existe','outra_empresa')))
+);
+CREATE INDEX telefone_marcacao_empresa_idx ON telefone_marcacao (empresa_id, telefone, criado_em DESC, id DESC);
+ALTER TABLE telefone_marcacao ENABLE ROW LEVEL SECURITY;
+CREATE POLICY telefone_marcacao_leitura ON telefone_marcacao FOR SELECT
+  USING (public.pode_ler() AND EXISTS (SELECT 1 FROM public.empresa e WHERE e.id=telefone_marcacao.empresa_id));
+GRANT SELECT ON telefone_marcacao TO app_usuario;
+CREATE FUNCTION telefone_marcacao_aplicar(p_empresa uuid,p_telefone text,p_acao text,p_motivo text) RETURNS jsonb
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+  v_eu uuid := public.usuario_atual();
+  v_vendedor uuid;
+  v_vinculado boolean;
+  v_atual record;
+BEGIN
+  PERFORM 1 FROM public.empresa WHERE id=p_empresa FOR UPDATE;
+  IF NOT FOUND OR NOT public.pode_escrever() THEN RETURN jsonb_build_object('ok',false,'motivo','sem_permissao'); END IF;
+  SELECT v.vendedor_id,true INTO v_vendedor,v_vinculado FROM public.empresa_vinculo v WHERE v.empresa_id=p_empresa;
+  IF NOT public.eh_gestor() AND NOT (coalesce(v_vinculado,false) AND v_vendedor=v_eu
+    AND EXISTS (SELECT 1 FROM public.usuario u WHERE u.id=v_eu AND u.ativo AND u.papel='vendedor')) THEN
+    RETURN jsonb_build_object('ok',false,'motivo','sem_permissao');
+  END IF;
+  IF p_telefone IS NULL OR NOT public.empresa_telefones_lista(p_empresa,v_vendedor) ? p_telefone
+    OR (p_acao='marcou' AND (p_motivo IS NULL OR p_motivo NOT IN ('nao_existe','outra_empresa'))) THEN
+    RETURN jsonb_build_object('ok',false,'motivo','dados_invalidos');
+  END IF;
+  SELECT m.acao,m.motivo INTO v_atual FROM public.telefone_marcacao m
+  WHERE m.empresa_id=p_empresa AND m.telefone=p_telefone ORDER BY m.criado_em DESC,m.id DESC LIMIT 1;
+  IF (p_acao='desfez' AND coalesce(v_atual.acao,'desfez')='desfez')
+    OR (p_acao='marcou' AND v_atual.acao='marcou' AND v_atual.motivo=p_motivo) THEN
+    RETURN jsonb_build_object('ok',true,'alterada',false);
+  END IF;
+  INSERT INTO public.telefone_marcacao(empresa_id,telefone,acao,motivo,criado_em,criado_por)
+  VALUES(p_empresa,p_telefone,p_acao,CASE WHEN p_acao='marcou' THEN p_motivo END,clock_timestamp(),v_eu);
+  RETURN jsonb_build_object('ok',true,'alterada',true);
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION telefone_marcacao_aplicar(uuid,text,text,text) FROM PUBLIC;
+CREATE FUNCTION telefone_marcar(p_empresa uuid,p_telefone text,p_motivo text) RETURNS jsonb
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.telefone_marcacao_aplicar(p_empresa,p_telefone,'marcou',p_motivo); $$;
+CREATE FUNCTION telefone_desmarcar(p_empresa uuid,p_telefone text) RETURNS jsonb
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.telefone_marcacao_aplicar(p_empresa,p_telefone,'desfez',NULL); $$;
+REVOKE EXECUTE ON FUNCTION telefone_marcar(uuid,text,text),telefone_desmarcar(uuid,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION telefone_marcar(uuid,text,text),telefone_desmarcar(uuid,text) TO app_usuario;
 COMMIT;

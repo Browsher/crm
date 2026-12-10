@@ -9,3 +9,6 @@ export function linkTelefone(bruto: string): LinkTelefone | null {
   if (digitos.length !== 10 && digitos.length !== 11) return null
   return { digitos, texto: telefoneEmpresa(digitos), tel: `tel:+55${digitos}`, whatsapp: `https://wa.me/55${digitos}` }
 }
+
+export type MotivoRisco = 'nao_existe' | 'outra_empresa'
+export const MOTIVO_RISCO: Record<MotivoRisco, string> = { nao_existe: 'Não existe', outra_empresa: 'É de outra empresa' }
