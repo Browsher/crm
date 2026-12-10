@@ -269,8 +269,12 @@ test('cards da Carteira preservam leitura, ação e medidas do design system em 
     await expect(clientes.getByRole('article')).toHaveCount(2)
     await expect(card).toHaveAttribute('data-slot', 'card')
     await expect(card.locator('dt')).toHaveText(['Última atividade', 'Próximo passo'])
-    // Ligação rápida: Ligar e WhatsApp são links ao lado do Ver cliente.
-    await expect(card.getByRole('link')).toHaveText(['Ligar', 'WhatsApp', 'Ver cliente'])
+    // Ligação rápida: Ligar e WhatsApp são links de ícone ao lado do Ver cliente.
+    const links = card.getByRole('link')
+    await expect(links).toHaveCount(3)
+    await expect(links.nth(0)).toHaveAccessibleName(/^Ligar para /)
+    await expect(links.nth(1)).toHaveAccessibleName(/^WhatsApp para /)
+    await expect(links.nth(2)).toHaveText('Ver cliente')
     for (const tema of ['light', 'dark']) {
       await page.getByRole('combobox', { name: /Tema/ }).selectOption(tema)
       await referencia.locator('html').evaluate((elemento, valor) => elemento.setAttribute('data-theme', valor), tema)
