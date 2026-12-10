@@ -103,6 +103,8 @@ function EditorCategorias({
     : [linhaRegiaoVazia(0)])
   const [regioesEditadas, setRegioesEditadas] = useState(false)
   const [refinar, setRefinar] = useState(false)
+  // Contato e quantidade são do vendedor: valem depois que ele abriu Refinar, mesmo com a seção recolhida.
+  const [refinarUsado, setRefinarUsado] = useState(false)
   const [contato, setContato] = useState<FiltrosBanco['contato']>(filtrosAtuais.contato)
   const [quantidade, setQuantidade] = useState(quantidadeAtual)
   const [especialidade, setEspecialidade] = useState('')
@@ -129,7 +131,7 @@ function EditorCategorias({
   const quantidadeValida = /^[0-9]+$/.test(quantidade) && Number(quantidade) >= 1 && Number(quantidade) <= limiteQuantidade
   const atual = dados?.sugestoes[escolhida]
   const somenteCatalogo = dados?.fonte === 'catalogo'
-  const doVendedor: Partial<FiltrosBanco> = refinar ? { contato } : {}
+  const doVendedor: Partial<FiltrosBanco> = refinarUsado ? { contato } : {}
 
   function prepararAplicacao(): Aplicacao {
     if (atual) {
@@ -143,7 +145,7 @@ function EditorCategorias({
     return { campos, substituicoes: substituicoesDoRascunho(filtrosAtuais, campos) }
   }
   const aplicacao = prepararAplicacao()
-  const aplicavel = aplicacao && 'campos' in aplicacao && (!refinar || quantidadeValida) ? aplicacao : null
+  const aplicavel = aplicacao && 'campos' in aplicacao && (!refinarUsado || quantidadeValida) ? aplicacao : null
 
   useLayoutEffect(() => {
     informarEdicao({ alterado, pendente, fechar })
@@ -226,7 +228,7 @@ function EditorCategorias({
 
   function aplicar() {
     if (pendente || !aplicavel) return
-    aoAplicar(aplicavel.campos, regioesParaAplicar, refinar ? quantidade : undefined)
+    aoAplicar(aplicavel.campos, regioesParaAplicar, refinarUsado ? quantidade : undefined)
     fechar()
   }
 
@@ -288,7 +290,7 @@ function EditorCategorias({
           }} />
         <form className={stylesBusca.refinar} onSubmit={gerar}>
           <h3><Button type="button" variant="ghost" aria-expanded={refinar} aria-controls={id + '-refinar'}
-            onClick={() => setRefinar(aberto => !aberto)}>Refinar busca com IA<ChevronDown aria-hidden="true" /></Button></h3>
+            onClick={() => { setRefinar(aberto => !aberto); setRefinarUsado(true) }}>Refinar busca com IA<ChevronDown aria-hidden="true" /></Button></h3>
           <div id={id + '-refinar'} hidden={!refinar} className={stylesBusca.camposRefinamento}>
             {refinar && <>
               <fieldset className={styles.grupoEscolha}>

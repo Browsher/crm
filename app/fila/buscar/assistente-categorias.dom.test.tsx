@@ -235,3 +235,14 @@ test('a revisão do perfil não oferece contato', async () => {
   expect(painel.textContent).toContain('Porte sugerido')
   expect(painel.textContent).not.toContain('Contato disponível sugerido')
 })
+
+test('recolher Refinar depois de gerar não perde contato e quantidade ao aplicar', async () => {
+  const { props, painel } = await prepararRefinar({ gerarAcao: vi.fn(async () => ({ ok: true as const, valor: { sugestoes: [vigilancia] } })) })
+  await escolher(controle<HTMLSelectElement>(painel, 'Contato disponível')!, 'email')
+  await escrever(controle<HTMLInputElement>(painel, 'Quantidade')!, '5')
+  await clicar('Gerar sugestões', painel)
+  await clicar('Refinar busca com IA', painel)
+  await clicar('Aplicar filtros', painel)
+  expect(props.aoAplicar).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ cnaes: ['8020001'], contato: 'email' }), undefined, '5')
+})
