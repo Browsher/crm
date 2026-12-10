@@ -23,7 +23,7 @@ const MENSAGEM_CATALOGO = 'Você ainda pode aplicar os CNAEs do catálogo.'
 const MENSAGEM_PERFIL_INDISPONIVEL = 'Perfil de comprador temporariamente indisponível.'
 type PerfilPublico = PerfilProspeccao & { expansao?: boolean }
 
-function MascoteAssistente({ estado }: { estado: 'padrao' | 'gerando' | 'catalogo' }) {
+export function MascoteAssistente({ estado }: { estado: 'padrao' | 'gerando' | 'catalogo' }) {
   return <span className={styles.mascote} data-mascote-assistente={estado} aria-hidden="true">
     <span className={styles.visorMascote}>
       <span /><span /><span hidden={estado !== 'gerando'} />

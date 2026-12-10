@@ -48,7 +48,7 @@ const CAMPOS_REVISAVEIS: { rotulo: string; campos: (keyof FiltrosBanco)[] }[] = 
   { rotulo: 'Capital máximo', campos: ['capitalMaximo'] },
 ]
 
-function substituicoesDoRascunho(atual: FiltrosBanco, novos: Partial<FiltrosBanco>): string[] {
+export function substituicoesDoRascunho(atual: FiltrosBanco, novos: Partial<FiltrosBanco>): string[] {
   return CAMPOS_REVISAVEIS.filter(grupo => grupo.campos.some(campo => {
     const valor = atual[campo]
     const preenchido = Array.isArray(valor) ? valor.length > 0 : Boolean(valor)
