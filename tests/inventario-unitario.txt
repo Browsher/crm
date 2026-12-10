@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2295
+# Total: 3018
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -12,15 +12,29 @@ app/acesso-atendimento.test.tsx :: visita exige vendedor antes de processar dado
 app/api/agente/google/route.test.tsx :: API confirma encerramento explícito da execução
 app/api/agente/google/route.test.tsx :: API consulta progresso sem sincronizar planilha ou revalidar pagina
 app/api/agente/google/route.test.tsx :: API devolve reserva durável do lote
+app/carteira/[id]/ficha.dom.test.tsx :: acompanhamento intocado fecha sem descarte usando baseline da abertura
+app/carteira/[id]/ficha.dom.test.tsx :: comando desconhecido intocado continua protegido mesmo com rascunho igual ao baseline
+app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador a mesma visita fica montada quando a primeira venda muda a composição
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador abre o editor real e move o foco para a nota
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador arquivada confirma somente o envio desconhecido da aba, sem abrir novo registro
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador cancelar descarte preserva rascunho e empresa selecionada
+app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador conserva a edição legada até retirar a guarda e só então troca para a ficha do cliente
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador descarte externo preserva comando desconhecido e permite fechar mantendo trabalho
+app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador mostra uma vez na nova lateral o recibo do atendimento iniciado em prospecção
+app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador revalida a primeira venda de um prospecto sem edição e mostra a carteira e a recompra
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador voltar do navegador pede confirmação quando existe rascunho
 app/carteira/[id]/ficha.dom.test.tsx :: Ficha no navegador voltar durante envio mantém o editor e não abre descarte
 app/carteira/[id]/ficha.dom.test.tsx :: histórico vazio informa título e explicação sem criar uma operação
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente atendimento protege o rascunho com confirmação central e deixa ações no rodapé
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente cliente em Sem interesse conserva histórico e pode confirmar o envio anterior, sem criar trabalho
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente histórico mantém o filtro e recebe a tarefa de venda na mesma lateral
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente menu troca níveis de dados no mesmo painel e devolve o foco ao item anterior
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente na ficha direta, Fechar volta à Carteira filtrada sem repetir o link no painel
+app/carteira/[id]/ficha.dom.test.tsx :: Lateral do cliente repetir Voltar na confirmação devolve o foco ao controle que abriu o descarte
+app/carteira/[id]/ficha.dom.test.tsx :: reverter edição para acompanhamento inicial remove pedido de descarte
+app/carteira/[id]/ficha.dom.test.tsx :: sucesso de contato fecha editor da ficha sem navegar ao Funil
 app/carteira/[id]/ficha.test.tsx :: Ficha a linha do tempo vazia diz que ninguem ligou ainda
-app/carteira/[id]/ficha.test.tsx :: Ficha cliente arquivado conserva histórico e exige retomar antes de novo trabalho
+app/carteira/[id]/ficha.test.tsx :: Ficha consulta legada de empresa arquivada conserva histórico e exige retomar antes de novo trabalho
 app/carteira/[id]/ficha.test.tsx :: Ficha distingue erro de historico vazio
 app/carteira/[id]/ficha.test.tsx :: Ficha mostra ausencias e o CNAE sem inventar dados
 app/carteira/[id]/ficha.test.tsx :: Ficha mostra cadastro, telefone e CNPJ
@@ -29,6 +43,8 @@ app/carteira/[id]/ficha.test.tsx :: Ficha o formulario fica fechado inicialmente
 app/carteira/[id]/ficha.test.tsx :: Ficha sem proximo passo, diz que nao ha combinado
 app/carteira/[id]/ficha.test.tsx :: Ficha tem o caminho de devolver, que a carteira nao tinha
 app/carteira/[id]/ficha.test.tsx :: Ficha vencido aparece com palavra
+app/carteira/[id]/historico.test.tsx :: carteira compõe histórico comum recolhido com autoria, nota integral e retorno próprio
+app/carteira/[id]/historico.test.tsx :: carteira distingue venda de contato sem nota e sem autoria
 app/carteira/filtros.test.tsx :: cadastro parcial busca o nome real sem pesquisar a palavra null
 app/carteira/filtros.test.tsx :: filtros da carteira aceita filtros conhecidos e normaliza estado
 app/carteira/filtros.test.tsx :: filtros da carteira busca por razao ou fantasia e combina estado e retorno
@@ -42,11 +58,13 @@ app/carteira/filtros.test.tsx :: filtros da carteira recusa valor invalido ou re
 app/carteira/filtros.test.tsx :: filtros da carteira recusa valor invalido ou repetido: { uf: 'S' }
 app/carteira/filtros.test.tsx :: filtros da carteira recusa valor invalido ou repetido: { uf: [ 'SP', 'PR' ] }
 app/carteira/filtros.test.tsx :: filtros da carteira renderiza formulario GET com opcoes derivadas da carteira autorizada
-app/carteira/lista.test.tsx :: Carteira vazia oferece navegação primária no rodapé do Card
+app/carteira/lista.test.tsx :: card conserva cabeçalho, rótulos das informações e rodapé
+app/carteira/lista.test.tsx :: Carteira vazia oferece navegação primária na faixa compacta
+app/carteira/lista.test.tsx :: cliente sem interesse continua identificado e acessível pela ficha
 app/carteira/lista.test.tsx :: ficha com consulta recusada apresenta aviso de erro e conserva a mensagem
 app/carteira/lista.test.tsx :: Filtro sem resultado preserva filtros e oferece recuperação outline no Card
 app/carteira/lista.test.tsx :: ListaCarteira cada empresa linka para a ficha
-app/carteira/lista.test.tsx :: ListaCarteira com empresas, monta tabela com as próximas ações reais e sem compra fictícia
+app/carteira/lista.test.tsx :: ListaCarteira com empresas, apresenta um card com uma única entrada para a ficha
 app/carteira/lista.test.tsx :: ListaCarteira distingue filtro sem resultado de carteira vazia e conta filtradas sobre total
 app/carteira/lista.test.tsx :: ListaCarteira explicita ausencias sem inventar contato ou historico
 app/carteira/lista.test.tsx :: ListaCarteira marca a vencida com palavra, nao so com cor
@@ -55,37 +73,70 @@ app/carteira/lista.test.tsx :: ListaCarteira mostra o proximo passo e a data de 
 app/carteira/lista.test.tsx :: ListaCarteira nao mostra o aviso de grupo quando todas tem proximo passo
 app/carteira/lista.test.tsx :: ListaCarteira o grupo sem proximo passo aparece contado e nomeado
 app/carteira/lista.test.tsx :: ListaCarteira vazia, diz o que fazer em vez de so dizer que esta vazia
-app/carteira/lista.test.tsx :: registros mantêm caption, cabeçalhos e rótulos de todas as células no celular
+app/carteira/registrar-venda.dom.test.tsx :: corrigir dados devolve foco ao campo ativo quando o formulário é conferido por Enter
+app/carteira/registrar-venda.dom.test.tsx :: envio em voo impede saída e pode confirmar a mesma recompra depois de perder a elegibilidade
+app/carteira/registrar-venda.dom.test.tsx :: fechar recompra sem resposta volta à seção de origem e foca a confirmação do envio anterior
+app/carteira/registrar-venda.dom.test.tsx :: formulário lateral mantém campos montados sob confirmações centrais e restaura o foco
+app/carteira/registrar-venda.dom.test.tsx :: nova recompra após sucesso é intenção nova com chave nova e guardas rearmadas
+app/carteira/registrar-venda.dom.test.tsx :: recompra perdida recupera fora do modal após reload e mantém contexto sem corrigir entrada incerta
 app/carteira/registrar-venda.dom.test.tsx :: recusa O atendimento mudou preserva dados e chave até nova intenção
 app/carteira/registrar-venda.dom.test.tsx :: recusa Retome o atendimento preserva dados e chave até nova intenção
+app/carteira/registrar-venda.dom.test.tsx :: reload com marca da entrada volta somente se a entrada anterior for a mesma ficha (false)
+app/carteira/registrar-venda.dom.test.tsx :: reload com marca da entrada volta somente se a entrada anterior for a mesma ficha (true)
+app/carteira/registrar-venda.dom.test.tsx :: replay de primeira venda mantém a entrada original e abre o destino autorizado
+app/carteira/registrar-venda.dom.test.tsx :: validação da primeira tentativa conserva campos e permite corrigir com nova chave
 app/carteira/registrar-venda.dom.test.tsx :: venda pede confirmação, preserva rascunho e repete a mesma chave após falha de rede
 app/carteira/venda-acao.test.tsx :: estado arquivada retorna orientação definitiva sem falso sucesso
 app/carteira/venda-acao.test.tsx :: estado desatualizada retorna orientação definitiva sem falso sucesso
+app/carteira/venda-acao.test.tsx :: falha posterior não converte recompra confirmada em resultado desconhecido
 app/carteira/venda-acao.test.tsx :: não grava sem confirmação, valor válido ou permissão
+app/carteira/venda-acao.test.tsx :: recompra inválida devolve erro de campos estruturado; data futura da RPC também
+app/carteira/venda-acao.test.tsx :: recusa recompra arquivada só permite nova intenção quando lookup provou ausência
+app/carteira/venda-acao.test.tsx :: recusa recompra chave_reutilizada só permite nova intenção quando lookup provou ausência
+app/carteira/venda-acao.test.tsx :: recusa recompra dados_invalidos só permite nova intenção quando lookup provou ausência
+app/carteira/venda-acao.test.tsx :: recusa recompra desatualizada só permite nova intenção quando lookup provou ausência
+app/carteira/venda-acao.test.tsx :: recusa recompra nao_cliente só permite nova intenção quando lookup provou ausência
+app/carteira/venda-acao.test.tsx :: recusa recompra sem_permissao só permite nova intenção quando lookup provou ausência
 app/carteira/venda-acao.test.tsx :: venda usa identidade da sessão, valor em centavos e atualiza histórico e agenda
 app/design/galeria.test.tsx :: abas da ficha mostram dados e histórico sem misturar o conteúdo
 app/design/galeria.test.tsx :: aplica os filtros aos dados fictícios e limpar restaura a lista
 app/design/galeria.test.tsx :: avança apenas pelas ações e preserva anotações ao voltar
+app/design/galeria.test.tsx :: botões e estados mostram o BotaoLink e o indicador de carregamento
 app/design/galeria.test.tsx :: carregamento aparece na busca e termina com o resultado
 app/design/galeria.test.tsx :: expõe as seções e dados fictícios da referência
 app/design/galeria.test.tsx :: falha ao salvar preserva a nota e permite tentar novamente
+app/design/galeria.test.tsx :: Funil demonstra somente três etapas, sem alvo de arquivo aposentado
 app/design/galeria.test.tsx :: galeria compartilha shell e tema sem perder rascunho na ficha
 app/design/galeria.test.tsx :: galeria usa somente um shell e mostra tabela com componentes reais
-app/design/galeria.test.tsx :: o descarte real fica fora das três etapas e responde à simulação
 app/design/galeria.test.tsx :: registra a confirmação junto à seção do diálogo
 app/design/galeria.test.tsx :: seção Telefones da empresa mostra as variantes completa, compacta e o vazio
 app/design/galeria.test.tsx :: simula busca com carregamento e resposta explícita
 app/design/galeria.test.tsx :: troca o tema no escopo da galeria
-app/design/galeria.test.tsx :: usa o card real com detalhe cadastral local e ausências explícitas
+app/design/galeria.test.tsx :: usa o card real com detalhe cadastral local na lateral e restaura o foco
 app/design/page.test.tsx :: não renderiza o conteúdo quando a guarda recusa o acesso
 app/design/page.test.tsx :: pagina e galeria nao importam caminhos de escrita de negocio
 app/design/page.test.tsx :: protege a galeria para gestor antes de renderizar
+app/empresas/[id]/ficha-acao.test.tsx :: exige gestor antes de consultar dados com sessão ausente
+app/empresas/[id]/ficha-acao.test.tsx :: exige gestor antes de consultar dados com vendedor
+app/empresas/[id]/ficha-acao.test.tsx :: lê a ficha autorizada e devolve apenas os dados usados com o mesmo retorno da rota canônica
+app/empresas/[id]/ficha-acao.test.tsx :: sinaliza ausência, recusa endereços de fora da ficha e oculta detalhes de falhas recuperáveis
+app/empresas/[id]/historico.test.tsx :: gestor distingue venda e contato sem anotação sem perder autoria anterior
+app/empresas/[id]/historico.test.tsx :: gestor usa histórico comum com nota integral, ausência explícita e data histórica sem agenda atual
+app/empresas/[id]/link-ficha.dom.test.tsx :: abre a ficha com o link intacto e devolve o foco sem remontar a origem
+app/empresas/[id]/link-ficha.dom.test.tsx :: ignora resposta após fechar, mantém a nova ficha e permite repetir uma falha
+app/empresas/[id]/link-ficha.dom.test.tsx :: invalida a leitura quando a tela reaproveita o acionador para outro endereço
+app/empresas/[id]/link-ficha.dom.test.tsx :: mantém cliques modificados como links e fecha quando o histórico navega à coleta
 app/empresas/[id]/page.test.tsx :: falha no histórico não se apresenta como histórico vazio
 app/empresas/[id]/page.test.tsx :: ficha de consulta sem ações de vendedor e volta preserva filtros
 app/empresas/[id]/page.test.tsx :: inexistente não consulta histórico
+app/empresas/arquivadas/page.test.tsx :: a segunda página de listas é independente da página de empresas
 app/empresas/arquivadas/page.test.tsx :: arquivo exige gestor e pagina dentro do arquivo preservando busca
+app/empresas/arquivadas/page.test.tsx :: página de empresas sem linhas volta à primeira página mantendo a busca
 app/empresas/busca/detalhe-acao.test.tsx :: action comum autentica antes de carregar DTO e não aceita identidade/papel da tela
 app/empresas/busca/detalhe-acao.test.tsx :: adapter de empresa preserva a guarda antes de tratar falhas de leitura
+app/empresas/busca/detalhe-acao.test.tsx :: atendimento exige sessão de vendedor antes de consultar a associação
+app/empresas/busca/detalhe-acao.test.tsx :: atendimento lê o editor e histórico pelo vendedor e mantém falha de histórico como erro recuperável
+app/empresas/busca/detalhe-acao.test.tsx :: atendimento só expõe a empresa que pertence à busca salva e tem vínculo do vendedor
 app/empresas/busca/detalhe-acao.test.tsx :: ausência e falha não retornam dados de outra busca
 app/empresas/busca/detalhe-acao.test.tsx :: empresa recente usa identidade autenticada e só componente de dados, sem metadados/limite/fornecedor
 app/empresas/busca/detalhe-acao.test.tsx :: exige sessão válida antes de qualquer leitura
@@ -103,16 +154,21 @@ app/empresas/google/page.test.tsx :: gestor filtra pedidos por semana, vendedor 
 app/empresas/grupos/acoes.test.tsx :: ação desconhecida e SQL negado permanecem recuperáveis sem invalidar cache
 app/empresas/grupos/acoes.test.tsx :: correção autentica gestor, normaliza contexto e revalida consumidores administrativos/comerciais
 app/empresas/grupos/acoes.test.tsx :: correção inválida ou sem permissão é recuperável e não invalida cache
+app/empresas/grupos/acoes.test.tsx :: falha de revalidação conserva sucesso conhecido do contexto
+app/empresas/grupos/acoes.test.tsx :: falha inesperada do repositório orienta conferência antes de alterar de novo
 app/empresas/grupos/acoes.test.tsx :: guarda gestor precede mutação desativar e invalida todos os consumidores
 app/empresas/grupos/acoes.test.tsx :: guarda gestor precede mutação reativar e invalida todos os consumidores
 app/empresas/grupos/acoes.test.tsx :: guarda gestor precede mutação renomear e invalida todos os consumidores
 app/empresas/grupos/acoes.test.tsx :: guarda negada precede correção
 app/empresas/grupos/acoes.test.tsx :: guarda recusada não altera nada
+app/empresas/grupos/controles.dom.test.tsx :: aviso de reativação concluída muda da confirmação para o recibo lateral
 app/empresas/grupos/controles.dom.test.tsx :: desativação abre confirmação com retrato atual, cancelamento e Escape restauram foco
 app/empresas/grupos/controles.dom.test.tsx :: erro fica no diálogo com nome editado e permite tentar de novo; sucesso fecha
 app/empresas/grupos/controles.dom.test.tsx :: pendente impede duplo envio e fecha só após resultado; reativar envia ação correta
+app/empresas/grupos/controles.dom.test.tsx :: resposta incerta ao renomear mantém o nome editado e impede outro envio
 app/empresas/grupos/metadados.test.tsx :: contexto preserva os três textos conhecidos, inclusive caracteres Unicode
 app/empresas/grupos/metadados.test.tsx :: grupo antigo mostra nulos sem inventar contexto e correção exige resumo e origem
+app/empresas/grupos/page.test.tsx :: acesso direto à lista arquivada adota o arquivo no breadcrumb
 app/empresas/grupos/page.test.tsx :: detalhe de lista antiga exibe origem não informada e permite corrigir contexto
 app/empresas/grupos/page.test.tsx :: detalhe identifica responsável inativo, outras origens e paginação
 app/empresas/grupos/page.test.tsx :: detalhe usa nome comercial conhecido e CNPJ não informado
@@ -132,7 +188,7 @@ app/empresas/lista.test.tsx :: Lista responsável inativo explícito e ficha pre
 app/empresas/lista.test.tsx :: Lista vazia, diz que não achou
 app/empresas/lista.test.tsx :: Lista vazia, oferece o caminho de volta para a lista inteira
 app/empresas/page.test.tsx :: busca tem nome acessível, conserva termo e reinicia paginação
-app/empresas/page.test.tsx :: falha de consulta usa alerta e zero empresas usa Card com ação no rodapé
+app/empresas/page.test.tsx :: falha de consulta usa alerta e zero empresas usa faixa com ação de recuperação
 app/empresas/page.test.tsx :: filtro inválido exibe aviso sem consultar banco
 app/empresas/page.test.tsx :: layout exige gestor antes de renderizar o shell
 app/empresas/page.test.tsx :: layout não renderiza conteúdo se guarda recusa acesso
@@ -146,19 +202,53 @@ app/empresas/paginacao.test.tsx :: Paginacao uma página só: não aparece
 app/empresas/socios-gestor.test.tsx :: componente exclusivo exige gestor antes de consultar documentos
 app/empresas/socios-gestor.test.tsx :: documentos aparecem apenas no componente do gestor, nunca no componente compartilhado
 app/fila/atendimento/acoes.test.tsx :: conflito é explícito e não informa sucesso
+app/fila/atendimento/acoes.test.tsx :: falhas posteriores conservam confirmação da retomada
 app/fila/atendimento/acoes.test.tsx :: inicia somente a empresa explícita com versão e chave recebidas
+app/fila/atendimento/acoes.test.tsx :: replay consulta situação atual somente após RPC confirmada
+app/fila/atendimento/acoes.test.tsx :: replay consulta situação atual somente após RPC confirmada
+app/fila/atendimento/leitura-acao.test.tsx :: autoriza o vendedor antes de consultar a lista ou o atendimento
+app/fila/atendimento/leitura-acao.test.tsx :: falha do histórico devolve aviso recuperável e não vaza detalhes internos
+app/fila/atendimento/leitura-acao.test.tsx :: Google exige que a empresa esteja na página da entrega do vendedor
+app/fila/atendimento/leitura-acao.test.tsx :: Últimas buscas autoriza só a empresa vinculada que aparece no carrossel
+app/fila/atendimento/na-lista.dom.test.tsx :: continuar abre uma lateral sem navegar e fechar devolve o foco ao mesmo card
+app/fila/atendimento/na-lista.dom.test.tsx :: enquanto confirma o início, outro card não abre painel e repetir leitura não inicia de novo
+app/fila/atendimento/na-lista.dom.test.tsx :: fechar durante a leitura descarta a resposta antiga
+app/fila/atendimento/na-lista.dom.test.tsx :: reload com anotação ainda não enviada reabre o rascunho sem retirar a entrada
+app/fila/atendimento/na-lista.dom.test.tsx :: reload da entrada de edição reabre o painel e oferece confirmação com a chave preservada
+app/fila/atendimento/na-lista.dom.test.tsx :: resposta de início na aba oculta atualiza o cartão sem abrir o painel
 app/fila/atendimento/navegacao.test.tsx :: atendimento explícito preserva filtros pessoais e paginação sem parâmetros legados
 app/fila/atendimento/navegacao.test.tsx :: consulta vazia e bookmark de grupo nunca reabrem uma lista compartilhada
 app/fila/atendimento/page.test.tsx :: abrir atendimento lê somente ID explícito sem iniciar e preserva filtros locais
+app/fila/atendimento/page.test.tsx :: acesso direto à entrada lateral usa a rota canônica com recorte validado
 app/fila/atendimento/page.test.tsx :: ID de outro vendedor não renderiza formulário nem adquire próximo
 app/fila/buscar/acesso.test.tsx :: consulta exige o papel correto antes de processar entradas
 app/fila/buscar/acesso.test.tsx :: importação exige o papel correto antes de processar entradas
 app/fila/buscar/acesso.test.tsx :: limites exige o papel correto antes de processar entradas
+app/fila/buscar/atendimento-historico.dom.test.tsx :: a_contatar abre o mesmo editor e recupera o resultado atualizado, a posição e a ação atual
+app/fila/buscar/atendimento-historico.dom.test.tsx :: atendimento abre o mesmo editor e recupera o resultado atualizado, a posição e a ação atual
+app/fila/buscar/atendimento-historico.dom.test.tsx :: contato confirmado na mesma lateral atualiza a linha do tempo e mantém o recibo
+app/fila/buscar/atendimento-historico.dom.test.tsx :: dados cadastrais só podem abrir depois que a atualização dos resultados termina
+app/fila/buscar/atendimento-historico.dom.test.tsx :: enquanto confirma o início, outro comando do painel não disputa a seleção
+app/fila/buscar/atendimento-historico.dom.test.tsx :: falha ao abrir permite repetir apenas a leitura e falha ao voltar conserva os resultados
+app/fila/buscar/atendimento-historico.dom.test.tsx :: resultados imediatos abrem o atendimento no mesmo painel e retornam à lista
+app/fila/buscar/atendimento-historico.dom.test.tsx :: sair da aba durante um comando não navega quando a confirmação antiga chega
+app/fila/buscar/atendimento-historico.dom.test.tsx :: sem_interesse abre o mesmo editor e recupera o resultado atualizado, a posição e a ação atual
+app/fila/buscar/atendimento-historico.dom.test.tsx :: uma inclusão em andamento mantém seu formulário até chegar o recibo
 app/fila/buscar/empresas-recentes.dom.test.tsx :: três por página, onze únicos, controles limitados e Ver busca permanece disponível
 app/fila/buscar/empresas-recentes.dom.test.tsx :: vazio explica ausência sem card fictício
 app/fila/buscar/empresas-recentes.dom.test.tsx :: Ver empresa abre diálogo comum sem aquisição; snapshot não recebe ação comercial
+app/fila/buscar/formulario.dom.test.tsx :: ao editar região no assistente do Banco, cidade e bairros seguem a UF atual
+app/fila/buscar/formulario.dom.test.tsx :: aplica a opção escolhida ao Banco sem submeter a busca e preserva os campos omitidos
+app/fila/buscar/formulario.dom.test.tsx :: Banco alterna o robô entre escolha, geração e recuperação com CNAEs do catálogo
+app/fila/buscar/formulario.dom.test.tsx :: Banco aplica somente o perfil marcado no público escolhido e muda o modo de abertura
+app/fila/buscar/formulario.dom.test.tsx :: Banco bloqueia capital inválido e mantém o limite do rascunho quando o campo fica vazio
+app/fila/buscar/formulario.dom.test.tsx :: Banco exibe o botão desativado e Em breve por padrão
+app/fila/buscar/formulario.dom.test.tsx :: Banco mostra quais filtros do rascunho o MEI substitui e bloqueia uma combinação incompatível
 app/fila/buscar/formulario.dom.test.tsx :: escolhas, exclusões e UUID persistem quando os seis filtros são recolhidos
+app/fila/buscar/formulario.dom.test.tsx :: mostra todas as regiões editadas no Banco e as preserva ao aplicar
+app/fila/buscar/formulario.dom.test.tsx :: mostra todas as regiões herdadas no Banco e as preserva ao aplicar
 app/fila/buscar/formulario.dom.test.tsx :: nova busca confirmada recebe outro UUID e atualização da mesma tentativa preserva sua identidade
+app/fila/buscar/formulario.dom.test.tsx :: remover a última região no painel limpa o rascunho do Banco ao aplicar
 app/fila/buscar/formulario.test.tsx :: banco inicia com seis cartões e somente Atividade e nome aberto
 app/fila/buscar/formulario.test.tsx :: formulário autorizado nasce utilizável com chave emitida pelo servidor e respeita a quota restante
 app/fila/buscar/formulario.test.tsx :: sem liberação do gestor o conjunto de filtros fica desabilitado
@@ -167,12 +257,54 @@ app/fila/buscar/inclusao-acao.test.tsx :: leitura falha preserva confirmação s
 app/fila/buscar/inclusao-acao.test.tsx :: leitura negada preserva confirmação sem repetir inclusão
 app/fila/buscar/page.test.tsx :: consulta pessoal é do vendedor e do banco e só envia 11 empresas ao carrossel
 app/fila/buscar/page.test.tsx :: falha explícita de leitura mostra mensagem e não impede o formulário
-app/fila/buscar/page.test.tsx :: histórico vertical não fica duplicado na página do carrossel
+app/fila/buscar/page.test.tsx :: histórico fica em aba própria da página do carrossel
 app/fila/buscar/page.test.tsx :: indisponibilidade da leitura também preserva o formulário
+app/fila/buscar/page.test.tsx :: resultado novo limita o editor lateral às empresas da busca salva
 app/fila/buscar/resultados.test.tsx :: busca histórica parcialmente incluída permite completar a lista existente
 app/fila/buscar/resultados.test.tsx :: empresa sem telefone continua visível e não pode ser selecionada para importação
 app/fila/buscar/resultados.test.tsx :: lista já criada mostra inclusão automática e não pede seleção manual
 app/fila/buscar/resultados.test.tsx :: pausa impede selecionar resultado mesmo quando há telefone válido
+app/fila/buscar/sugestoes-ia.test.tsx :: a alternativa automática fica nos prioritários e respeita pedidos de refinamento em texto
+app/fila/buscar/sugestoes-ia.test.tsx :: aceita expansão selecionada como atividade principal e limita a escolha ao mesmo SKU
+app/fila/buscar/sugestoes-ia.test.tsx :: alternativas de títulos diferentes com os mesmos filtros confirmados aparecem uma vez
+app/fila/buscar/sugestoes-ia.test.tsx :: aproveita o CNAE válido mesmo quando a mesma resposta contém uma região, um filtro e outro público inválidos
+app/fila/buscar/sugestoes-ia.test.tsx :: Banco fica desativado mesmo quando o assistente do Google está ativo
+app/fila/buscar/sugestoes-ia.test.tsx :: Banco fica desativado quando a chave Claude ainda não foi configurada
+app/fila/buscar/sugestoes-ia.test.tsx :: Banco ignora restrições de nome e CNAE secundário quando o vendedor não pede
+app/fila/buscar/sugestoes-ia.test.tsx :: Banco preserva a localização se a UF sugerida conflita com a UF explícita
+app/fila/buscar/sugestoes-ia.test.tsx :: CNAEs de iluminação e instalação funcionam com a rede do IBGE indisponível
+app/fila/buscar/sugestoes-ia.test.tsx :: confirma apenas CNAEs oficiais sem depender da API do IBGE ou consultar empresas
+app/fila/buscar/sugestoes-ia.test.tsx :: dá ao Claude tempo adicional para a primeira geração com o esquema estruturado
+app/fila/buscar/sugestoes-ia.test.tsx :: descarta capital, seleção automática e filtros inválidos sem perder perfil válido nem CNAEs
+app/fila/buscar/sugestoes-ia.test.tsx :: descrição livre respeita o público explícito e não transforma exclusão em CNAE candidato
+app/fila/buscar/sugestoes-ia.test.tsx :: devolve filtros opcionais de perfil com o motivo comercial de cada um
+app/fila/buscar/sugestoes-ia.test.tsx :: diferencia uma resposta cortada do Claude de um erro de rede
+app/fila/buscar/sugestoes-ia.test.tsx :: envia somente os públicos prioritários por padrão e rejeita um CNAE de expansão devolvido pela IA
+app/fila/buscar/sugestoes-ia.test.tsx :: limita os CNAEs a cada perfil do SKU, exibe o escopo e envia somente a ficha escolhida
+app/fila/buscar/sugestoes-ia.test.tsx :: não coloca dois bairros no mesmo campo de localização
+app/fila/buscar/sugestoes-ia.test.tsx :: não permite aplicar CNAE ausente do catálogo oficial
+app/fila/buscar/sugestoes-ia.test.tsx :: não repete HTTP 429 quando a espera é ausente ou excede o prazo curto ("30")
+app/fila/buscar/sugestoes-ia.test.tsx :: não repete HTTP 429 quando a espera é ausente ou excede o prazo curto (undefined)
+app/fila/buscar/sugestoes-ia.test.tsx :: oferece lojas de eletroportáteis para o massageador no Banco
+app/fila/buscar/sugestoes-ia.test.tsx :: palavra citada para filtrar pelo nome pode ser aplicada sem consultar o IBGE
+app/fila/buscar/sugestoes-ia.test.tsx :: pede ao Claude somente os campos de perfil suportados, com valor e motivo
+app/fila/buscar/sugestoes-ia.test.tsx :: pedido de evitar secundários não aplica CNAEs secundários
+app/fila/buscar/sugestoes-ia.test.tsx :: preserva a sugestão por CNAE quando o perfil está ausente ou sem campos válidos ("perfil inválido")
+app/fila/buscar/sugestoes-ia.test.tsx :: preserva a sugestão por CNAE quando o perfil está ausente ou sem campos válidos ({"aberturaUltimosDias":{"valor":2147483648,"motivo":"Recorte sugerido."}})
+app/fila/buscar/sugestoes-ia.test.tsx :: preserva a sugestão por CNAE quando o perfil está ausente ou sem campos válidos ({"capitalMaximo":10000})
+app/fila/buscar/sugestoes-ia.test.tsx :: preserva a sugestão por CNAE quando o perfil está ausente ou sem campos válidos (undefined)
+app/fila/buscar/sugestoes-ia.test.tsx :: preserva códigos com zero inicial e separa atividade principal da secundária
+app/fila/buscar/sugestoes-ia.test.tsx :: reconhece pet shop em descrição livre e aceita seu CNAE oficial
+app/fila/buscar/sugestoes-ia.test.tsx :: recupera uma sobrecarga do Claude com uma segunda tentativa do mesmo pedido
+app/fila/buscar/sugestoes-ia.test.tsx :: registra o campo fora do formato sem copiar valores devolvidos pelo Claude
+app/fila/buscar/sugestoes-ia.test.tsx :: registra timeout sem expor o pedido e sem repetir uma chamada de resultado desconhecido
+app/fila/buscar/sugestoes-ia.test.tsx :: rejeita CNAE oficial sem relação com o público do produto fora do catálogo
+app/fila/buscar/sugestoes-ia.test.tsx :: rejeita seleção inválida ou sem CNAE pertinente antes de consumir crédito
+app/fila/buscar/sugestoes-ia.test.tsx :: respeita uma janela de rate limit curta e limita a repetição a uma tentativa
+app/fila/buscar/sugestoes-ia.test.tsx :: restringe palavras empresariais ao trecho em que o vendedor pede o filtro de nome
+app/fila/buscar/sugestoes-ia.test.tsx :: usa somente o CNAE verificado do público complementar escolhido quando a resposta está ilegível
+app/fila/carregamento.test.tsx :: Banco de empresas mostra carregamento imediato
+app/fila/carregamento.test.tsx :: Buscas no Google mostra carregamento imediato
 app/fila/cartao.test.tsx :: abrir carteira conserva filtros locais após confirmar comando desconhecido
 app/fila/cartao.test.tsx :: Atualizar empresa após confirmar A não descarta comando B mais recente
 app/fila/cartao.test.tsx :: carteira ignora destino externo e conserva destino canônico
@@ -200,6 +332,8 @@ app/fila/cartao.test.tsx :: retomada na ficha atual revalida sem criar uma entra
 app/fila/cartao.test.tsx :: retomada na ficha preserva o destino autorizado de outra empresa
 app/fila/cartao.test.tsx :: Ver empresa usa diálogo informativo, fechar não inicia nem navega
 app/fila/central.test.tsx :: entrada da Prospecção é a central aprovada com origem e ações explícitas
+app/fila/central.test.tsx :: os três caminhos do hub mostram carregamento no próprio botão
+app/fila/central.test.tsx :: Sem interesse é quarta origem visual, sem card separado de arquivo
 app/fila/entrada-reserva.test.tsx :: formulário antigo puxar não adquire empresa nem renova reserva
 app/fila/entrada-reserva.test.tsx :: formulário antigo renovar não adquire empresa nem renova reserva
 app/fila/entrada-sem-reserva.test.tsx :: atendimento antigo só recupera identidade inequívoca e autorizada
@@ -214,6 +348,11 @@ app/fila/formulario.dom.test.tsx :: última nota só aparece com nota ou próxim
 app/fila/formulario.test.tsx :: a_contatar não habilita registro até ação explícita
 app/fila/formulario.test.tsx :: atendimento mostra registro e histórico sem prazo ou próxima empresa
 app/fila/formulario.test.tsx :: indisponivel não habilita registro até ação explícita
+app/fila/formulario.test.tsx :: rota constrói destino local e replace somente após confirmação {"ok":false}
+app/fila/formulario.test.tsx :: rota constrói destino local e replace somente após confirmação {"ok":true,"leituraDestino":{"ok":false,"motivo":"leitura_indisponivel"}}
+app/fila/formulario.test.tsx :: rota constrói destino local e replace somente após confirmação {"ok":true,"leituraDestino":{"ok":true,"destino":{"tipo":"funil","negociacaoId":"nova"}}}
+app/fila/formulario.test.tsx :: rota constrói destino local e replace somente após confirmação {"ok":true,"leituraDestino":{"ok":true,"destino":{"tipo":"permanecer"}}}
+app/fila/formulario.test.tsx :: rota constrói destino local e replace somente após confirmação {"ok":true,"leituraDestino":{"ok":true,"destino":{"tipo":"sem_interesse"}}}
 app/fila/formulario.test.tsx :: sem_interesse não habilita registro até ação explícita
 app/fila/google/acoes.test.tsx :: cópia exige campos e destinos antes de enviar ao repositório
 app/fila/google/acoes.test.tsx :: falha da planilha informa plano salvo com sincronização pendente
@@ -221,19 +360,63 @@ app/fila/google/acoes.test.tsx :: semana aceita dia vazio e mantém aviso de sin
 app/fila/google/entrega.test.tsx :: critérios usados ficam consultáveis inclusive quando o mínimo é zero
 app/fila/google/entrega.test.tsx :: histórico com falha usa aviso e resultados sem empresas orientam a voltar ao planejamento
 app/fila/google/entrega.test.tsx :: histórico usa snapshot e diferencia ausência de contato de validação
+app/fila/google/entrega.test.tsx :: página pessoal seguinte carrega a semana de origem até em um detalhe vazio
 app/fila/google/entrega.test.tsx :: recibo legado não apresenta validação antiga como uma entrega direta V2
 app/fila/google/entregas.test.tsx :: a entrega possui botão de abertura, autoria e utilização real na visão do gestor
 app/fila/google/entregas.test.tsx :: entregas usam etiqueta padronizada e diferenciam erro, cancelamento e semana vazia
+app/fila/google/entregas.test.tsx :: histórico pessoal transporta a semana exibida ao abrir uma entrega
+app/fila/google/page.test.tsx :: empresas recebidas e retorno ao planejamento preservam a segunda da semana exibida
 app/fila/google/page.test.tsx :: planejamento padrão mostra a semana atual e destaca hoje
-app/fila/google/planejamento.dom.test.tsx :: critérios abrem em diálogo e cancelar não altera rascunho da semana
-app/fila/google/planejamento.dom.test.tsx :: critérios usam controles compartilhados e aplicar preserva payload sem liberar dias bloqueados
+app/fila/google/planejamento.dom.test.tsx :: assistente abre na lateral e aplica só a opção escolhida ao rascunho daquele dia
+app/fila/google/planejamento.dom.test.tsx :: assistente fica Em breve e indisponível nos dias editáveis por padrão
+app/fila/google/planejamento.dom.test.tsx :: Back autorizado com semana e critérios alterados não rearma a guarda ao desmontar os dois editores
+app/fila/google/planejamento.dom.test.tsx :: cancelar edição real pede decisão e continuar mantém o nicho digitado
+app/fila/google/planejamento.dom.test.tsx :: critérios abrem na lateral e cancelar confirma no centro sem alterar rascunho da semana
+app/fila/google/planejamento.dom.test.tsx :: critérios preservam os três grupos e o rodapé aplica apenas ao rascunho da semana
+app/fila/google/planejamento.dom.test.tsx :: escolhe produto do catálogo pelo teclado e gera com o refinamento recolhido
+app/fila/google/planejamento.dom.test.tsx :: espelhar com seleções pede descarte e pode retomar sem desmarcar
+app/fila/google/planejamento.dom.test.tsx :: exige um produto do catálogo mesmo quando a busca por nome não encontra opções
 app/fila/google/planejamento.dom.test.tsx :: hoje sem plano continua não definido e bloqueado
 app/fila/google/planejamento.dom.test.tsx :: layout segue a prévia com cinco colunas e critérios junto do nicho
 app/fila/google/planejamento.dom.test.tsx :: pendência de sincronização permite conferir novamente fora do formulário da semana
+app/fila/google/planejamento.dom.test.tsx :: semana intocada ou revertida fecha sem confirmação nem proteção de unload
 app/fila/google/planejamento.dom.test.tsx :: tabela destaca hoje e edição só habilita datas futuras
+app/fila/google/planejamento.dom.test.tsx :: trocar o SKU descarta resposta atrasada e refinamentos, preservando a região
+app/fila/google/planejamento.dom.test.tsx :: uma geração pendente bloqueia envio duplicado e falha invalida as sugestões anteriores
+app/fila/google/sugestoes-ia.test.tsx :: aplica apenas exclusões pedidas pelo vendedor
+app/fila/google/sugestoes-ia.test.tsx :: característica sem fio na descrição livre não autoriza excluir lojas
+app/fila/google/sugestoes-ia.test.tsx :: entrada em branco ou longa demais não usa créditos
+app/fila/google/sugestoes-ia.test.tsx :: envia somente a descrição a Claude Haiku e devolve opções com região validada
+app/fila/google/sugestoes-ia.test.tsx :: exige vendedor antes de usar Claude
+app/fila/google/sugestoes-ia.test.tsx :: falha de créditos deixa mensagem útil e não repete a solicitação
+app/fila/google/sugestoes-ia.test.tsx :: preserva a região quando Claude devolve cidade ou bairro ausente da descrição ("Quero vender câmeras em São Paulo.")
+app/fila/google/sugestoes-ia.test.tsx :: preserva a região quando Claude devolve cidade ou bairro ausente da descrição ("Quero vender câmeras.")
+app/fila/google/sugestoes-ia.test.tsx :: recusa campo não permitido sem expor a resposta do provedor
+app/fila/google/sugestoes-ia.test.tsx :: recusa JSON inválido sem expor a resposta do provedor
+app/fila/google/sugestoes-ia.test.tsx :: recusa região inválida sem expor a resposta do provedor
+app/fila/google/sugestoes-ia.test.tsx :: recusa resposta interrompida sem expor a resposta do provedor
+app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("0", "chave-ficticia")
+app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "   ")
+app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "")
+app/fila/google/sugestoes-ia.test.tsx :: usa apenas a ficha do SKU escolhido e só aplica o tipo explícito compatível
+app/fila/localizar/atendimento/redirecionar.dom.test.tsx :: espera retirar a entrada duplicada antes de substituir pela rota canônica
 app/fila/localizar/navegacao.test.tsx :: aposenta grupo e escolha de lista mantendo refinamento e paginação
+app/fila/localizar/navegacao.test.tsx :: ida e volta do arquivo conservam situação e todos os refinamentos
 app/fila/localizar/navegacao.test.tsx :: JSON inválido, filtro alheio e destino externo não se propagam
 app/fila/localizar/navegacao.test.tsx :: query antiga com filtros pessoais mantém origem, nicho e página
+app/fila/localizar/navegacao.test.tsx :: recorte forçado valida disponibilidade fornecida {"disponibilidade":"invalida"} antes de impor Sem interesse
+app/fila/localizar/navegacao.test.tsx :: recorte forçado valida disponibilidade fornecida {"disponibilidade":["sem_interesse","sem_interesse"]} antes de impor Sem interesse
+app/fila/localizar/navegacao.test.tsx :: recorte Sem interesse continua normalizando uma disponibilidade válida fornecida
+app/fila/localizar/page.test.tsx :: consulta autorizada usa recorte existente e inclui recuperação sem resultados
+app/fila/localizar/page.test.tsx :: filtro inválido mantém erro visível e recuperação por ator fora da grade
+app/fila/localizar/page.test.tsx :: filtro inválido mantém erro visível e recuperação por ator fora da grade
+app/fila/localizar/page.test.tsx :: origem visual normaliza antes do parser e encaminha para URL canônica
+app/fila/localizar/page.test.tsx :: rota alias conserva erro e painel quando disponibilidade é {"disponibilidade":"invalida"}
+app/fila/localizar/page.test.tsx :: rota alias conserva erro e painel quando disponibilidade é {"disponibilidade":["sem_interesse","sem_interesse"]}
+app/fila/localizar/page.test.tsx :: rota antiga autentica antes de encaminhar e conserva filtros válidos
+app/fila/localizar/page.test.tsx :: rota antiga conserva erro e painel quando disponibilidade é {"disponibilidade":"invalida"}
+app/fila/localizar/page.test.tsx :: rota antiga conserva erro e painel quando disponibilidade é {"disponibilidade":["sem_interesse","sem_interesse"]}
+app/fila/localizar/page.test.tsx :: rota antiga não encaminha nem consulta sem autenticação
 app/fila/localizar/perfil.test.tsx :: bookmark alheio retorna entrada pessoal sem revelar nem adquirir empresa
 app/fila/localizar/perfil.test.tsx :: bookmark inequívoco autorizado mantém empresa e filtros sem aquisição
 app/fila/localizar/pessoal.dom.test.tsx :: clique em Iniciar no card guarda a ordem desta página antes de abrir o painel
@@ -262,16 +445,47 @@ app/fila/localizar/proxima.test.tsx :: pedido com mais de 30 s, sem data ou com 
 app/fila/localizar/proxima.test.tsx :: pedidoDepoisDe usa a ordem desta consulta e, sem ela, pede o fim da página
 app/fila/localizar/proxima.test.tsx :: proximaDaOrdem devolve o seguinte e null no último, sem ordem ou sem o atual
 app/fila/localizar/proxima.test.tsx :: sessão ilegível ou indisponível não quebra a ordem nem o pedido
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: armazenamento inválido continua visível e bloqueia novas retomadas sem enviar payload forjado
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando identificado controla ação visual a_contatar sem replay pelo card
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando identificado controla ação visual atendimento sem replay pelo card
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando identificado de outro ator não é enumerado, reenviado nem sobrescrito pela nova intenção
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando legado é recuperado fora da grade vazia e após reload, sem replay automático
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando moderno antigo sem ator usa fallback do card sem gerar outra chave
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comando prévio de iniciar com metadado não é sobrescrito pela intenção de retomar
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: comandos legado e moderno são confirmados manualmente sem segundo replay automático
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: confirmação de A não remove comando B gravado enquanto A era transmitido
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: confirmação legada com destino navega sem concorrer com refresh
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: confirmação moderna não limpa intenção posterior no mesmo namespace
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: confirmação pending não recebe segundo emissor pelo snapshot a_contatar
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: confirmação pending não recebe segundo emissor pelo snapshot atendimento
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: duplo clique pendente envia somente o mesmo comando uma vez
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: falha posterior leitura preserva confirmação, não oferece novo envio
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: falha posterior limpeza preserva confirmação, não oferece novo envio
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: falha posterior navegacao preserva confirmação, não oferece novo envio
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: falha posterior refresh preserva confirmação, não oferece novo envio
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: mudança de ator no mesmo componente não revela nem envia comando de outro usuário
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: painel enumera somente retomadas modernas identificadas do ator atual, sem replay automático
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: recusa conclusiva libera nova intenção e remove somente o comando resolvido
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: replay segue destino atual carteira, sem recriar contexto antigo
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: replay segue destino atual funil, sem recriar contexto antigo
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: replay segue destino atual sem_interesse, sem recriar contexto antigo
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: resultado incerto nao_encontrada conserva comando e bloqueia novas retomadas; consulta segue livre
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: resultado incerto rede conserva comando e bloqueia novas retomadas; consulta segue livre
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: resultado incerto sem_permissao conserva comando e bloqueia novas retomadas; consulta segue livre
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: retomada do card abre lateral com o estado atual dos filtros e não deixa a consulta bloqueada
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: retomada moderna conserva alvo/versão/chave e bloqueia outras após nao_encontrada
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: retomada moderna conserva alvo/versão/chave e bloqueia outras após sem_permissao
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: retomada nova de Localizar persiste identidade opcional uma vez e recovery sobrevive fora da grade
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: retomada nova pendente tem um só emissor, chave e registro; confirmação fica bloqueada
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: snapshot a_contatar não transmite comando identificado de outro ator
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: snapshot atendimento não transmite comando identificado de outro ator
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: troca de ator durante retomada moderna não navega nem remove comando do usuário anterior
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: trocar ator durante confirmação não navega com a resposta do usuário anterior
+app/fila/localizar/recuperacao-retomada.dom.test.tsx :: trocar filtro Sem interesse pela consulta geral conserva controle da retomada identificada
 app/fila/localizar/registrar-visita.test.tsx :: mount registra uma vez, revalidação não repete e falha mantém aviso
 app/fila/localizar/registrar-visita.test.tsx :: resposta atrasada da empresa anterior não apaga aviso da empresa atual
 app/fila/localizar/visitas-ficha.test.tsx :: ficha autorizada monta registro de visita
-app/fila/sem-interesse/acoes.test.tsx :: retomada e arquivo pessoal usam comando comum e ator autenticado
-app/fila/sem-interesse/lista.dom.test.tsx :: arquivo paginado consulta empresa nunca negociada e retoma sem forjar negociação
-app/fila/sem-interesse/lista.dom.test.tsx :: retomada conclusivamente recusada libera nova intenção
-app/fila/sem-interesse/lista.dom.test.tsx :: retomada conserva comando completo após nao_encontrada, remontagem e replay
-app/fila/sem-interesse/lista.dom.test.tsx :: retomada conserva comando completo após sem_permissao, remontagem e replay
-app/fila/sem-interesse/lista.dom.test.tsx :: retomada desconhecida pode confirmar após refresh sem empresa no arquivo
-app/fila/sem-interesse/lista.dom.test.tsx :: tentativa desconhecida de A não é enviada ao clicar na retomada de B; consulta permanece livre
+app/fila/pos-registro.dom.test.tsx :: sucesso da rota limpa rascunho correspondente no contexto e abre negociação autenticada
 app/fila/shell.test.tsx :: gestor tem links administrativos reais
 app/fila/shell.test.tsx :: menu do vendedor não oferece administração e mantém conteúdo
 app/funil/acoes.test.tsx :: action recusa salto e retrocesso antes do repositório
@@ -280,36 +494,129 @@ app/funil/acoes.test.tsx :: arquivo expõe motivo estruturado desatualizada sem 
 app/funil/acoes.test.tsx :: arquivo expõe motivo estruturado nao_encontrada sem ler recibo/estado recusado
 app/funil/acoes.test.tsx :: arquivo expõe motivo estruturado sem_permissao sem ler recibo/estado recusado
 app/funil/acoes.test.tsx :: primeira venda explica indisponibilidade sem afirmar mudança de etapa ou perda de autorização
+app/funil/acoes.test.tsx :: recusa venda chave_reutilizada informa se é conclusiva para aquele comando
+app/funil/acoes.test.tsx :: recusa venda dados_invalidos informa se é conclusiva para aquele comando
+app/funil/acoes.test.tsx :: recusa venda desatualizada informa se é conclusiva para aquele comando
+app/funil/acoes.test.tsx :: recusa venda encerrada informa se é conclusiva para aquele comando
+app/funil/acoes.test.tsx :: recusa venda sem_permissao informa se é conclusiva para aquele comando
 app/funil/acoes.test.tsx :: todas ações exigem vendedor antes de acessar dados
+app/funil/acoes.test.tsx :: venda confirmada resolve destino depois da RPC, não consulta negociação aberta e preserva sucesso se atualização falhar
 app/funil/acoes.test.tsx :: venda exige confirmação, usa ator da sessão e revalida consumidores
-app/funil/card-sem-interesse.dom.test.tsx :: consulta por link e drop autorizado são independentes
-app/funil/modal.dom.test.tsx :: abas mostram histórico autorizado e mantêm a alternativa de avanço por botão
-app/funil/modal.dom.test.tsx :: ação Sem interesse usa comando do quadro sem contato nem devolução; pendente não duplica
-app/funil/modal.dom.test.tsx :: confirmação histórica cujo estado atual mudou não anuncia empresa arquivada
+app/funil/acoes.test.tsx :: venda inválida devolve erro de campos estruturado sem inferir ausência de escrita no replay
+app/funil/modal.dom.test.tsx :: ação Sem interesse solicita confirmação ao quadro sem sair do painel
+app/funil/modal.dom.test.tsx :: ações externas continuam no formulário certo e viewport não remonta envio
+app/funil/modal.dom.test.tsx :: acompanhamento intocado do modal volta à leitura de origem sem descarte
+app/funil/modal.dom.test.tsx :: arquivo aguarda descarte do rascunho em aba inativa e retirada da sentinela
+app/funil/modal.dom.test.tsx :: arraste fica bloqueado durante edição e volta a ser permitido no resumo
+app/funil/modal.dom.test.tsx :: Atendimento monta somente na primeira abertura e preserva o editor ao visitar Histórico
+app/funil/modal.dom.test.tsx :: callback de destino falha após venda confirmada sem oferecer nova gravação
+app/funil/modal.dom.test.tsx :: confirmar recompra não fecha nem desarma a guarda de um rascunho de atendimento
+app/funil/modal.dom.test.tsx :: confirmar venda de outra negociação mantém editor aberto e utilizável
+app/funil/modal.dom.test.tsx :: contato confirmado no modal conserva callback de fechamento contextual
 app/funil/modal.dom.test.tsx :: descarte externo não perde envio desconhecido e permite fechar mantendo sessão
+app/funil/modal.dom.test.tsx :: desmontar antes do frame impede callback antigo sem perder a confirmação já recebida
+app/funil/modal.dom.test.tsx :: destino aguarda os demais listeners de popstate para não ser substituído pelo restore do App Router
+app/funil/modal.dom.test.tsx :: edição refeita continua guardada se próximo Back chega antes do frame de conclusão
+app/funil/modal.dom.test.tsx :: editor inicia no menu e mantém ações fixas em passo e histórico
+app/funil/modal.dom.test.tsx :: empresa indisponível desde a abertura bloqueia novas operações por clique e teclado e conserva Histórico
+app/funil/modal.dom.test.tsx :: empresa indisponível mantém replay da venda anterior com identidade e entrada originais
+app/funil/modal.dom.test.tsx :: envio de contato bloqueia descarte e arquivo mesmo com Histórico ativo
+app/funil/modal.dom.test.tsx :: envio de contato desconhecido também impede abrir venda pela ação do Histórico
 app/funil/modal.dom.test.tsx :: envio desconhecido do quadro bloqueia nova operação no modal do deep-link
+app/funil/modal.dom.test.tsx :: erro de replay continua visível sem detalhe da negociação e preserva comando
+app/funil/modal.dom.test.tsx :: Escape durante retirada por reversão aguarda a mesma navegação sem recuar duas vezes
+app/funil/modal.dom.test.tsx :: Escape intocado fecha imediatamente sem recuo de histórico
+app/funil/modal.dom.test.tsx :: fechamento após contato aguarda popstate da sentinela e só então chama o Quadro
+app/funil/modal.dom.test.tsx :: filtro vazio oferece Ver todos fora do corpo e mantém foco ao restaurar ações
+app/funil/modal.dom.test.tsx :: Histórico usa eventos próprios recolhidos e preserva o próximo passo histórico
+app/funil/modal.dom.test.tsx :: link interno do CRM protege rascunho do Funil com a confirmação existente
+app/funil/modal.dom.test.tsx :: modal aberto por negociação recupera recompra pelo alvo salvo e permanece no Funil
 app/funil/modal.dom.test.tsx :: modal oferece apenas próximo avanço e última etapa não tem select nem avanço
+app/funil/modal.dom.test.tsx :: negociação começa no menu sem abas ou Resumo e só prepara atendimento após tarefa explícita
+app/funil/modal.dom.test.tsx :: negociação mantém dados cadastrais no painel da empresa e abre sem modal
+app/funil/modal.dom.test.tsx :: nova edição enquanto a sentinela sai continua protegida no próximo Voltar
 app/funil/modal.dom.test.tsx :: perda de posse bloqueia escrita mas preserva rascunho para copiar
+app/funil/modal.dom.test.tsx :: preparação real captura versão só ao abrir Atendimento e preserva snapshot em outra aba
+app/funil/modal.dom.test.tsx :: primeira venda confirmada entrega destino ao Quadro somente depois de retirar a sentinela
+app/funil/modal.dom.test.tsx :: primeira venda usa o dia de São Paulo a cada abertura e permite cancelar sem edição
 app/funil/modal.dom.test.tsx :: rascunho sobrevive ao Escape e erro de venda; envio bloqueia fechamento
+app/funil/modal.dom.test.tsx :: recusa imediata de contato libera cabeçalho sem criar outro envio
 app/funil/modal.dom.test.tsx :: registrar atendimento mostra todos os telefones e o contato da negociação
 app/funil/modal.dom.test.tsx :: registrar atendimento sem telefone na negociação avisa que não há número
-app/funil/modal.dom.test.tsx :: resposta antiga do telefone não fecha novo formulário de venda
 app/funil/modal.dom.test.tsx :: resposta tardia após desmontagem não apresenta dados em outra abertura
-app/funil/quadro.dom.test.tsx :: arrasta em_negociacao para o único arquivo e mantém card durante envio e falha
-app/funil/quadro.dom.test.tsx :: arrasta primeiro_contato para o único arquivo e mantém card durante envio e falha
-app/funil/quadro.dom.test.tsx :: arrasta proposta_enviada para o único arquivo e mantém card durante envio e falha
+app/funil/modal.dom.test.tsx :: retorno interno com Escape preserva comando desconhecido e mantém guarda no passo
+app/funil/modal.dom.test.tsx :: retorno interno com Voltar preserva comando desconhecido e mantém guarda no passo
+app/funil/modal.dom.test.tsx :: retry de telefone mantém autorização da tarefa e resposta tardia não entra em outra empresa
+app/funil/modal.dom.test.tsx :: retry repete somente a leitura autorizada
+app/funil/modal.dom.test.tsx :: reverter ao baseline remove proteção temporária do histórico do modal
+app/funil/modal.dom.test.tsx :: saída do CRM aguarda o Back da guarda do Funil antes de continuar
+app/funil/modal.dom.test.tsx :: tarefa volta à seção de origem e confirmação central não fecha o painel
+app/funil/modal.dom.test.tsx :: telefone tardio não reabre seção nem fecha novo formulário de venda
+app/funil/modal.dom.test.tsx :: troca após manter rascunho preserva o envio desconhecido de atendimento
+app/funil/modal.dom.test.tsx :: troca de painel durante confirmação de venda em voo fica sem destino
+app/funil/modal.dom.test.tsx :: troca de painel limpo usa apenas o destino fornecido pelo quadro
+app/funil/modal.dom.test.tsx :: troca de painel sujo só segue depois do descarte e restauração do histórico
+app/funil/modal.dom.test.tsx :: venda desconhecida congela correção e descarte e oferece fechar mantendo envio
+app/funil/modal.dom.test.tsx :: venda externa confere o próprio formulário e viewport não duplica comando em voo
+app/funil/modal.dom.test.tsx :: venda incerta apresenta comando original e replay após viewport conserva identidade
+app/funil/modal.dom.test.tsx :: Voltar ao resumo durante retirada reavalia edição antes do popstate e rearma próxima guarda
+app/funil/modal.dom.test.tsx :: Voltar do cabeçalho é único e retorna ao menu; rótulo contextual permanece na raiz
+app/funil/modal.dom.test.tsx :: Voltar do navegador confirmado remove só a sentinela e a intenção original de voltar
+app/funil/modal.dom.test.tsx :: X intocado fecha sem sentinela e Voltar ao resumo não navega
+app/funil/page.test.tsx :: gate de leitura de Sem interesse continua negando quadro quando lerFunil devolve vazio
+app/funil/page.test.tsx :: quadro autorizado recebe o arquivo recente do vendedor junto com a seleção inicial
+app/funil/quadro.dom.test.tsx :: abertura manual sem deep-link conserva refresh após contato e não faz replace redundante
+app/funil/quadro.dom.test.tsx :: arquivamento individual de em_negociacao mantém o card durante envio e falha
+app/funil/quadro.dom.test.tsx :: arquivamento individual de primeiro_contato mantém o card durante envio e falha
+app/funil/quadro.dom.test.tsx :: arquivamento individual de proposta_enviada mantém o card durante envio e falha
+app/funil/quadro.dom.test.tsx :: arquivamento novo anima o cartão e partículas apenas sem movimento reduzido
+app/funil/quadro.dom.test.tsx :: Arquivo anuncia armazenamento dentro da tarefa sem duplicar a mensagem global
+app/funil/quadro.dom.test.tsx :: Arquivo anuncia incerto dentro da tarefa sem duplicar a mensagem global
+app/funil/quadro.dom.test.tsx :: Arquivo anuncia recusa dentro da tarefa sem duplicar a mensagem global
+app/funil/quadro.dom.test.tsx :: Arquivo anuncia sucesso dentro da tarefa sem duplicar a mensagem global
+app/funil/quadro.dom.test.tsx :: arquivo recente mostra no máximo três e devolução confirmada retira a linha
+app/funil/quadro.dom.test.tsx :: arraste para a lixeira pede confirmação e permite cancelar sem arquivar
+app/funil/quadro.dom.test.tsx :: avançar o card selecionado fecha o resumo e limpa o deep link
 app/funil/quadro.dom.test.tsx :: avanço continua limitado à próxima etapa e restaura card após falha
+app/funil/quadro.dom.test.tsx :: aviso de avanço no desktop continua visível com Arquivo aberto
+app/funil/quadro.dom.test.tsx :: cancelar arquivamento mantém a Negociação e devolve foco à ação de origem
+app/funil/quadro.dom.test.tsx :: card abre um painel por vez sem abrir diálogo de conteúdo
+app/funil/quadro.dom.test.tsx :: card informa quando a negociação não tem próximo passo nem retorno
+app/funil/quadro.dom.test.tsx :: devolução de arquivo obsoleto retira a linha e atualiza o recorte
+app/funil/quadro.dom.test.tsx :: devolução não rouba foco após desmontar o contexto antes do frame
+app/funil/quadro.dom.test.tsx :: devolução não rouba foco após fechar o contexto antes do frame
+app/funil/quadro.dom.test.tsx :: devolução não rouba foco após trocar o contexto antes do frame
+app/funil/quadro.dom.test.tsx :: Devolver recupera a chave e versão mesmo fora das três recentes
+app/funil/quadro.dom.test.tsx :: edição na negociação desativa o arraste em todo o quadro
+app/funil/quadro.dom.test.tsx :: fechar deep-link remove somente negociação e conserva consulta/hash
+app/funil/quadro.dom.test.tsx :: Funil vazio recupera venda sem consultar negociação e abre a ficha autorizada
+app/funil/quadro.dom.test.tsx :: leitura do destino ou router falha depois de confirmar mantém recibo sem incentivo a nova venda
 app/funil/quadro.dom.test.tsx :: menu por teclado/toque e retry desconhecido preservam chave; replay não anima
 app/funil/quadro.dom.test.tsx :: mudança de identidade na mesma tela não carrega memória privada de envio
+app/funil/quadro.dom.test.tsx :: novo recorte pode reexibir o mesmo ciclo e versão após recusa anterior
 app/funil/quadro.dom.test.tsx :: origem indisponível não recebe intenção nova
 app/funil/quadro.dom.test.tsx :: recusa conclusiva libera nova intenção sem manter chave antiga
 app/funil/quadro.dom.test.tsx :: recusa inconclusiva nao_encontrada conserva envio após remontagem até replay
 app/funil/quadro.dom.test.tsx :: recusa inconclusiva sem_permissao conserva envio após remontagem até replay
 app/funil/quadro.dom.test.tsx :: refresh recupera card e comando desconhecido mesmo ausente na consulta atual
+app/funil/quadro.dom.test.tsx :: replay de recompra no Funil preserva contexto e mostra recibo
 app/funil/quadro.dom.test.tsx :: resposta confirmada atual retira card e devolve foco ao status
+app/funil/quadro.dom.test.tsx :: resumo limpo permite arrastar o próprio card e cancelamento preserva a lateral
+app/funil/quadro.dom.test.tsx :: troca de Negociação para Sem interesse espera a decisão sobre o rascunho
 app/funil/quadro.dom.test.tsx :: troca de usuário não recupera o card nem o comando privado da sessão anterior
+app/funil/quadro.dom.test.tsx :: um vendedor não vê nem reenvia o comando de devolução de outro
 app/funil/quadro.dom.test.tsx :: ver empresa mostra dados; ação comum e deep-link abrem negociação operacional
 app/funil/quadro.test.tsx :: quadro mostra três etapas e cards essenciais sem busca nem telefone
+app/funil/use-envio-arquivo.dom.test.tsx :: comando inválido bloqueia nova intenção sem trocar a chave
+app/funil/use-envio-arquivo.dom.test.tsx :: duas instâncias compartilham trava e não sobrepõem a intenção anterior
+app/funil/use-envio-arquivo.dom.test.tsx :: persiste comando completo antes do envio e reutiliza a chave na recuperação pelo outro consumidor
+app/funil/use-envio-arquivo.dom.test.tsx :: recusa conclusiva libera comando sem emitir sucesso
+app/funil/use-envio-arquivo.dom.test.tsx :: recusa nao_encontrada preserva recuperação
+app/funil/use-envio-arquivo.dom.test.tsx :: recusa sem_permissao preserva recuperação
+app/funil/use-envio-arquivo.dom.test.tsx :: reload sem linha atual recupera exatamente o comando salvo
+app/funil/use-envio-arquivo.dom.test.tsx :: resposta de A não remove outro comando salvo durante o transporte
+app/funil/use-envio-arquivo.dom.test.tsx :: resposta perdida após desmontagem mantém replay e a trava até o transporte terminar
+app/funil/use-envio-arquivo.dom.test.tsx :: storage indisponível não transmite nenhum comando novo
 app/gestao/estados.test.tsx :: carregamento anuncia espera sem mostrar zeros
 app/gestao/estados.test.tsx :: falha oferece recuperação sem expor detalhes internos
 app/gestao/page.test.tsx :: autoriza gestor, exibe vazio sem atalhos inferiores nem busca de vendedores
@@ -321,56 +628,102 @@ app/login/formulario.dom.test.tsx :: envio pendente impede duplicata na autentic
 app/login/formulario.dom.test.tsx :: erro no login mantém e-mail preenchido e editável
 app/login/formulario.dom.test.tsx :: formulário comunica pendência e associa o erro de autenticação (troca=false)
 app/login/formulario.dom.test.tsx :: formulário comunica pendência e associa o erro de autenticação (troca=true)
-app/meu-dia/agenda.test.tsx :: agenda traz só atrasado e hoje, atrasados primeiro
 app/meu-dia/agenda.test.tsx :: busca por nome ignora acento e caixa, e o filtro de retorno recorta
 app/meu-dia/agenda.test.tsx :: cadastro parcial usa fantasia na busca e no desempate sem mudar precedência de data
 app/meu-dia/agenda.test.tsx :: dentro do mesmo estado ordena por data, nome e id
 app/meu-dia/agenda.test.tsx :: filtro inválido cai no literal fixo /meu-dia
 app/meu-dia/agenda.test.tsx :: filtro recusa valor fora da lista, repetido e nome longo
 app/meu-dia/agenda.test.tsx :: filtros válidos do Meu dia viram a própria url da agenda
+app/meu-dia/agenda.test.tsx :: formulário oferece os quatro recortes e períodos preservando pesquisa
 app/meu-dia/agenda.test.tsx :: nenhuma tentativa de destino arbitrário na query vira o caminho de volta
 app/meu-dia/agenda.test.tsx :: parâmetro desconhecido é ignorado, não invalida a agenda
+app/meu-dia/agenda.test.tsx :: parsing aceita próximos e só conserva período para próximos
+app/meu-dia/agenda.test.tsx :: próximos cruza busca sem acento e limites inclusivos dos períodos
 app/meu-dia/agenda.test.tsx :: retorno repetido em array (query maliciosa ou mal formada) cai no literal fixo
+app/meu-dia/agenda.test.tsx :: Todos inclui atrasado, hoje e futuro, sem entradas sem data
+app/meu-dia/agenda.test.tsx :: URLs da ficha e da volta preservam período normalizado
 app/meu-dia/agenda.test.tsx :: urls só carregam o que foi preenchido e marcam a origem
 app/meu-dia/historico-acao.test.tsx :: id inválido (../../etc) é recusado sem tocar no banco
 app/meu-dia/historico-acao.test.tsx :: id inválido () é recusado sem tocar no banco
 app/meu-dia/historico-acao.test.tsx :: id inválido (abc) é recusado sem tocar no banco
 app/meu-dia/historico-acao.test.tsx :: id válido delega com a identidade da sessão, nunca com id vindo do cliente
 app/meu-dia/historico-acao.test.tsx :: sem sessão a action não lê nada: a guarda interrompe antes
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador desmontar cancela o pedido: resolver depois não lança nem atualiza o DOM
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador durante o carregamento nenhum histórico de outro cliente fica na tela
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador falha de carregamento não vira histórico vazio
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador ida e volta A -> B -> A: nota antiga de A que já tinha chegado não reaparece durante o novo pedido
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador ida e volta A -> B -> A: primeira resposta de A não reaparece quando o novo pedido de A está no ar
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador lista esvazia por posse negada mostra vazio e motivo da remoção
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador lista que esvazia não deixa perfil nem histórico antigos
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador posse negada no último retorno mantém o motivo visível
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador posse negada remove a empresa da lista e do perfil, sem selecionar outra
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador reabrir o retorno já selecionado preserva seu histórico carregado
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador recarregar depois de posse negada não desconta a remoção duas vezes, e o aviso some
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador rejeição de pedido antigo é descartada quando a seleção muda
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador remover empresa por posse negada manda o foco para o aviso, não para o body
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador remover empresa por posse negada preserva a rolagem dos itens restantes
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador resposta antiga é descartada quando a seleção muda
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador revalidação que devolve a mesma lista não traz o item removido de volta
-app/meu-dia/painel.dom.test.tsx :: PainelMeuDia no navegador voltar para a lista mantém a seleção e não recarrega o histórico
+app/meu-dia/painel.dom.test.tsx :: A → B → A descarta respostas e rejeições antigas, sem cache ao reabrir
+app/meu-dia/painel.dom.test.tsx :: abrir e fechar preserva rota e devolve foco ao gatilho
+app/meu-dia/painel.dom.test.tsx :: Atendimento em Dados passa pela guarda de links durante replay pendente
+app/meu-dia/painel.dom.test.tsx :: botões de seção e Escape mantêm o mapa de Voltar e Fechar sem protocolo de setas
+app/meu-dia/painel.dom.test.tsx :: cliente e tentativa sem negociação conservam ficha e filtros
+app/meu-dia/painel.dom.test.tsx :: confirmação de arquivo usa detalhe autorizado e fecha só a seleção correspondente
+app/meu-dia/painel.dom.test.tsx :: contato pendente em aba inativa conserva comando e impede submit, Sem interesse e troca de empresa
+app/meu-dia/painel.dom.test.tsx :: Dados de cliente usa Atendimento autorizado com todos os filtros
+app/meu-dia/painel.dom.test.tsx :: Dados de tentativa usa Atendimento autorizado com todos os filtros
+app/meu-dia/painel.dom.test.tsx :: Dados pelo card mantém negociação na lateral e restaura Dados, contexto e foco
+app/meu-dia/painel.dom.test.tsx :: Dados pelo grid não busca histórico e Voltar retoma seu botão
+app/meu-dia/painel.dom.test.tsx :: Dados pelo historico mantém negociação na lateral e restaura Dados, contexto e foco
+app/meu-dia/painel.dom.test.tsx :: Dados pelo menu após Voltar devolve foco ao gatilho reconstruído e à origem real
+app/meu-dia/painel.dom.test.tsx :: Enter da pesquisa mantém recorte e período atuais em vez do primeiro botão
+app/meu-dia/painel.dom.test.tsx :: envio real em voo bloqueia filtro e troca de painel e preserva versão para replay
+app/meu-dia/painel.dom.test.tsx :: envios salvos de venda e arquivo ficam explícitos mesmo com agenda vazia, sem seleção
+app/meu-dia/painel.dom.test.tsx :: falha de replay exibe resultado desconhecido mesmo depois de aviso anterior de sucesso
+app/meu-dia/painel.dom.test.tsx :: falha tem retry explícito que usa leitura nova
+app/meu-dia/painel.dom.test.tsx :: filtro sem resultados conserva controles e eventos e Ver todos limpa sem nova consulta
+app/meu-dia/painel.dom.test.tsx :: filtros em botões e subperíodos preservam semântica no submit
+app/meu-dia/painel.dom.test.tsx :: guarda de recuperação não bloqueia o fechamento interno após confirmação de arquivo
+app/meu-dia/painel.dom.test.tsx :: histórico realmente vazio orienta primeiro registro sem criar ação no corpo
+app/meu-dia/painel.dom.test.tsx :: inicia sem seleção, sem histórico e com dois botões iguais por card
+app/meu-dia/painel.dom.test.tsx :: menu troca seção sem perder o contexto
+app/meu-dia/painel.dom.test.tsx :: posse negada reconcilia contagens e props atrasadas não reintroduzem empresa
+app/meu-dia/painel.dom.test.tsx :: primeira venda da negociação abre somente o destino autenticado, mesmo junto do texto de sucesso
+app/meu-dia/painel.dom.test.tsx :: rascunho real em Atendimento permanece protegido no Histórico e no submit de pesquisa
+app/meu-dia/painel.dom.test.tsx :: recuperação de arquivo pendente protege submit e links mesmo sem editor
+app/meu-dia/painel.dom.test.tsx :: recuperação de venda de outra empresa não fecha a negociação aberta
+app/meu-dia/painel.dom.test.tsx :: remoção e reaparição por revalidação e mudança de filtro nunca reabrem seleção
+app/meu-dia/painel.dom.test.tsx :: replay compacto com editor limpo protege reload e Back pelas duas instâncias reais de venda
+app/meu-dia/painel.dom.test.tsx :: replay de venda fecha o retorno correspondente sem escolher outro card
+app/meu-dia/painel.dom.test.tsx :: replay explícito também respeita rascunho ativo quando comando chega de outro consumidor
+app/meu-dia/painel.dom.test.tsx :: replay pelo editor de outra empresa preserva seleção e continua permitindo atendimento
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Escape em dados-grid/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Escape em dados-retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Escape em retorno/historico e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Escape em retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Fechar em retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Histórico em retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege teclado em retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Voltar em dados-grid/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Voltar em dados-retorno/passo e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: replay pendente protege Voltar em retorno/historico e libera a mesma seleção depois
+app/meu-dia/painel.dom.test.tsx :: resposta de histórico após remover e reabrir outra empresa não muda seleção
+app/meu-dia/painel.dom.test.tsx :: submit de filtro com venda suja pede descarte e permite continuar editando
+app/meu-dia/painel.dom.test.tsx :: venda confirmada fecha seleção após a sentinela sem abrir o próximo card
 app/meu-dia/painel.test.tsx :: a linha mostra o telefone principal e a última nota em uma linha, com data dd/mm e corte em 80
 app/meu-dia/painel.test.tsx :: agenda vazia e busca sem resultado dizem coisas diferentes
-app/meu-dia/painel.test.tsx :: primeira empresa já aparece selecionada e o link leva a ficha com os filtros
+app/meu-dia/painel.test.tsx :: HTML inicial entrega cards sem painel, dados de contato ou seleção automática
 app/page.test.tsx :: entrada autenticada encaminha para Meu dia
 app/page.test.tsx :: entrada respeita a interrupção da guarda antes de encaminhar
 app/page.test.tsx :: gestor entra na gestão sem passar pela agenda do vendedor
+app/trocar-senha/page.test.tsx :: exibe saídas adequadas quando senha provisória pendente é false
+app/trocar-senha/page.test.tsx :: exibe saídas adequadas quando senha provisória pendente é true
+app/usuarios/acoes.test.tsx :: erro após gravação confirmada conserva o usuário criado e a única entrega da senha
+app/usuarios/acoes.test.tsx :: redirecionamento de guarda não é convertido em estado da mutação
+app/usuarios/acoes.test.tsx :: resultado de nova senha desconhecido pede conferência sem devolver segredo
+app/usuarios/usuarios.dom.test.tsx :: aplica a URL da lista e transporta somente os três filtros e a página ao perfil
+app/usuarios/usuarios.dom.test.tsx :: aviso após desativar fica em um recibo lateral sem botão para reenviar
 app/usuarios/usuarios.dom.test.tsx :: cancelamento não envia ação, confirmação envia alvo e novo papel, erro permite nova tentativa
+app/usuarios/usuarios.dom.test.tsx :: criação alterada pede confirmação ao usar Cancelar
+app/usuarios/usuarios.dom.test.tsx :: criação alterada pede confirmação ao usar Escape
+app/usuarios/usuarios.dom.test.tsx :: criação alterada pede confirmação ao usar Fechar
 app/usuarios/usuarios.dom.test.tsx :: criação preserva campos no erro, mostra senha, copia e descarta ao fechar
 app/usuarios/usuarios.dom.test.tsx :: lista combina busca e filtros, limpa resultado vazio e não oferece ações próprias
 app/usuarios/usuarios.dom.test.tsx :: papel continua radio nativo acessível e segue no formulário enviado
 app/usuarios/usuarios.dom.test.tsx :: pendência bloqueia botões e Escape; nova senha aguarda confirmação e falha de cópia orienta cópia manual
-app/usuarios/usuarios.dom.test.tsx :: resultado vazio oferece recuperação no rodapé e filtros possuem região nomeada
-app/usuarios/vendedores/[id]/page.test.tsx :: 51 vínculos sem vendas mantêm próxima página e rótulos de empresas, com KPI real de zero clientes
+app/usuarios/usuarios.dom.test.tsx :: resultado vazio oferece recuperação na faixa e filtros possuem região nomeada
+app/usuarios/vendedores/[id]/historico.test.tsx :: perfil mantém as 20 atividades autorizadas com empresa recolhida, autoria e retorno históricos sem inventar vendas
+app/usuarios/vendedores/[id]/historico.test.tsx :: trocar de vendedor reinicia filtro e expansão do histórico
+app/usuarios/vendedores/[id]/page.test.tsx :: 51 vínculos sem vendas mantêm KPI real de zero clientes e o conteúdo da consulta fica recolhido
 app/usuarios/vendedores/[id]/page.test.tsx :: alvo recusado vira 404
-app/usuarios/vendedores/[id]/page.test.tsx :: cliente vendido na segunda página mantém anterior e KPI de uma venda
-app/usuarios/vendedores/[id]/page.test.tsx :: gestor vê estados vazios sem ações nem links para ficha de empresa
-app/usuarios/vendedores/[id]/page.test.tsx :: página vazia com vínculos e zero vendas oferece voltar à primeira página
+app/usuarios/vendedores/[id]/page.test.tsx :: gestor vê os acionadores e o perfil começa sem painel aberto
+app/usuarios/vendedores/[id]/page.test.tsx :: recorte da lista acompanha atualização do perfil e o link Voltar
+app/usuarios/vendedores/[id]/page.test.tsx :: URL direta da segunda página consulta o recorte certo, mantém KPI e começa sem painel
 app/whatsapp/configuracao/acoes.test.tsx :: falha externa é sanitizada e não salva
 app/whatsapp/configuracao/acoes.test.tsx :: instância não configurada não é persistida
 app/whatsapp/configuracao/acoes.test.tsx :: nega ação antes de acessar dependências
@@ -387,12 +740,15 @@ app/whatsapp/configuracao/acoes.test.tsx :: recusa entrada inválida antes da Ev
 app/whatsapp/configuracao/acoes.test.tsx :: remoção inválida e falha de infraestrutura não vazam dados
 app/whatsapp/configuracao/acoes.test.tsx :: remove somente vínculo identificado sem consultar Evolution
 app/whatsapp/configuracao/acoes.test.tsx :: valida consulta da instância exata antes de salvar ou substituir
+app/whatsapp/configuracao/formulario.dom.test.tsx :: cancelar vínculo alterado pede confirmação e pode preservar a instância
 app/whatsapp/configuracao/formulario.dom.test.tsx :: erro preserva vendedor e instância e permite tentar salvar novamente
 app/whatsapp/configuracao/formulario.dom.test.tsx :: remoção envia apenas o vínculo e apresenta falha recuperável
 app/whatsapp/configuracao/formulario.dom.test.tsx :: sucesso usa retorno de estado comum e campos continuam disponíveis
 app/whatsapp/configuracao/page.test.tsx :: estado vazio informa falta de vendedores e impede envio
+app/whatsapp/configuracao/page.test.tsx :: ignora contextos de outras áreas e parâmetros duplicados na configuração
 app/whatsapp/configuracao/page.test.tsx :: lista vínculos indisponíveis mas só oferece vendedores ativos no formulário
 app/whatsapp/configuracao/page.test.tsx :: nega acesso à página antes de listar
+app/whatsapp/configuracao/page.test.tsx :: volta da configuração restaura o vendedor e o recorte da consulta
 app/whatsapp/error.test.tsx :: falha da Evolution exibe retomada sem revelar mensagem interna ou chave
 app/whatsapp/historico-acao.test.tsx :: configuração ausente é distinta de histórico vazio
 app/whatsapp/historico-acao.test.tsx :: consulta a página autorizada com o limite recebido sem trocar a instância
@@ -412,7 +768,7 @@ app/whatsapp/historico-acao.test.tsx :: recusa página inválida 2.5 sem consult
 app/whatsapp/historico-acao.test.tsx :: recusa página inválida NaN sem consultar Evolution
 app/whatsapp/midia-mensagem.dom.test.tsx :: atualização da mensagem preserva arquivo e evita download duplicado
 app/whatsapp/midia-mensagem.dom.test.tsx :: áudio tem controles sem autoplay e documento permite baixar
-app/whatsapp/midia-mensagem.dom.test.tsx :: carrega imagem sob demanda, amplia sem nova consulta e libera blob
+app/whatsapp/midia-mensagem.dom.test.tsx :: carrega sob demanda e amplia na mesma lateral, sem nova consulta
 app/whatsapp/midia-mensagem.dom.test.tsx :: falha mostra erro e permite tentar novamente
 app/whatsapp/midia-mensagem.dom.test.tsx :: fechar imagem devolve foco à miniatura sem repetir download
 app/whatsapp/midia-mensagem.dom.test.tsx :: sair da conversa cancela download sem criar blob depois de desmontar
@@ -445,6 +801,7 @@ app/whatsapp/painel.dom.test.tsx :: carrega histórico sem duplicar, preserva se
 app/whatsapp/painel.dom.test.tsx :: carregar pelo topo mantém âncora e nova mensagem não arrasta quem está lendo acima
 app/whatsapp/painel.dom.test.tsx :: continuar rolando no limite busca outra página mesmo sem aparecer conversa nova
 app/whatsapp/painel.dom.test.tsx :: erro de transporte não expõe detalhes e permite nova tentativa
+app/whatsapp/painel.dom.test.tsx :: escolha manual tem precedência sobre a resposta atrasada e atualiza o retorno
 app/whatsapp/painel.dom.test.tsx :: etiqueta comercial aparece na lista e no cabeçalho e acompanha atualização
 app/whatsapp/painel.dom.test.tsx :: falha automática pausa sem perder dados e tentativa manual retoma o restante
 app/whatsapp/painel.dom.test.tsx :: falha de infraestrutura apresenta alerta comum e recuperação
@@ -453,12 +810,20 @@ app/whatsapp/painel.dom.test.tsx :: falha pendente de escopo antigo não bloquei
 app/whatsapp/painel.dom.test.tsx :: filtros combinam busca, pendência e ausência confirmada; empresa única abre ficha
 app/whatsapp/painel.dom.test.tsx :: histórico carrega sozinho até o fim e atualização recente não reinicia páginas
 app/whatsapp/painel.dom.test.tsx :: mesmo cliente e mesmo ID em vendedores distintos não misturam conversa
+app/whatsapp/painel.dom.test.tsx :: mudar busca cancela seleção pendente mesmo quando o alvo chega depois
+app/whatsapp/painel.dom.test.tsx :: mudar categoria cancela seleção pendente mesmo quando o alvo chega depois
+app/whatsapp/painel.dom.test.tsx :: mudar o vendedor durante um retorno transporta os filtros sem a conversa anterior
 app/whatsapp/painel.dom.test.tsx :: nome longo e ausência de nome mantêm identificação e conversa separada
 app/whatsapp/painel.dom.test.tsx :: novos dados preservam a conversa escolhida e mostram a mensagem nova
 app/whatsapp/painel.dom.test.tsx :: pausa oculta ou offline e consulta ao retornar
 app/whatsapp/painel.dom.test.tsx :: remover outra fonte na atualização preserva seleção e histórico da fonte restante
 app/whatsapp/painel.dom.test.tsx :: resposta pendente de escopo antigo não reintroduz fonte removida
+app/whatsapp/painel.dom.test.tsx :: restaura recorte e espera a conversa exata em outra página sem selecionar a primeira fonte
+app/whatsapp/painel.dom.test.tsx :: retorno da configuração sem seleção deixa disponíveis as conversas sem abrir uma delas
 app/whatsapp/painel.dom.test.tsx :: rolar ao fim da lista carrega uma página e não repete automaticamente após erro
+app/whatsapp/painel.dom.test.tsx :: sinaliza retorno indisponível ou com erro sem abrir outra conversa (erro de consulta)
+app/whatsapp/painel.dom.test.tsx :: sinaliza retorno indisponível ou com erro sem abrir outra conversa (fonte removida)
+app/whatsapp/painel.dom.test.tsx :: sinaliza retorno indisponível ou com erro sem abrir outra conversa (sem histórico)
 app/whatsapp/painel.dom.test.tsx :: voltar à lista preserva conversa e rolagem sem buscar mensagens novamente
 src/ci-conferencia.test.ts :: URL=false fork=false autor=Browsher: falhar
 src/ci-conferencia.test.ts :: URL=false fork=false autor=dependabot: falhar
@@ -467,9 +832,14 @@ src/ci-conferencia.test.ts :: URL=false fork=true autor=alguem: pular
 src/ci-conferencia.test.ts :: URL=true fork=false autor=Browsher: conferir
 src/ci-conferencia.test.ts :: URL=true fork=false autor=dependabot[bot]: conferir
 src/ci-conferencia.test.ts :: URL=true fork=true autor=alguem: conferir
-src/components/crm/busca-dialogo.dom.test.tsx :: falha de leitura permite tentar novamente no mesmo pop-up
+src/components/crm/busca-dialogo.dom.test.tsx :: falha de leitura permite tentar novamente na mesma lateral
 src/components/crm/busca-dialogo.dom.test.tsx :: resultado inicial abre sem action extra e não reabre após revalidação
 src/components/crm/busca-dialogo.dom.test.tsx :: só lê ao abrir, mostra carregamento e descarta resposta de abertura anterior
+src/components/crm/caminho.test.tsx :: breadcrumb da ficha aberta de arquivo mantém a origem
+src/components/crm/caminho.test.tsx :: breadcrumb da ficha aberta de lista arquivada mantém a origem
+src/components/crm/caminho.test.tsx :: breadcrumb da ficha conserva Empresas com retorno duplicado
+src/components/crm/caminho.test.tsx :: breadcrumb da ficha conserva Empresas com retorno inválido
+src/components/crm/caminho.test.tsx :: breadcrumb da lista arquivada volta ao recorte do arquivo
 src/components/crm/caminho.test.tsx :: mapeia /carteira/id-privado com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /empresas/arquivadas com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /empresas/grupos com retorno ao nível existente
@@ -480,29 +850,79 @@ src/components/crm/caminho.test.tsx :: mapeia /fila/localizar com retorno ao ní
 src/components/crm/caminho.test.tsx :: mapeia /fila/localizar/id-privado com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /usuarios/vendedores/id-privado com retorno ao nível existente
 src/components/crm/caminho.test.tsx :: mapeia /whatsapp/configuracao com retorno ao nível existente
+src/components/crm/caminho.test.tsx :: mostra a trilha da consulta e do atendimento em /fila/atendimento/id-privado
+src/components/crm/caminho.test.tsx :: mostra a trilha da consulta e do atendimento em /fila/localizar
+src/components/crm/caminho.test.tsx :: mostra a trilha da consulta e do atendimento em /fila/sem-interesse
+src/components/crm/card-empresa.dom.test.tsx :: callbacks recebem referência, gatilho de consulta e versão opaca
 src/components/crm/card-empresa.dom.test.tsx :: card da busca salva e card indisponível ou arquivado não mostram telefones
 src/components/crm/card-empresa.dom.test.tsx :: card de cadastro mostra o telefone principal e não mostra Atividade
 src/components/crm/card-empresa.dom.test.tsx :: composição informativa não renderiza comandos mesmo com versão recebida; responsável é metadado
-src/components/crm/card-empresa.dom.test.tsx :: nome completo, ausências e rótulo centralizado; callbacks recebem referência e versão opaca
+src/components/crm/confirmacao-painel.dom.test.tsx :: confirmação compõe o diálogo do dono e conserva seus callbacks
 src/components/crm/criterios-banco.test.tsx :: histórico anterior mantém a descrição de uma lista e onde pesquisar
 src/components/crm/criterios-banco.test.tsx :: histórico mostra listas e exclusões de cada regime sem misturar datas
+src/components/crm/descarte-edicao.dom.test.tsx :: quadro da primeira retirada não desliga a guarda enquanto a segunda espera o popstate
 src/components/crm/empresa-detalhes.test.tsx :: ficha sem telefonesOrigem (banco anterior à 0064) mostra o principal sem quebrar
 src/components/crm/empresa-detalhes.test.tsx :: Telefones na origem mostra a lista cadastral, não a lista completa do resumo
+src/components/crm/empresa-dialogo.dom.test.tsx :: consulta permite navegar por grupos sem reler a empresa e retorna ao botão que abriu o grupo
+src/components/crm/empresa-dialogo.dom.test.tsx :: dados laterais usam os mesmos grupos autorizados e descartam respostas de outra empresa
 src/components/crm/empresa-dialogo.dom.test.tsx :: falha não deixa dados antigos e retorno de foco preserva botão que abriu
 src/components/crm/empresa-dialogo.dom.test.tsx :: indisponibilidade salva distingue pendência e origem inativa sem ação comercial
+src/components/crm/empresa-dialogo.dom.test.tsx :: rodapé comercial lateral é opt-in e não altera o diálogo cadastral
 src/components/crm/empresa-dialogo.dom.test.tsx :: seleção B oculta A imediatamente e resposta atrasada A não substitui B; conteúdo só informativo
 src/components/crm/empresa-encontrada.dom.test.tsx :: detalhes ignoram resposta atrasada de A depois de selecionar B
 src/components/crm/empresa-encontrada.dom.test.tsx :: Ver mais expande cards organizados e mostra CEP, contatos e cadastro sem documentos privados
 src/components/crm/estado-vazio.dom.test.tsx :: ação local aciona uma vez sem submeter formulário e respeita desabilitada
-src/components/crm/estado-vazio.dom.test.tsx :: ação submit preserva submitter nativo, campos e bloqueio no rodapé
+src/components/crm/estado-vazio.dom.test.tsx :: ação submit preserva submitter nativo, campos e bloqueio na faixa
 src/components/crm/estado-vazio.dom.test.tsx :: estado vazio usa card e ação semântica sem elementos interativos aninhados
 src/components/crm/estado-vazio.dom.test.tsx :: sem ação conserva texto longo completo e dispensa rodapé vazio
 src/components/crm/etapas.test.tsx :: identifica a navegação e somente a etapa atual
 src/components/crm/etapas.test.tsx :: renderiza a ação de retorno fornecida pela tela
 src/components/crm/etapas.test.tsx :: sem ações fornecidas, os indicadores são texto sem navegação
 src/components/crm/historico-buscas.test.tsx :: histórico abre consulta em botão, sem link que navega para outra página
+src/components/crm/historico-comercial.dom.test.tsx :: ausência de anotação e atividade continuam legíveis; filtro vazio não oferece expansão inútil
+src/components/crm/historico-comercial.dom.test.tsx :: clique nativo no summary sincroniza expansão individual com o comando global
+src/components/crm/historico-comercial.dom.test.tsx :: empresa é identificação separada no cabeçalho somente no histórico multiempresa
+src/components/crm/historico-comercial.dom.test.tsx :: Enter expande só o registro focado e a anotação completa fica nos detalhes
+src/components/crm/historico-comercial.dom.test.tsx :: expandir e recolher todos atuam somente no filtro ativo e preservam os demais
+src/components/crm/historico-comercial.dom.test.tsx :: filtro controlado mantém controles e permite limpar vazio sem descartar eventos
+src/components/crm/historico-comercial.dom.test.tsx :: filtros separam vendas e atendimentos, incluindo atividades sem ligação
+src/components/crm/historico-comercial.dom.test.tsx :: instantes usam Brasília, autoria ausente é explícita e retorno histórico mantém data civil
+src/components/crm/historico-comercial.dom.test.tsx :: projeção do filtro preserva ordem, referências e entrada readonly incluindo atividade em atendimentos
+src/components/crm/historico-comercial.dom.test.tsx :: quatro registros iniciam recolhidos na ordem recebida, com cabeçalhos completos
+src/components/crm/historico-comercial.dom.test.tsx :: trocar a identidade da empresa reinicia expansão mesmo com os mesmos IDs e ao voltar
+src/components/crm/historico-comercial.dom.test.tsx :: venda distingue o instante do registro da data da venda e conserva centavos em texto
+src/components/crm/painel-conteudo.dom.test.tsx :: estado carregando anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado erro anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado incerto anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado indisponivel anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado pendente anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado sucesso anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: estado vazio anuncia texto sem fabricar ação
+src/components/crm/painel-conteudo.dom.test.tsx :: menu usa botões comuns, preserva IDs ao reconstruir e entrega o gatilho para restaurar foco
 src/components/crm/painel-filtros.test.tsx :: painel compõe conteúdo, descrição e ações sem assumir o formulário do consumidor
 src/components/crm/painel-filtros.test.tsx :: painel mantém um único formulário com campos, valores e ações da Carteira
+src/components/crm/painel-lateral.dom.test.tsx :: a confirmação pedida pelo fundo preserva o editor lateral e recebe Escape primeiro
+src/components/crm/painel-lateral.dom.test.tsx :: confirmação central prevalece sobre a guarda do painel
+src/components/crm/painel-lateral.dom.test.tsx :: diálogo lateral abre com o título focado e o rodapé da moldura comum
+src/components/crm/painel-lateral.dom.test.tsx :: envio pendente impede fechamento pelo botão e Escape
+src/components/crm/painel-lateral.dom.test.tsx :: fechar por botão respeita a guarda e devolve o foco ao gatilho
+src/components/crm/painel-lateral.dom.test.tsx :: fechar por clique de fundo respeita a guarda e devolve o foco ao gatilho
+src/components/crm/painel-lateral.dom.test.tsx :: fechar por Escape respeita a guarda e devolve o foco ao gatilho
+src/components/crm/painel-lateral.dom.test.tsx :: modo móvel muda sem remontar editor
+src/components/crm/painel-lateral.dom.test.tsx :: omitir rodapé mantém a base comum e não cria ações
+src/components/crm/painel-lateral.dom.test.tsx :: painel anuncia título, recebe foco e deixa o quadro disponível
+src/components/crm/painel-lateral.dom.test.tsx :: rodapé comum fica fora do corpo
+src/components/crm/painel-lateral.dom.test.tsx :: rótulo Voltar usa o mesmo fechamento pelo botão e Escape
+src/components/crm/painel-lateral.dom.test.tsx :: Voltar navega internamente enquanto Escape e fundo pedem saída protegida
+src/components/crm/shell-pendente.dom.test.tsx :: área marcada mas em outra tela não fecha, porque volta ao hub
+src/components/crm/shell-pendente.dom.test.tsx :: clique barrado por outro código, como o aviso de alterações não salvas, fecha o menu
+src/components/crm/shell-pendente.dom.test.tsx :: fechar pelo Escape durante a navegação não faz o menu fechar sozinho ao reabrir
+src/components/crm/shell-pendente.dom.test.tsx :: fim da navegação fecha o menu mesmo sem trocar de endereço
+src/components/crm/shell-pendente.dom.test.tsx :: marca, itens e Trocar senha têm indicador na lateral e no menu do celular
+src/components/crm/shell-pendente.dom.test.tsx :: toque em outra área não fecha o menu
+src/components/crm/shell-pendente.dom.test.tsx :: toque no item do endereço atual fecha na hora
+src/components/crm/shell-pendente.dom.test.tsx :: troca de endereço fecha o menu
+src/components/crm/shell-pendente.dom.test.tsx :: trocar de destino no meio da navegação mantém o menu aberto girando no novo item
 src/components/crm/shell.dom.test.tsx :: menu móvel usa diálogo, fecha com Escape e devolve o foco ao acionador
 src/components/crm/shell.dom.test.tsx :: recolhe e expande a lateral do gestor mantendo nomes e saída POST
 src/components/crm/shell.dom.test.tsx :: recolhe e expande a lateral do vendedor mantendo nomes e saída POST
@@ -525,16 +945,44 @@ src/components/crm/telefones-empresa.dom.test.tsx :: o selo ✓WA é uma imagem 
 src/components/crm/telefones-empresa.dom.test.tsx :: sem número válido, o contato aparece acima de "Sem telefone cadastrado"
 src/components/crm/tema.dom.test.tsx :: tema escolhido na Gestão acompanha a galeria e volta à Gestão
 src/components/crm/tema.dom.test.tsx :: tema explícito prevalece e Sistema volta a acompanhar a preferência do dispositivo
+src/components/crm/use-painel-movel.dom.test.tsx :: callback de mutação tardio não restaura foco após desktop
+src/components/crm/use-painel-movel.dom.test.tsx :: callback de mutação tardio não restaura foco após unmount
+src/components/crm/use-painel-movel.dom.test.tsx :: cleanup conserva inert e overflow anteriores e libera somente o que alterou
+src/components/crm/use-painel-movel.dom.test.tsx :: cleanup não sobrescreve estilos alterados por outro dono durante o painel
+src/components/crm/use-painel-movel.dom.test.tsx :: guarda móvel contém Tab, Shift+Tab e foco programático no painel
+src/components/crm/use-painel-movel.dom.test.tsx :: omitir rodapé conserva isolamento e rolagem móvel da composição comum
+src/components/crm/use-painel-movel.dom.test.tsx :: remoção de item do Arquivo não toma o foco de confirmação central aberta
+src/components/crm/use-painel-movel.dom.test.tsx :: remoção do item focado do Arquivo respeita o contexto em 1440px
+src/components/crm/use-painel-movel.dom.test.tsx :: remoção do item focado do Arquivo respeita o contexto em 390px
+src/components/ui/botao-link.dom.test.tsx :: a região esmaece enquanto um link dentro dela espera e volta ao terminar
+src/components/ui/botao-link.dom.test.tsx :: a região pode ser section, para manter o ponto de referência da lista
+src/components/ui/botao-link.dom.test.tsx :: a região soma um pendente de fora, como a transição do Localizar
+src/components/ui/botao-link.dom.test.tsx :: enquanto navega, o indicador fica pendente e anuncia Carregando
+src/components/ui/botao-link.dom.test.tsx :: link que some enquanto pendente não deixa a região presa esmaecida
+src/components/ui/botao-link.dom.test.tsx :: renderiza o link com a aparência do botão e o indicador dentro
 src/components/ui/choice.dom.test.tsx :: Choice conserva transporte nativo, ref, label e grupo de radio
 src/components/ui/controles.test.tsx :: componentes de formulario botao asChild compoe um link sem criar botao aninhado
 src/components/ui/controles.test.tsx :: componentes de formulario botao desabilitado preserva a semantica nativa
 src/components/ui/controles.test.tsx :: componentes de formulario campos preservam aria-invalid e atributos nativos
 src/components/ui/controles.test.tsx :: componentes de formulario label mantem a associacao explicita com o campo
 src/components/ui/controles.test.tsx :: refs e valores dos controles chegam ao formulário sem perder seleção ou leitura
+src/components/ui/indicador-pendente.test.tsx :: parado não anuncia nada
+src/components/ui/indicador-pendente.test.tsx :: pendente marca o estado e anuncia Carregando ao leitor de tela
 src/components/ui/tabs.dom.test.tsx :: ficha alterna o conteúdo e associa cada aba ao seu painel
 src/components/ui/tabs.dom.test.tsx :: painel keepMounted conserva o rascunho ao trocar por setas e retornar
 src/components/ui/tabs.dom.test.tsx :: teclado navega entre abas sem criar paradas extras no Tab
+src/data-civil-testes.test.ts :: data civil nos testes que falam com o banco a varredura enxerga os testes de integração e os de e2e
+src/data-civil-testes.test.ts :: data civil nos testes que falam com o banco nenhum usa a data UTC do servidor como hoje
 src/docs.test.ts :: documentos sem caractere de controle CLAUDE.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-03-ajustes-crm-handoff.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-03-botoes-comuns.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-03-botoes-gestor.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-03-botoes-vendedor.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-03-validacao-fluxos-crm.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-05-historicos-crm.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-05-inventario-paineis-crm.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-05-meu-dia-validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\auditorias\2026-11-06-paineis-entrega-1-validacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0000.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0001.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0002.md não tem caractere de controle literal
@@ -596,6 +1044,10 @@ src/docs.test.ts :: documentos sem caractere de controle docs\db\0057.md não te
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0058.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0059.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0060.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\db\0061.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\db\0062.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\db\0063.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\db\0064.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\divida-tecnica.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\fundacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-22-redesign\aplicacao\README.md não tem caractere de controle literal
@@ -609,6 +1061,40 @@ src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-22-
 src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-22-redesign\README.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-22-redesign\validacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-27-design-system\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-05-paineis-crm\historico-revisoes.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-05-paineis-crm\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-05-paineis-crm\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-banco-historico\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-banco-historico\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-botoes-negociacao\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-carteira-abertura-cliente\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-carteira-abertura-cliente\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-confirmacoes-padrao\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-confirmacoes-padrao\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-criterios-google-grupos\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-criterios-google-grupos\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-dados-empresa\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-dados-empresa\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-espelhar-planejamento\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-espelhar-planejamento\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-estados-paineis\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-estados-paineis\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-estrutura-negociacao\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-estrutura-negociacao\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-gestor-acoes-usuarios\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-gestor-acoes-usuarios\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-largura-paineis\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-largura-paineis\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-meu-dia-navegacao\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-meu-dia-navegacao\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-painel-celular\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-painel-celular\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-perfil-vendedor-organizacao\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-perfil-vendedor-organizacao\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-revisao-final\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-revisao-final\validacao.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-whatsapp-imagem\README.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-11-06-whatsapp-imagem\validacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\design\design-system-atual.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\importacao-conferencia.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\agente-google-crm.md não tem caractere de controle literal
@@ -618,6 +1104,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\operacao\backup-di
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\base-prospeccao-n8n.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\busca-empresas.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\fluxo-comercial-unificado.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\operacao\ligar-pelo-notebook.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\producao-vercel.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\prospeccao-arquivos-drive.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\operacao\prospeccao-automatica.md não tem caractere de controle literal
@@ -703,6 +1190,24 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-10-29-fluxo-comercial-unificado.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-10-30-arquivamento-bases-antigas.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-10-30-retirar-importacao-manual-gestor.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-03-simplificacao-fluxos-crm.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-05-funil-painel-lateral.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-05-meu-dia-cards.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-06-paineis-entrega-1.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-09-ficha-carteira-lateral.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-09-migrar-popups-paineis.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-09-paineis-perfil-vendedor.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-10-atendimento-historico-banco.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-10-atendimento-lateral-acessos.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-10-atendimento-lateral-banco-google.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-10-carteira-atendimento-venda.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-10-ficha-empresa-lateral-gestor.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-12-assistente-ia-catalogo.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-12-assistente-ia-google.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-12-assistente-ia-perfil-empresa-banco.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-02-retorno-de-toque.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-09-ligacao-rapida.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-modo-ligacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-conexao-sem-heranca-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-fundacao-banco-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-login-sessao-design.md não tem caractere de controle literal
@@ -757,6 +1262,21 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-10-29-fluxo-comercial-unificado-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-10-30-arquivamento-bases-antigas-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-10-30-retirar-importacao-manual-gestor-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-03-simplificacao-fluxos-crm-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-05-funil-painel-lateral-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-05-meu-dia-cards-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-05-padronizacao-paineis-crm-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-10-agente-google-sequencial-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-12-assistente-ia-banco-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-12-assistente-ia-catalogo-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-12-assistente-ia-google-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-12-assistente-ia-perfil-empresa-banco-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-12-banco-excluir-cnpjs-entregues-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-13-cnaes-sku-banco-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-13-mascote-ia-banco-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-02-retorno-de-toque-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-07-ligacao-rapida-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-modo-ligacao-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle existe documento para varrer, senão esta catraca não vigia nada
 src/docs.test.ts :: documentos sem caractere de controle NOTICE-componentes-ui.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle NOTICE-shadcn-admin.md não tem caractere de controle literal
@@ -764,8 +1284,16 @@ src/docs.test.ts :: documentos sem caractere de controle PREFERENCIAS.md não te
 src/docs.test.ts :: documentos sem caractere de controle README.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle REGRAS.md não tem caractere de controle literal
 src/e2e-ambiente.test.ts :: build não herda segredo de conferência e servidor usa somente chave de teste
+src/e2e-ambiente.test.ts :: E2E conserva a porta padrão e aceita uma porta local explícita
 src/e2e-ambiente.test.ts :: E2E não herda chave Casa dos Dados real nem no build nem no servidor
 src/e2e-ambiente.test.ts :: E2E não herda chave CNPJ.biz real nem no build nem no servidor
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida " 3156 "
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida "-1"
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida ""
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida "0.0.0.0:3156"
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida "0"
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida "3e3"
+src/e2e-ambiente.test.ts :: E2E recusa porta inválida "65536"
 src/e2e-ambiente.test.ts :: isola credenciais e SSL herdados sem alterar o ambiente pai
 src/e2e-ambiente.test.ts :: recusa URL fora do banco descartável restrito: postgres://app_teste:teste@localhost/crm
 src/e2e-ambiente.test.ts :: recusa URL fora do banco descartável restrito: postgres://app_teste:teste@railway.internal/teste_0123456789ab
@@ -807,6 +1335,7 @@ src/features/busca-empresas/inclusao-automatica.test.ts :: inclui somente depois
 src/features/busca-empresas/inclusao-automatica.test.ts :: resultado ausente ou bloqueado não ganha nova aquisição
 src/features/busca-empresas/inclusao-automatica.test.ts :: resultado falhou não tenta incluir nem refazer a aquisição
 src/features/busca-empresas/inclusao-automatica.test.ts :: resultado reservada não tenta incluir nem refazer a aquisição
+src/features/busca-empresas/servico.test.ts :: a busca recebe as exclusões do banco, não as enviadas pelo vendedor
 src/features/busca-empresas/servico.test.ts :: bloqueio limite não chega ao fornecedor
 src/features/busca-empresas/servico.test.ts :: bloqueio pausada não chega ao fornecedor
 src/features/busca-empresas/servico.test.ts :: bloqueio sem_permissao não chega ao fornecedor
@@ -818,19 +1347,24 @@ src/features/busca-empresas/servico.test.ts :: reserva cota antes do HTTP e pers
 src/features/busca-empresas/servico.test.ts :: sem configuração ou filtros inválidos não consome quota
 src/features/contato/acao.test.ts :: autenticação ainda precede o comando
 src/features/contato/acao.test.ts :: conflito mantém erro explícito, replay atualiza leituras
+src/features/contato/acao.test.ts :: destino autenticado é consultado depois da RPC com resultado validado, sem fase do navegador
 src/features/contato/acao.test.ts :: fase do navegador não autoriza acompanhamento inicial
 src/features/contato/acao.test.ts :: ID alheio não registra nada
 src/features/contato/acao.test.ts :: leitura de disponibilidade não veta replay e não é chamada na escrita
+src/features/contato/acao.test.ts :: leitura e revalidação posteriores falhando conservam sucesso confirmado
+src/features/contato/acao.test.ts :: recusa da RPC não consulta destino
 src/features/contato/acao.test.ts :: replay de acompanhamento alcança a RPC mesmo após arquivo encerrar a negociação
 src/features/contato/acao.test.ts :: usa ator e fase reais, preserva versão lida pelo editor e não envia posse/desfecho
 src/features/contato/destino.test.ts :: aceita a agenda sem filtro
 src/features/contato/destino.test.ts :: aceita a carteira sem filtro
 src/features/contato/destino.test.ts :: filtro vazio sai do destino em vez de derrubar a volta
 src/features/contato/destino.test.ts :: nome no limite de 120 continua valendo
+src/features/contato/destino.test.ts :: normaliza período fora de próximos também no destino de volta
 src/features/contato/destino.test.ts :: os casos de barra invertida contem barra invertida de verdade
 src/features/contato/destino.test.ts :: preserva acento e espaco do nome
 src/features/contato/destino.test.ts :: preserva os filtros da agenda
 src/features/contato/destino.test.ts :: preserva os filtros da carteira
+src/features/contato/destino.test.ts :: preserva próximos e período em ordem canônica
 src/features/contato/destino.test.ts :: recusa a propria ficha, que deixa de existir
 src/features/contato/destino.test.ts :: recusa ancora
 src/features/contato/destino.test.ts :: recusa barra escapada
@@ -841,6 +1375,12 @@ src/features/contato/destino.test.ts :: recusa caixa diferente da rota
 src/features/contato/destino.test.ts :: recusa caminho relativo
 src/features/contato/destino.test.ts :: recusa caractere de controle no filtro
 src/features/contato/destino.test.ts :: recusa dados embutidos
+src/features/contato/destino.test.ts :: recusa destino adulterado com período //externo.invalido/meu-dia?retorno=proximos&periodo=amanha
+src/features/contato/destino.test.ts :: recusa destino adulterado com período /meu-dia?retorno=futuro&periodo=amanha
+src/features/contato/destino.test.ts :: recusa destino adulterado com período /meu-dia?retorno=proximos&periodo=amanha&extra=x
+src/features/contato/destino.test.ts :: recusa destino adulterado com período /meu-dia?retorno=proximos&periodo=amanha&periodo=amanha
+src/features/contato/destino.test.ts :: recusa destino adulterado com período /meu-dia?retorno=proximos&periodo=amanha#fim
+src/features/contato/destino.test.ts :: recusa destino adulterado com período /meu-dia?retorno=proximos&periodo=invalido
 src/features/contato/destino.test.ts :: recusa filtro que a rota nao tem
 src/features/contato/destino.test.ts :: recusa filtro repetido
 src/features/contato/destino.test.ts :: recusa host externo
@@ -854,6 +1394,9 @@ src/features/contato/destino.test.ts :: recusa usuario no host
 src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
+src/features/contato/formulario-rodape.dom.test.tsx :: ações de recuperação de recusa conclusiva também ficam no destino externo
+src/features/contato/formulario-rodape.dom.test.tsx :: ações externas continuam no formulário certo e preservam editor e envio ao ocultar o destino
+src/features/contato/formulario-rodape.dom.test.tsx :: sem destinoAcoes mantém rodapé legado e associação nativa de submit
 src/features/contato/formulario.dom.test.tsx :: a dica acompanha os botões no destino externo
 src/features/contato/formulario.dom.test.tsx :: com rotuloSeguir, Registrar e próxima nasce desativado com a mesma dica e envia seguir
 src/features/contato/formulario.dom.test.tsx :: envio forçado sem resultado escolhido não chega ao servidor
@@ -864,14 +1407,23 @@ src/features/contato/formulario.dom.test.tsx :: Registrar continua enviando sem 
 src/features/contato/formulario.dom.test.tsx :: tipo inicial explícito continua marcado
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta false)
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta true)
+src/features/contato/formulario.test.tsx :: confirmação somente de replay conserva mensagem e aviso mesmo quando o destino falha
+src/features/contato/formulario.test.tsx :: confirmar A não apaga comando B que substituiu a sessão durante a resposta
 src/features/contato/formulario.test.tsx :: conflito preserva texto e exige atualizar explicitamente antes de novo comando
 src/features/contato/formulario.test.tsx :: descarte explícito sem envio limpa store e editor; envio desconhecido bloqueia descarte
 src/features/contato/formulario.test.tsx :: DTO próprio indisponível sem envio não habilita comando novo no editor preparado
 src/features/contato/formulario.test.tsx :: fase de preparação do servidor habilita acompanhamento sem posse enviada
+src/features/contato/formulario.test.tsx :: iniciar na própria rota prepara edição com versão nova ao sair de somente confirmação
+src/features/contato/formulario.test.tsx :: nova versão de props preserva snapshot anterior quando envio pendente ou editor já aberto (false)
+src/features/contato/formulario.test.tsx :: nova versão de props preserva snapshot anterior quando envio pendente ou editor já aberto (true)
 src/features/contato/formulario.test.tsx :: preparação indisponível e recusa temporária de auth preservam replay desconhecido até nova tentativa
 src/features/contato/formulario.test.tsx :: rascunhos separados sobrevivem troca de empresa e remontagem
 src/features/contato/formulario.test.tsx :: resposta perdida mantém chave, versão e entrada após remount e replay limpa só após sucesso
 src/features/contato/formulario.test.tsx :: restaura estado do consumidor mesmo com callback recriado a cada render
+src/features/contato/formulario.test.tsx :: rodapé contextual bloqueia Cancelar durante transmissão
+src/features/contato/formulario.test.tsx :: rodapé contextual salva atendimento e Cancelar delega à guarda sem limpar o rascunho
+src/features/contato/formulario.test.tsx :: sucesso confirmado conserva confirmação se falhar callback
+src/features/contato/formulario.test.tsx :: sucesso confirmado conserva confirmação se falhar storage
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo contato sem autor nao quebra o render
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo lista vazia diz que ninguem ligou ainda, e nao fica em branco
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo mostra o proximo passo combinado quando ha
@@ -879,6 +1431,7 @@ src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo mostra o rotulo do 
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo não liguei conserva nota e autor como atividade sem ligação
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo tipo desconhecido cai no proprio texto, sem quebrar
 src/features/contato/mensagens.test.ts :: conflito explica preservação do rascunho e nunca promete devolução ou expiração
+src/features/contato/rascunho.test.ts :: baseline de acompanhamento intocado e editado/revertido
 src/features/contato/rascunho.test.ts :: envio sem resultado escolhido não é preparado
 src/features/contato/rascunho.test.ts :: qualquer campo ou escolha diferente identifica anotações a preservar
 src/features/contato/rascunho.test.ts :: rascunho com posse continua em acompanhamento
@@ -899,7 +1452,10 @@ src/features/contato/tipos.test.ts :: TIPOS_CONTATO tem os seis tipos da spec, e
 src/features/contato/tipos.test.ts :: TIPOS_CONTATO todo tipo tem rotulo e desfecho sugerido
 src/features/contato/um-chamador.test.ts :: a action lê fase autorizada e usa validação pura
 src/features/contato/um-chamador.test.ts :: contato usa somente o adaptador direto comum e aposenta RPC de reserva em produção
-src/features/contato/venda-historico.test.tsx :: venda no histórico informa valor, data e autor mesmo sem observação
+src/features/contato/venda-historico.test.tsx :: adaptador preserva tipo desconhecido, nota longa, retorno civil e autor nulo sem inventar sistema
+src/features/contato/venda-historico.test.tsx :: adaptador usa rótulos conhecidos e distingue atividade sem ligação preservando a ordem recebida
+src/features/contato/venda-historico.test.tsx :: projeção neutra preserva os campos existentes sem inventar vendas para um recorte de contatos
+src/features/contato/venda-historico.test.tsx :: venda começa recolhida e distingue data da venda, instante registrado e autor
 src/features/empresas/arquivo.test.ts :: analisarArquivo: compatibilidade CSV mantem o chamador legado que passa somente bytes
 src/features/empresas/arquivo.test.ts :: analisarArquivo: XLSX aceita diretamente o modelo real gerado e preserva os zeros
 src/features/empresas/arquivo.test.ts :: analisarArquivo: XLSX aplica mascaras numericas usuais para conservar zeros de CNPJ, CEP e CNAE
@@ -1290,7 +1846,7 @@ src/google-arquivos.test.ts :: comprovante solicitacao divergente nao libera ent
 src/google-arquivos.test.ts :: comprovante vinculo divergente nao libera entrega
 src/google-arquivos.test.ts :: originais ou verificacoes alterados nao substituem intencao de arquivamento
 src/google-arquivos.test.ts :: original do lote conserva nove colunas BOM CRLF aspas e hashes dos arquivos reais
-src/google-coordenador-estado.test.ts :: 5632 MiB e o limiar sem fallback sequencial
+src/google-coordenador-estado.test.ts :: 2560 MiB é o limiar para um motor com margem no host
 src/google-coordenador-estado.test.ts :: dono incerto impede retomada mesmo quando o socket ficou livre
 src/google-coordenador-estado.test.ts :: dono vivo impede retomada mesmo quando o socket ficou livre
 src/google-coordenador-estado.test.ts :: duas retomadas disputam exclusao e PID reutilizado nao assume identidade antiga
@@ -1321,7 +1877,7 @@ src/google-fluxo.test.ts :: coleta complementar sem novidades encerra e arquiva 
 src/google-fluxo.test.ts :: coleta vazia nao verifica nem reserva lote e conclui sem resultados
 src/google-fluxo.test.ts :: conclusao confirmada no servidor limpa intencao local apos resposta perdida
 src/google-fluxo.test.ts :: consome pool em tres lotes e limita 150 distintas sem novo job
-src/google-fluxo.test.ts :: pool real conserva tres pipelines e recibos com uma falha isolada
+src/google-fluxo.test.ts :: coordenador retoma fluxos anteriores em ordem e conserva os recibos após falha
 src/google-fluxo.test.ts :: reserva incerta e reconciliada antes da verificacao sem consumir outro lote
 src/google-fluxo.test.ts :: reserva verifica arquiva e entrega antes de parar pela meta do servidor
 src/google-fluxo.test.ts :: resposta de entrega perdida retoma mesmo corpo sem outra coleta ou verificacao
@@ -1333,6 +1889,8 @@ src/google-fluxo.test.ts :: upload incerto de bruto retoma a mesma solicitacao a
 src/google-fluxo.test.ts :: V1 entrega publicacao preparada sem recibo V2 (resposta perdida: false)
 src/google-fluxo.test.ts :: V1 entrega publicacao preparada sem recibo V2 (resposta perdida: true)
 src/google-motores.test.ts :: cache pode ser conferido no PowerShell 5 sem aspas de shell aninhadas
+src/google-motores.test.ts :: conferência normal depende apenas do motor 01 e não altera containers
+src/google-motores.test.ts :: conferência retomada depende apenas do motor 02 e não altera containers
 src/google-motores.test.ts :: container divergente interrompe preparacao antes de criar ou apagar
 src/google-motores.test.ts :: motor original com job ativo impede criar motores e alterar limites
 src/google-motores.test.ts :: preparacao idempotente cria somente motores 02 e 03 sem remover recursos
@@ -1342,18 +1900,72 @@ src/google-motores.test.ts :: registro recusa id divergente
 src/google-motores.test.ts :: registro recusa imagem divergente
 src/google-motores.test.ts :: registro recusa origem divergente
 src/google-motores.test.ts :: registro recusa porta divergente
-src/google-pool.test.ts :: 5631 MiB impede reivindicar e executar qualquer pedido
+src/google-pool.test.ts :: 2559 MiB impede reivindicar e executar qualquer pedido
+src/google-pool.test.ts :: 2560 MiB permite reivindicar e conferir apenas o motor do pedido
+src/google-pool.test.ts :: 511 MiB impede reivindicar e executar qualquer pedido
 src/google-pool.test.ts :: canal encerrado recusa novas esperas sem perder a intenção
+src/google-pool.test.ts :: conclui cada vendedor antes de reivindicar o proximo e usa apenas o motor 01
 src/google-pool.test.ts :: Drive fora de ordem nao libera outra solicitacao e conserva intencao
-src/google-pool.test.ts :: posicao atrasada no Drive nao herda permissao para onda futura com pouca RAM
-src/google-pool.test.ts :: queda critica preserva iniciados e impede rodada seguinte
+src/google-pool.test.ts :: queda para 2559 MiB impede outra coleta do mesmo vendedor e conserva a pendencia
+src/google-pool.test.ts :: queda para 511 MiB impede outra coleta do mesmo vendedor e conserva a pendencia
+src/google-pool.test.ts :: retoma journal anterior em sequencia e preserva os outros vendedores se um ficar pendente
 src/google-pool.test.ts :: retoma pendencia antes de reivindicar e nao reinicia identidade
 src/google-pool.test.ts :: retomada sem job precisa conferir infraestrutura antes da nova coleta
-src/google-pool.test.ts :: tres coletas entram antes de liberar a primeira
 src/google-pool.test.ts :: V1 vincula somente 01 e nao pede outras posicoes
 src/google-publicacao.test.ts :: publicacao exclui estado privado e backups do agente Google
+src/lib/agenda-periodos.test.ts :: amanhã, semana seguinte e mês seguinte usam dias civis inclusivos
+src/lib/agenda-periodos.test.ts :: data civil usa Brasília antes e depois de sua meia-noite
+src/lib/agenda-periodos.test.ts :: virada de ano e fevereiro bissexto independem do fuso do host
 src/lib/arquivo-legado.test.ts :: assinatura do manifesto independe da ordem das chaves e muda com atividade
 src/lib/arquivo-legado.test.ts :: operação restrita exige duas listas e 43 empresas; ensaio menor só local
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco aplica apenas CNAE quando nenhum filtro opcional ou capital for escolhido
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco aplica só o limite digitado quando o outro já está preenchido
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMaximo":"1e6"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"-10"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"10.5"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"10000000000000"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"60000"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco preserva a escrita de um valor inteiro existente com duas casas decimais
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco preserva períodos de exclusão quando a sugestão mantém as mesmas exclusões
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco somente MEI substitui portes e datas de exclusão após seleção explícita
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco traduz o perfil aprovado e o capital digitado para o payload da Casa dos Dados
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco trocar para qualquer MEI ou regime limpa os critérios antigos desses grupos
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco valida MEI e Simples em conjunto com os filtros já preenchidos
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção agrupa as câmeras de segurança e refina o uso comercial conforme o modelo
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção contém apenas os 40 SKUs publicáveis da planilha de produtos
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Massageador tartaruga e mouse sem fio"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Não é o SKU XQS-023"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Prospectar pelo SKU QS-023 (garrafa para cachorro de acrílico)"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Quero vender câmera Wi-Fi"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Quero vender garrafa para cachorro"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "SKU 128GB, cartão micro SD 128GB"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "SKU QS-023-10"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Vendemos miniaspirador de pó sem fiozinho"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Vender 128GB"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Vender QS-023 e QS-023-1"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa a seleção em aberto para "Vender QS-023-1 e mouse sem fio"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção deixa lojas de bem-estar para o Google quando o CNAE não representa o público
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção distingue as duas garrafas publicáveis pelo SKU e pelo material
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção distingue atacado de suprimentos, atacado de equipamentos e varejo de informática
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção exibe especialidades pertinentes a cada SKU da mesma família
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção filtra a lista por SKU, nome sem acentos e partes do nome
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção mantém revenda, instalação e monitoramento da câmera em atividades distintas
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção oferece vários usos comerciais para TV Box e projetores sem duplicar os SKUs
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Busco lojistas para (IC-A8-5V)."
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Estou procurando clientes para o Massageador tartaruga."
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Para cartão micro SD 128GB"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Prospecção para QS-023"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Quero revender a câmera lâmpada em Curitiba"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Quero revender QS-023-1, garrafa para cachorro de acrílico"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Quero vender o SKU qs-023-1 em SP."
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Vender 128GB-V"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Vendo garrafa para cachorro de acrílico"
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção restringe o cabo aos públicos e à especialidade de acessórios de instalação
+src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção usa exclusivamente CNAEs do IBGE e especialidades do SKU em cada público
+src/lib/assistente-ia-cnaes-banco.test.ts :: Games nos projetores depende de escolha explícita e a justificativa acompanha o SKU
+src/lib/assistente-ia-cnaes-banco.test.ts :: mantém compradores de segurança, instalação e monitoramento em públicos separados
+src/lib/assistente-ia-cnaes-banco.test.ts :: os 40 SKUs têm CNAEs prioritários e expansão com códigos do IBGE
+src/lib/assistente-ia-cnaes-banco.test.ts :: prioriza o canal mais diretamente ligado ao produto
 src/lib/banco-empresas.test.ts :: aceita novos critérios opcionais sem reescrever seu significado
 src/lib/banco-empresas.test.ts :: datas de exclusão parciais e dias1 são válidos
 src/lib/banco-empresas.test.ts :: nome sugerido também funciona com apenas CNAE secundário
@@ -1391,6 +2003,9 @@ src/lib/empresa-visual.test.ts :: funil usa negociação e ausência não invent
 src/lib/empresa-visual.test.ts :: resumoEmpresa não cria os campos de telefone quando o resumo não os trouxe
 src/lib/empresa-visual.test.ts :: resumoEmpresa preserva telefones, contato e selo
 src/lib/empresa-visual.test.ts :: snapshot e indisponibilidade não concedem ações, mesmo com ID global correspondente
+src/lib/google/assistente-ia.test.ts :: aplicar uma localização removida limpa os campos da região do dia
+src/lib/google/assistente-ia.test.ts :: campos ausentes ou vazios mantêm os dados do rascunho
+src/lib/google/assistente-ia.test.ts :: uma região sugerida sem bairro aplica a cidade inteira
 src/lib/google/calendario.test.ts :: agenda de São Paulo em 2026-10-22T17:00:00-03:00 prepara 2026-10-23
 src/lib/google/calendario.test.ts :: agenda de São Paulo em 2026-10-23T16:59:00-03:00 prepara null
 src/lib/google/calendario.test.ts :: agenda de São Paulo em 2026-10-23T17:00:00-03:00 prepara 2026-10-26
@@ -1440,6 +2055,19 @@ src/lib/grupo-metadados.test.ts :: limite de criterios conta pontos de código, 
 src/lib/grupo-metadados.test.ts :: limite de descricao conta pontos de código, preservando emoji
 src/lib/grupo-metadados.test.ts :: limite de origem conta pontos de código, preservando emoji
 src/lib/grupo-metadados.test.ts :: normaliza CRLF e CR, remove só espaço ASCII/LF das extremidades e mantém LF interno
+src/lib/modo-ligacao.test.ts :: dataDoAtalho usa a data de São Paulo
+src/lib/modo-ligacao.test.ts :: escolherProxima devolve null quando ninguém sobra
+src/lib/modo-ligacao.test.ts :: escolherProxima pula registradas, puladas e, se pedido, as sem telefone
+src/lib/modo-ligacao.test.ts :: escolherProxima trata telefones vazio como sem telefone e ignora as já marcadas
+src/lib/modo-ligacao.test.ts :: filtrosDaLigacao força disponivel e recusa filtro inválido
+src/lib/modo-ligacao.test.ts :: gravarRodada e lerRodada voltam a mesma rodada, inclusive a empresa da vez
+src/lib/modo-ligacao.test.ts :: gravarRodada não lança quando o armazenamento recusa
+src/lib/modo-ligacao.test.ts :: lerRodada ignora outra consulta e JSON inválido
+src/lib/modo-ligacao.test.ts :: progresso soma registradas, puladas e sem telefone e nunca passa do total
+src/lib/modo-ligacao.test.ts :: recomecarComPuladas volta só as puladas
+src/lib/modo-ligacao.test.ts :: registrar, pular e comAtual atualizam a rodada sem mutar a anterior
+src/lib/modo-ligacao.test.ts :: sem sessionStorage lerRodada devolve null e gravarRodada não quebra
+src/lib/modo-ligacao.test.ts :: urlLigacao leva os filtros, tira página e disponibilidade e diz o que fazer sem telefone
 src/lib/prospeccao-base/arquivos-drive.test.ts :: associa origem apenas quando matriz e manifesto conferem
 src/lib/prospeccao-base/arquivos-drive.test.ts :: cada execução ganha nome distinto; retomada mantém nome e hash
 src/lib/prospeccao-base/arquivos-drive.test.ts :: confere pai e escapa query sem interpretar células
@@ -1663,17 +2291,97 @@ src/lib/prospeccao-base/whatsapp.test.ts :: resposta incompleta ou ambígua é i
 src/lib/prospeccao-base/whatsapp.test.ts :: resposta incompleta ou ambígua é inconclusiva
 src/lib/prospeccao-base/whatsapp.test.ts :: revalidar sim permite consultar registro conclusivo
 src/lib/prospeccao-base/whatsapp.test.ts :: timeout não vaza erro de transporte e não descarta contato
+src/lib/retorno-gestor.test.ts :: a coleta do Histórico mantém a ficha anterior e sua coleta paginada
+src/lib/retorno-gestor.test.ts :: configuração pode voltar ao filtro sem uma seleção de conversa
+src/lib/retorno-gestor.test.ts :: ficha histórica conserva origem da coleta e sua página
+src/lib/retorno-gestor.test.ts :: grupo preserva separadamente a página interna e o recorte do arquivo
+src/lib/retorno-gestor.test.ts :: reconstrói uma origem local com seus filtros 0
+src/lib/retorno-gestor.test.ts :: reconstrói uma origem local com seus filtros 1
+src/lib/retorno-gestor.test.ts :: reconstrói uma origem local com seus filtros 2
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 0
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 1
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 2
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 3
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 4
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 5
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 6
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 7
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 8
+src/lib/retorno-gestor.test.ts :: recusa contexto de conversa que excede o contrato 9
+src/lib/retorno-gestor.test.ts :: recusa fonte diferente do vendedor no filtro específico
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 0
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 1
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 10
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 11
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 12
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 13
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 14
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 15
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 16
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 17
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 18
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 19
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 2
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 20
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 3
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 4
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 5
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 6
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 7
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 8
+src/lib/retorno-gestor.test.ts :: recusa transporte ambíguo, fora dos limites ou de outra origem 9
+src/lib/retorno-gestor.test.ts :: WhatsApp recompõe somente destino local e sobrevive à composição do Histórico
 src/lib/telefone.test.ts :: celular de 11 dígitos com máscara e 55
 src/lib/telefone.test.ts :: fixo de 10 dígitos
 src/lib/telefone.test.ts :: telefone inválido devolve null
+src/lib/use-envio-venda.dom.test.tsx :: confirmação antiga não encerra estado de outro editor do mesmo ator nem remove intenção posterior
+src/lib/use-envio-venda.dom.test.tsx :: confirmação é conhecida por outro consumidor do mesmo ator mesmo se limpeza falhar
+src/lib/use-envio-venda.dom.test.tsx :: dois consumidores do ator compartilham envio e não rebaixam confirmação por segunda resposta
+src/lib/use-envio-venda.dom.test.tsx :: limpeza falha depois de confirmar e conserva sucesso; comando posterior não é removido
+src/lib/use-envio-venda.dom.test.tsx :: nova intenção nunca confirma silenciosamente alvo antigo e clique duplo usa uma chamada
+src/lib/use-envio-venda.dom.test.tsx :: persiste antes da rede; perde resposta, remonta e só replay explícito transmite entrada original
+src/lib/use-envio-venda.dom.test.tsx :: primeira recusa de campos tardia após desmontagem não libera um comando em recuperação
+src/lib/use-envio-venda.dom.test.tsx :: recusa inconclusiva conserva payload, conclusiva permite intenção nova com chave nova
+src/lib/use-envio-venda.dom.test.tsx :: remontagem respeita envio em voo do mesmo ator e não trava outro ator
+src/lib/use-envio-venda.dom.test.tsx :: resposta tardia limpa somente o próprio comando e não toca outro ator
+src/lib/use-envio-venda.dom.test.tsx :: storage indisponível bloqueia transmissão; não anuncia resposta desconhecida
+src/lib/use-envio-venda.dom.test.tsx :: validação explícita da primeira transmissão libera correção, replay após perda conserva comando
+src/lib/venda-envio.test.ts :: comando posterior ou de outro ator não é removido pela confirmação antiga
+src/lib/venda-envio.test.ts :: persistência conserva identidade, tipo e entrada congelada depois de reload, sem trocar chave
+src/lib/venda-envio.test.ts :: storage inválido ou comando de outro ator nunca é sobrescrito
 src/lib/whatsapp-indicadores.test.ts :: conta conversas por fonte, pendências antigas e vendedores com envio hoje
 src/lib/whatsapp-indicadores.test.ts :: desconta noites e fim de semana do tempo até resposta
 src/lib/whatsapp-indicadores.test.ts :: dia é de Brasília, duplicatas não contam duas vezes e grupos/status são excluídos
 src/lib/whatsapp-indicadores.test.ts :: média usa primeira recebida de cada sequência e somente respostas de hoje
 src/lib/whatsapp-indicadores.test.ts :: vazio e ausência de respostas não inventam média; piloto não é vendedor
 src/prospeccao-base-python.test.ts :: campanha preserva lock portátil e compatibilidade com o Google V2 em fixtures offline
+src/retorno-de-toque.test.ts :: app/fila/atendimento/[id]/page.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/buscar/empresas-recentes.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/buscar/page.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/buscar/resultados.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/cartao.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/central.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/google/[id]/page.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/google/entrega.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/google/entregas.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/google/page.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/google/planejamento.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/localizar/page.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/localizar/pessoal.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/sem-interesse/page.tsx não tem Button asChild com Link puro
 src/server/atendimento/consulta.test.ts :: sem a chave telefones no resumo, Meu dia e Carteira caem no telefone principal; lista vazia da 0064 continua vazia
 src/server/atendimento/operacoes.test.ts :: adaptadores recusam comando inválido antes da conexão sem serializar erros SQL
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação a_contatar atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação arquivada atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação atendimento atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação cliente atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação em_negociacao atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação indisponivel atual
+src/server/atendimento/pos-registro.test.ts :: iniciar/retomar usa situação sem_interesse atual
+src/server/atendimento/pos-registro.test.ts :: interessado abre somente negociação ativa atual autorizada
+src/server/atendimento/pos-registro.test.ts :: leitura recusada, alvo ausente e infraestrutura não inventam destino
+src/server/atendimento/pos-registro.test.ts :: replay arquivado vai ao recorte e retomado permanece sem ressuscitar negociação
+src/server/atendimento/pos-registro.test.ts :: retornar_depois abre somente negociação ativa atual autorizada
 src/server/atendimento/transicao.test.ts :: classificarVinculoLegado contradição com exclusividade Google não escolhe vencedor
 src/server/atendimento/transicao.test.ts :: classificarVinculoLegado Google ativo é autoritativo quando não existe responsável
 src/server/atendimento/transicao.test.ts :: classificarVinculoLegado mantém ambiguidade pendente ({ responsavel: 'A', google: null, …(2) })
@@ -1750,10 +2458,12 @@ src/server/casa-dados/cliente.test.ts :: classifica HTTP 403 sem retry
 src/server/casa-dados/cliente.test.ts :: classifica HTTP 429 sem retry
 src/server/casa-dados/cliente.test.ts :: classifica HTTP 500 sem retry
 src/server/casa-dados/cliente.test.ts :: contatos ausentes ou inválidos permanecem sem telefone/email inventado
+src/server/casa-dados/cliente.test.ts :: envia os CNPJs excluídos à Casa dos Dados antes de ler o retorno
 src/server/casa-dados/cliente.test.ts :: falha de rede não repete pesquisa
 src/server/casa-dados/cliente.test.ts :: faz uma única chamada completa com chave apenas no header e origem fixa
 src/server/casa-dados/cliente.test.ts :: normaliza o contrato completo observado, inclusive datas com horário e contatos estruturados
 src/server/casa-dados/cliente.test.ts :: recusa resposta maior que 2MB e JSON inválido
+src/server/casa-dados/cliente.test.ts :: rejeição do filtro pelo fornecedor não dispara consulta sem exclusões
 src/server/casa-dados/cliente.test.ts :: sócios completos são normalizados apenas quando solicitados para sanitização posterior no banco
 src/server/casa-dados/filtros.test.ts :: Brasil inteiro e múltiplos estados inteiros não acrescentam cidade
 src/server/casa-dados/filtros.test.ts :: capital fracionário é recusado sem arredondar ou consumir cota
@@ -1908,6 +2618,7 @@ src/server/db/pool.test.ts :: mesma URL devolve a mesma instância, sobrevivendo
 src/server/db/pool.test.ts :: respeita limite de produção e registra cada pool uma vez na Vercel
 src/server/db/pool.test.ts :: URLs diferentes são pools diferentes
 src/server/db/pool.test.ts :: URLs distintas recebem registro próprio na Vercel
+src/server/db/regiao-vercel.test.ts :: funções da Vercel rodam perto do banco de produção
 src/server/db/sem-identidade.test.ts :: aridade errada lança antes de tocar no banco
 src/server/db/sem-identidade.test.ts :: nome fora do mapa lança antes de tocar no banco
 src/server/db/sem-identidade.test.ts :: o mapa tem exatamente as sete funções da spec
@@ -1919,6 +2630,7 @@ src/server/db/ssl.test.ts :: configSsl verify com nome de servidor valida o cert
 src/server/db/ssl.test.ts :: configSsl verify sem CA valida contra as CAs do sistema
 src/server/diretivas.test.ts :: arquivos 'use server' a varredura enxerga a action que mora em src/
 src/server/diretivas.test.ts :: arquivos 'use server' app\carteira\venda-acao.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\[id]\ficha-acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\busca\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\busca\detalhe-acao.tsx só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\google\acoes.ts só exporta função
@@ -1926,10 +2638,12 @@ src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\grupos\acoes.
 src/server/diretivas.test.ts :: arquivos 'use server' app\empresas\importar\acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\atendimento\acoes.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\fila\atendimento\leitura-acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\acoes.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\sugestoes-ia.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\acoes.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\sugestoes-ia.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\localizar\registrar-visita-acao.ts só exporta função
-src/server/diretivas.test.ts :: arquivos 'use server' app\fila\sem-interesse\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\funil\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\login\acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\meu-dia\historico-acao.ts só exporta função
@@ -2284,6 +2998,8 @@ src/server/prospeccao-base/workflow.test.ts :: retorno success/data é classific
 src/server/prospeccao-base/workflow.test.ts :: validação do upload recusa cabeçalhos duplicados antes de acessar planilha
 src/server/prospeccao-base/workflow.test.ts :: validação do upload recusa UTF-8 inválido
 src/server/prospeccao-base/workflow.test.ts :: workflow manual só consulta registro e não exporta credenciais
+src/server/vendas/pos-venda.test.ts :: destino lê venda autorizada por chave e autor após sucesso, inclusive negociação encerrada
+src/server/vendas/pos-venda.test.ts :: recompra usa vínculo e venda, sem confiar no empresaId local; falha de leitura permanece separada
 src/server/whatsapp/consulta.test.ts :: cursor forjado e vínculo removido não fazem consulta
 src/server/whatsapp/consulta.test.ts :: enriquece mensagens com empresa por telefone confirmado e mantém mensagens quando CRM falha
 src/server/whatsapp/consulta.test.ts :: falha parcial conserva cursor; sucesso avança e tentativa seguinte só consulta pendentes
@@ -2302,3 +3018,10 @@ src/server/whatsapp/midia.test.ts :: falha de rede ou mídia expirada retorna er
 src/server/whatsapp/midia.test.ts :: interrompe resposta grande mesmo sem content-length
 src/server/whatsapp/midia.test.ts :: não baixa arquivo de outra conversa nem ID ambíguo
 src/server/whatsapp/midia.test.ts :: rejeita imagem ativa, base64 inválido e resposta excessiva
+src/styles/estados.test.ts :: botão afunda enquanto pressionado
+src/styles/estados.test.ts :: com reduzir movimento, o ícone do indicador fica parado
+src/styles/estados.test.ts :: indicador fica oculto até pendente e aparece com 100 ms de atraso
+src/styles/estados.test.ts :: indicador não ocupa espaço antes dos 100 ms, para o rótulo não pular
+src/styles/estados.test.ts :: item do menu afunda e, recolhido, troca o ícone pelo indicador só aos 100 ms
+src/styles/estados.test.ts :: região pendente esmaece sem bloquear o toque
+src/styles/estados.test.ts :: transição do botão inclui transform
