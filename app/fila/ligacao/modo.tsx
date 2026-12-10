@@ -16,6 +16,13 @@ import styles from './ligacao.module.css'
 const POR_PAGINA = 20
 
 type Pagina = Awaited<ReturnType<typeof lerPaginaLigacaoAcao>>
+const FALHA_LEITURA = 'Não foi possível carregar as empresas. Tente novamente.'
+
+// A action também pode ser recusada no transporte (sem rede, 500, action que sumiu depois
+// de um deploy). Vira o mesmo erro com "Tentar novamente", em vez de carregar para sempre.
+async function lerPagina(filtros: FiltrosPessoais, pagina: number): Promise<Pagina> {
+  try { return await lerPaginaLigacaoAcao(filtros, pagina) } catch { return { ok: false, erro: FALHA_LEITURA } }
+}
 type Situacao = { tipo: 'carregando' } | { tipo: 'pronto' } | { tipo: 'erro'; erro: string }
 
 export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filtros: FiltrosPessoais; pularSemTelefone: boolean; rotuloFiltros: string }) {
@@ -26,6 +33,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const [situacao, setSituacao] = useState<Situacao>({ tipo: 'carregando' })
   const [aviso, setAviso] = useState<AvisoDestino | null>(null)
   const [historico, setHistorico] = useState<{ empresaId: string; contatos: Contato[] } | null>(null)
+  const [focarTitulo, setFocarTitulo] = useState(false)
   // Cada procura ganha um número; resposta de uma procura antiga (StrictMode, clique novo) é descartada.
   const geracao = useRef(0)
   const atual = situacao.tipo === 'pronto' ? rodada?.atual ?? null : null
@@ -41,7 +49,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     let r = inicial
     if (r.atual) { guardar(r); setSituacao({ tipo: 'pronto' }); return }
     for (let pagina = 1; ; pagina++) {
-      const lida = pagina === 1 && primeira ? primeira : await lerPaginaLigacaoAcao(filtros, pagina)
+      const lida = pagina === 1 && primeira ? primeira : await lerPagina(filtros, pagina)
       if (geracao.current !== minha) return
       if (!lida.ok) { guardar(r); setSituacao({ tipo: 'erro', erro: lida.erro }); return }
       const escolha = escolherProxima(lida.empresas, r, pularSemTelefone)
@@ -57,7 +65,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     const minha = ++geracao.current
     const guardada = lerRodada(consulta)
     if (guardada) return procurar(guardada, minha)
-    const primeira = await lerPaginaLigacaoAcao(filtros, 1)
+    const primeira = await lerPagina(filtros, 1)
     if (geracao.current !== minha) return
     if (!primeira.ok) { setSituacao({ tipo: 'erro', erro: primeira.erro }); return }
     return procurar(novaRodada(consulta, primeira.total), minha, primeira)
@@ -66,6 +74,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   function seguir(r: Rodada) {
     const minha = ++geracao.current
     guardar(r)
+    setFocarTitulo(true)
     setSituacao({ tipo: 'carregando' })
     void procurar(r, minha)
   }
@@ -100,14 +109,18 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const { feitas, total } = rodada ? progresso(rodada) : { feitas: 0, total: 0 }
   const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={urlPessoal(daLocalizar)} />
 
-  if (atual) return <EmpresaFoco key={atual.id} empresa={atual} cabecalho={cabecalho} aviso={aviso}
-    historico={historico?.empresaId === atual.id ? historico.contatos : null}
-    formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima" onSaved={aoRegistrar} />}
-    aoPular={aoPular} />
-
+  // Cabeçalho e região do aviso ficam montados entre uma empresa e outra: o cabeçalho não
+  // pisca, e o aviso troca de texto num role="status" que já existia, que é o que o leitor anuncia.
   return <main className={styles.pagina}>
     {cabecalho}
-    {situacao.tipo === 'carregando' && <p role="status" className={styles.estado}>Carregando empresas…</p>}
+    <p role="status" className={aviso ? styles.aviso : styles.avisoVazio}>
+      {aviso && <>{aviso.texto}<BotaoLink href={aviso.href} variant="outline" size="sm">Abrir</BotaoLink></>}
+    </p>
+    {atual && <EmpresaFoco key={atual.id} empresa={atual} focarTitulo={focarTitulo}
+      historico={historico?.empresaId === atual.id ? historico.contatos : null}
+      formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima" onSaved={aoRegistrar} />}
+      aoPular={aoPular} />}
+    {situacao.tipo === 'carregando' && <p className={styles.estado}>Carregando empresas…</p>}
     {situacao.tipo === 'erro' && <div className={styles.estado}>
       <Alert variant="danger">{situacao.erro}</Alert>
       <Button type="button" variant="outline" onClick={() => {
@@ -115,7 +128,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
         setSituacao({ tipo: 'carregando' }); void comecar()
       }}>Tentar novamente</Button>
     </div>}
-    {situacao.tipo === 'pronto' && <div className={styles.estado}>
+    {situacao.tipo === 'pronto' && !atual && <div className={styles.estado}>
       <h2>Você ligou para todas as empresas desta rodada</h2>
       <BotaoLink href={urlPessoal(daLocalizar)} variant="outline">Voltar para Localizar</BotaoLink>
     </div>}

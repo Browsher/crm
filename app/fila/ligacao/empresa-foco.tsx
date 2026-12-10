@@ -1,5 +1,5 @@
 'use client'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '@/src/components/ui/badge'
 import { BotaoLink } from '@/src/components/ui/botao-link'
 import { Button } from '@/src/components/ui/button'
@@ -12,7 +12,6 @@ import type { Contato } from '@/src/features/contato/historico'
 import { dataEmpresa } from '@/src/lib/empresa-visual'
 import type { EmpresaLigacao } from '@/src/lib/modo-ligacao'
 import { linkTelefone, type LinkTelefone } from '@/src/lib/telefone'
-import type { AvisoDestino } from '../localizar/proxima'
 import styles from './ligacao.module.css'
 
 const ORIGENS: Record<string, string> = { google: 'Google', banco: 'Banco', legado: 'Legado' }
@@ -31,21 +30,26 @@ export function CabecalhoLigacao({ rotuloFiltros, feitas, total, hrefSair }: { r
 
 type Props = {
   empresa: EmpresaLigacao
-  cabecalho: ReactNode
-  aviso: AvisoDestino | null
+  // Depois de Registrar ou Pular: o foco vai para o nome da nova empresa, para o teclado
+  // seguir dali e o leitor de tela anunciar a troca. Ao abrir a página, o foco fica onde está.
+  focarTitulo: boolean
   // null enquanto a leitura não volta; falha de leitura chega como lista vazia.
   historico: Contato[] | null
   formulario: ReactNode
   aoPular: () => void
 }
 
-// Só apresentação. A rodada e a escolha da próxima ficam em modo.tsx.
-export function EmpresaFoco({ empresa, cabecalho, aviso, historico, formulario, aoPular }: Props) {
+// Só apresentação. A rodada, o cabeçalho e o aviso de destino ficam em modo.tsx.
+export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPular }: Props) {
   const ids = useId()
   const [outrosAbertos, setOutrosAbertos] = useState(false)
   const [painel, setPainel] = useState<'historico' | 'ficha' | null>(null)
   const botaoHistorico = useRef<HTMLButtonElement>(null)
   const botaoFicha = useRef<HTMLButtonElement>(null)
+  const titulo = useRef<HTMLHeadingElement>(null)
+  // Cada empresa monta de novo pela chave em modo.tsx; focarTitulo só passa a true em
+  // Registrar ou Pular, no mesmo lote que desmonta a empresa anterior.
+  useLayoutEffect(() => { if (focarTitulo) titulo.current?.focus() }, [focarTitulo])
   const numeros = (empresa.telefones ?? []).map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
     .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
   const principal = numeros[0]
@@ -54,13 +58,11 @@ export function EmpresaFoco({ empresa, cabecalho, aviso, historico, formulario, 
   const semHistorico = historico !== null && historico.length === 0
   const verFicha = <Button ref={botaoFicha} type="button" variant="outline" size="lg" onClick={() => setPainel('ficha')}>Ver ficha</Button>
 
-  return <main className={styles.pagina}>
-    {cabecalho}
-    {aviso && <p role="status" className={styles.aviso}>{aviso.texto}<BotaoLink href={aviso.href} variant="outline" size="sm">Abrir</BotaoLink></p>}
+  return <>
     <div className={styles.corpo}>
       <section className={styles.principal} aria-labelledby={ids + '-nome'}>
         <Badge variant="success" className={styles.etiqueta}>A contatar</Badge>
-        <h2 id={ids + '-nome'} className={styles.nome}>{empresa.nome}</h2>
+        <h2 ref={titulo} id={ids + '-nome'} tabIndex={-1} className={styles.nome}>{empresa.nome}</h2>
         {descricao && <p className={styles.descricao}>{descricao}</p>}
         <div className={styles.telefone}>
           {principal
@@ -112,5 +114,5 @@ export function EmpresaFoco({ empresa, cabecalho, aviso, historico, formulario, 
     </Dialog>}
     {painel === 'ficha' && <DadosEmpresaPainel referencia={{ tipo: 'cadastro', empresaId: empresa.id }}
       aoFechar={() => { setPainel(null); botaoFicha.current?.focus({ preventScroll: true }) }} />}
-  </main>
+  </>
 }
