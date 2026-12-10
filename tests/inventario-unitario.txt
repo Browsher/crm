@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2252
+# Total: 2271
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -1174,6 +1174,7 @@ src/features/empresas/telefone.test.ts :: normalizarTelefone "ligar de manha" vi
 src/features/fila/mensagens.test.ts :: consulta pessoal explica recusa de autorização sem sugerir aquisição global
 src/features/funil/consulta.test.ts :: empresa acessível sem telefone permite atendimento, empresa inacessível retorna null
 src/features/funil/consulta.test.ts :: Funil enriquece em lotes de até100 e total não lê arquivo completo
+src/features/funil/consulta.test.ts :: quadro e detalhe do Funil não levam telefones, contato nem selo do resumo
 src/features/funil/regras.test.ts :: venda converte reais em centavos exatos e normaliza observação
 src/features/funil/regras.test.ts :: venda recusa valores ambíguos, fora do limite, data impossível e chave inválida
 src/features/google/regras.test.ts :: critério inválido impede salvar e critério válido acompanha o plano

@@ -170,6 +170,9 @@ test('reagendar para o futuro mantém empresa na agenda e na Carteira', async ({
 test('perda de vínculo ao abrir remove card sem serializar histórico privado', async ({ page }) => {
   await entrar(page)
   const total = await itens(page).count()
+  // Controle positivo: antes da perda, o card mostra o número próprio da empresa.
+  const ligar = page.locator('a[href="tel:+5511999990508"]')
+  await expect(card(page, 'Meu Dia Posse Perdida').locator('a[href="tel:+5511999990508"]')).toHaveCount(1)
   await comBancoGrupos(c => c.query('UPDATE empresa_vinculo SET vendedor_id=(SELECT id FROM usuario WHERE email=$2) WHERE empresa_id=$1', [EMPRESA_MEU_DIA_POSSE_PERDIDA, 'meudiaprivadae2e@teste.local']))
   let payload = ''
   await page.route('**/meu-dia*', async rota => {
@@ -184,7 +187,11 @@ test('perda de vínculo ao abrir remove card sem serializar histórico privado',
   expect(payload).not.toContain('Nota de Meu Dia Posse Perdida')
   await expect(painel(page)).toHaveCount(0)
   await expect(itens(page)).toHaveCount(total - 1)
-  await expect(page.getByRole('main')).not.toContainText('11999990401')
+  // A tela mostra o número formatado; a ausência é conferida no link e no texto formatado.
+  await expect(ligar).toHaveCount(0)
+  await expect(page.locator('a[href="https://wa.me/5511999990508"]')).toHaveCount(0)
+  await expect(page.getByRole('main')).not.toContainText('99999-0508')
+  expect(payload).not.toContain('11999990508')
 })
 
 

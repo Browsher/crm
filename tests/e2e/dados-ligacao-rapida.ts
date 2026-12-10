@@ -26,12 +26,12 @@ export const LIGACAO_CLIENTE = { id: idDe(12607), nome: 'Ligação Rápida Clien
 export async function prepararLigacaoRapida(banco: BancoDeTeste) {
   const eu = await criarUsuarioComSenha(banco, 'vendedor', 'ligacaoe2e', 'Senha-e2e-2026', { pendente: false })
   const pagina = [
-    [LIGACAO.a, CNAE_LIGACAO, '11987650001', 1],
-    [LIGACAO.b, CNAE_LIGACAO, '11987650002', 2],
-    [LIGACAO.c, CNAE_LIGACAO, '11987650003', 3],
-    [LIGACAO.d, CNAE_LIGACAO, '11987650004', 4],
-    [LIGACAO_MUDOU.e, CNAE_LIGACAO_MUDOU, '11987650005', 5],
-    [LIGACAO_MUDOU.f, CNAE_LIGACAO_MUDOU, '11987650006', 6],
+    [LIGACAO.a, CNAE_LIGACAO, '11987651201', 1],
+    [LIGACAO.b, CNAE_LIGACAO, '11987651202', 2],
+    [LIGACAO.c, CNAE_LIGACAO, '11987651203', 3],
+    [LIGACAO.d, CNAE_LIGACAO, '11987651204', 4],
+    [LIGACAO_MUDOU.e, CNAE_LIGACAO_MUDOU, '11987651205', 5],
+    [LIGACAO_MUDOU.f, CNAE_LIGACAO_MUDOU, '11987651206', 6],
   ] as const
   for (const [empresa, cnae, telefone, posicao] of pagina) {
     await banco.sql('INSERT INTO empresa(id,razao_social,telefone,cnae_principal) VALUES($1,$2,$3,$4)', [empresa.id, empresa.nome, telefone, cnae])
@@ -44,7 +44,7 @@ export async function prepararLigacaoRapida(banco: BancoDeTeste) {
   await banco.sql('UPDATE empresa_vinculo SET iniciada_em=now() WHERE empresa_id=ANY($1::uuid[])', [[LIGACAO.d.id, LIGACAO_MUDOU.e.id]])
 
   const cliente = LIGACAO_CLIENTE
-  await banco.sql('INSERT INTO empresa(id,razao_social,telefone,contato_nome) VALUES($1,$2,$3,$4)', [cliente.id, cliente.nome, '11987650007', cliente.contato])
+  await banco.sql('INSERT INTO empresa(id,razao_social,telefone,contato_nome) VALUES($1,$2,$3,$4)', [cliente.id, cliente.nome, '11987651207', cliente.contato])
   await vincularEmpresaTeste(banco, cliente.id, eu.id, 'legado')
   await banco.sql('INSERT INTO empresa_fila(empresa_id,vendedor_id) VALUES($1,$2)', [cliente.id, eu.id])
   await banco.sql("INSERT INTO empresa_dados_cadastrais(empresa_id,fonte,coletado_em,telefones) VALUES($1,'CNPJ.biz',now(),'[\"1133330007\"]')", [cliente.id])
