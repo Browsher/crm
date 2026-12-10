@@ -16,6 +16,7 @@ import { prepararFunil } from '../../tests/e2e/dados-funil'
 import { prepararAtendimentoDireto } from '../../tests/e2e/dados-atendimento'
 import { prepararSemInteresse } from '../../tests/e2e/dados-sem-interesse'
 import { prepararMeuDia } from '../../tests/e2e/dados-meu-dia'
+import { prepararLigacaoRapida } from '../../tests/e2e/dados-ligacao-rapida'
 import { iniciarWhatsAppDeTeste } from '../../tests/e2e/whatsapp-mock'
 import { prepararRedesign } from '../../tests/e2e/dados-redesign'
 import { prepararGoogle, GOOGLE_TOKEN_E2E } from '../../tests/e2e/dados-google'
@@ -81,6 +82,7 @@ try {
   await prepararFilaVisual(banco)
   await prepararCarteiraVisual(banco)
   await prepararMeuDia(banco)
+  await prepararLigacaoRapida(banco)
   await prepararFunil(banco)
   await prepararAtendimentoDireto(banco)
   await prepararSemInteresse(banco)

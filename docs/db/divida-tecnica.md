@@ -1482,3 +1482,61 @@ Achados da fatia, fora do escopo dela: três arquivos que nenhum outro importa,
 `src/components/crm/fontes-busca.tsx`, `app/fila/localizar/formulario.tsx` e
 `app/fila/localizar/paginacao.tsx`. A tela `/fila/localizar` usa `pessoal.tsx`.
 Remover numa fatia própria, conferindo antes que nenhum teste os importa.
+
+## Fatia ligação rápida: pendências e verificação à mão
+
+Spec: `docs/superpowers/specs/2026-12-07-ligacao-rapida-design.md`. O E2E
+(`tests/e2e/ligacao-rapida.spec.ts`) prova o "Registrar e próxima" no navegador
+e os links `tel:` e `wa.me` no Meu dia e na Carteira. Ele não prova o que
+acontece fora do navegador, quando o link chega ao aparelho.
+
+### Pergunta para o Banco, com gatilho
+
+Nos resultados de uma busca do Banco, a empresa que já é de outro vendedor
+aparece no card com os dados da busca salva, sem o componente de telefones. Em
+"Ver empresa" o telefone dela continua visível, como antes da fatia
+(`busca_empresa_detalhes_ler`, `0053`).
+
+A pergunta: o vendedor pode ver o telefone de uma empresa que já é de outro
+vendedor? A busca foi paga por ele, mas a empresa é atendida por outro.
+
+Gatilho: um vendedor ligar para um cliente que outro vendedor já atende. Aí a
+decisão volta ao usuário, e a regra, se mudar, fica no banco
+(`busca_empresa_detalhes_ler`), não no TypeScript.
+
+### Funil e Carteira ainda começam em "acompanhamento"
+
+Só a Prospecção começa sem resultado escolhido. Funil e Carteira continuam com
+"acompanhamento" pré-marcado: ali a conversa já está em andamento, e mudar mexe
+em mais duas guardas de saída. Entra com a fatia 4 (telas e nomes coerentes),
+junto com unificar as telas de registro.
+
+### Fatias seguintes
+
+- **Fatia 2, tentativas que não se perdem:** resultado por número (não existe,
+  é de outra empresa, não atende), resultado de WhatsApp ("mandei mensagem"),
+  horário do retorno, "não atendeu" voltar sozinho em X dias e contador de
+  tentativas.
+- **Fatia 3, lista com prioridade:** Prospecção aberta em "A contatar" e
+  ordenada, último contato no card, Meu dia que separa atrasados e registra sem
+  sair da página, Funil e Carteira por urgência, busca por telefone.
+- **Fatia 4, telas e nomes coerentes:** uma tela de registro e um nome por
+  empresa entre as telas, a descrição da atividade no lugar de "Não informado",
+  e Funil e Carteira sem resultado pré-marcado (acima).
+- **Fatia 5, modo ligação:** uma tela que mostra uma empresa por vez, sobre o
+  componente Telefones da empresa. Resolve também "Registrar e próxima" nos
+  pontos de entrada que ficaram só com "Registrar" (`AtendimentoNaLista` e
+  `busca-dialogo.tsx`).
+
+### Verificado à mão
+
+Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
+`docs/operacao/ligar-pelo-notebook.md`.
+
+| Verificação | Aparelho | Resultado | Data |
+|---|---|---|---|
+| Ligar pelo celular: abre o discador com o número e o +55 | Android e iPhone | a fazer | |
+| Ligar pareado: a chamada sai pelo celular da empresa via Vincular ao Celular | notebook Windows | a fazer | |
+| WhatsApp no notebook: abre o aplicativo do computador ou o WhatsApp Web na conversa do número | notebook | a fazer | |
+| WhatsApp no celular: abre o aplicativo na conversa do número | Android e iPhone | a fazer | |
+| Copiar: "Copiado" aparece e o número colado sai formatado | notebook e celular | a fazer | |
