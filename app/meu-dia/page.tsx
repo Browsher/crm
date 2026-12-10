@@ -1,4 +1,4 @@
-import { dataCivilSaoPaulo } from '@/src/lib/agenda-periodos'
+import { dataCivilSaoPaulo, horaCivilSaoPaulo } from '@/src/lib/agenda-periodos'
 import Link from 'next/link'
 import { lerAgendaAtendimento } from '@/src/server/atendimento/consulta'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
@@ -14,8 +14,9 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function PaginaMeuDia({ searchParams }: Props) {
   const eu = await exigir('vendedor')
-  const hoje = dataCivilSaoPaulo(new Date())
-  const [r, params] = await Promise.all([lerAgendaAtendimento(eu.usuarioId, hoje), searchParams])
+  const agora = new Date()
+  const hoje = dataCivilSaoPaulo(agora)
+  const [r, params] = await Promise.all([lerAgendaAtendimento(eu.usuarioId, hoje, horaCivilSaoPaulo(agora)), searchParams])
   const leitura = lerFiltrosMeuDia(params)
   const agenda = r.ok ? agendaDoDia(r.linhas) : []
   const filtradas = leitura.ok ? filtrarAgenda(agenda, leitura.filtros, hoje) : []

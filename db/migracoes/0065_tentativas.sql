@@ -343,4 +343,22 @@ END;
 $$;
 REVOKE EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) TO app_usuario;
+CREATE FUNCTION dia_util_somar(p_data date,p_dias integer) RETURNS date
+LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
+  SELECT d::date FROM generate_series(p_data+1,p_data+p_dias*2+7,interval '1 day') d
+  WHERE extract(isodow FROM d)<6 ORDER BY d OFFSET greatest(p_dias,1)-1 LIMIT 1;
+$$;
+GRANT EXECUTE ON FUNCTION dia_util_somar(date,integer) TO app_usuario;
+CREATE FUNCTION atendimento_tentar_de_novo(p_empresa uuid) RETURNS TABLE(data date,tipo text,em timestamptz)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT public.dia_util_somar((u.criado_em AT TIME ZONE 'America/Sao_Paulo')::date,CASE u.tipo WHEN 'nao_atendeu' THEN 2 ELSE 1 END),u.tipo,u.criado_em
+  FROM public.empresa_vinculo v
+  CROSS JOIN LATERAL (SELECT c.tipo,c.criado_em FROM public.contato c WHERE c.empresa_id=v.empresa_id AND c.tipo<>'nao_liguei'
+    ORDER BY c.criado_em DESC,c.id DESC LIMIT 1) u
+  WHERE v.empresa_id=p_empresa AND public.pode_ler() AND (v.vendedor_id=public.usuario_atual() OR public.eh_gestor())
+    AND v.arquivada_em IS NULL AND v.agenda_contato_id IS NULL AND u.tipo IN ('nao_atendeu','mensagem_enviada')
+    AND NOT public.empresa_cliente(p_empresa);
+$$;
+REVOKE EXECUTE ON FUNCTION atendimento_tentar_de_novo(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION atendimento_tentar_de_novo(uuid) TO app_usuario;
 COMMIT;

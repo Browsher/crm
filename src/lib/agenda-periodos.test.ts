@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dataCivilSaoPaulo, limitesPeriodoAgenda } from './agenda-periodos'
+import { dataCivilSaoPaulo, limitesPeriodoAgenda, horaCivilSaoPaulo } from './agenda-periodos'
 
 test('data civil usa Brasília antes e depois de sua meia-noite', () => {
   expect(dataCivilSaoPaulo(new Date('2026-11-06T02:59:59.999Z'))).toBe('2026-11-05')
@@ -22,4 +22,10 @@ test('virada de ano e fevereiro bissexto independem do fuso do host', () => {
   expect(limitesPeriodoAgenda('2028-01-31', 'mes_que_vem')).toEqual({ inicio: '2028-02-01', fim: '2028-02-29' })
   expect(limitesPeriodoAgenda('2028-02-28', 'amanha')).toEqual({ inicio: '2028-02-29', fim: '2028-02-29' })
   expect(limitesPeriodoAgenda('2028-02-29', 'amanha')).toEqual({ inicio: '2028-03-01', fim: '2028-03-01' })
+})
+
+test('hora civil de São Paulo, em HH:MM', () => {
+  expect(horaCivilSaoPaulo(new Date('2026-12-12T02:30:00Z'))).toBe('23:30')
+  expect(horaCivilSaoPaulo(new Date('2026-12-10T18:05:00Z'))).toBe('15:05')
+  expect(horaCivilSaoPaulo(new Date('2026-12-10T03:00:00Z'))).toBe('00:00')
 })

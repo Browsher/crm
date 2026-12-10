@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3024
+# Total: 3036
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -637,6 +637,7 @@ app/meu-dia/agenda.test.tsx :: filtro recusa valor fora da lista, repetido e nom
 app/meu-dia/agenda.test.tsx :: filtros válidos do Meu dia viram a própria url da agenda
 app/meu-dia/agenda.test.tsx :: formulário oferece os quatro recortes e períodos preservando pesquisa
 app/meu-dia/agenda.test.tsx :: nenhuma tentativa de destino arbitrário na query vira o caminho de volta
+app/meu-dia/agenda.test.tsx :: no mesmo dia, retornos com hora vêm primeiro, por hora; depois os sem hora, por nome
 app/meu-dia/agenda.test.tsx :: parâmetro desconhecido é ignorado, não invalida a agenda
 app/meu-dia/agenda.test.tsx :: parsing aceita próximos e só conserva período para próximos
 app/meu-dia/agenda.test.tsx :: próximos cruza busca sem acento e limites inclusivos dos períodos
@@ -1932,6 +1933,7 @@ src/google-pool.test.ts :: V1 vincula somente 01 e nao pede outras posicoes
 src/google-publicacao.test.ts :: publicacao exclui estado privado e backups do agente Google
 src/lib/agenda-periodos.test.ts :: amanhã, semana seguinte e mês seguinte usam dias civis inclusivos
 src/lib/agenda-periodos.test.ts :: data civil usa Brasília antes e depois de sua meia-noite
+src/lib/agenda-periodos.test.ts :: hora civil de São Paulo, em HH:MM
 src/lib/agenda-periodos.test.ts :: virada de ano e fevereiro bissexto independem do fuso do host
 src/lib/arquivo-legado.test.ts :: assinatura do manifesto independe da ordem das chaves e muda com atividade
 src/lib/arquivo-legado.test.ts :: operação restrita exige duas listas e 43 empresas; ensaio menor só local
@@ -2339,6 +2341,16 @@ src/lib/retorno-gestor.test.ts :: WhatsApp recompõe somente destino local e sob
 src/lib/telefone.test.ts :: celular de 11 dígitos com máscara e 55
 src/lib/telefone.test.ts :: fixo de 10 dígitos
 src/lib/telefone.test.ts :: telefone inválido devolve null
+src/lib/tentativas.test.ts :: dataHoraCurta
+src/lib/tentativas.test.ts :: não atendeu volta em 2 dias úteis, mensagem em 1
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-09, 1) = 2026-12-10
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-10, 2) = 2026-12-14
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-11, 1) = 2026-12-14
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-11, 2) = 2026-12-15
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-12, 2) = 2026-12-15
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-13, 1) = 2026-12-14
+src/lib/tentativas.test.ts :: somarDiasUteis(2026-12-31, 1) = 2027-01-01
+src/lib/tentativas.test.ts :: textoTentativas
 src/lib/use-envio-venda.dom.test.tsx :: confirmação antiga não encerra estado de outro editor do mesmo ator nem remove intenção posterior
 src/lib/use-envio-venda.dom.test.tsx :: confirmação é conhecida por outro consumidor do mesmo ator mesmo se limpeza falhar
 src/lib/use-envio-venda.dom.test.tsx :: dois consumidores do ator compartilham envio e não rebaixam confirmação por segunda resposta
