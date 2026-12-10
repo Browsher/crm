@@ -349,6 +349,7 @@ LANGUAGE sql IMMUTABLE SET search_path = '' AS $$
   SELECT d::date FROM generate_series(p_data+1,p_data+p_dias*2+7,interval '1 day') d
   WHERE extract(isodow FROM d)<6 ORDER BY d OFFSET greatest(p_dias,1)-1 LIMIT 1;
 $$;
+REVOKE EXECUTE ON FUNCTION dia_util_somar(date,integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dia_util_somar(date,integer) TO app_usuario;
 CREATE FUNCTION atendimento_tentar_de_novo(p_empresa uuid) RETURNS TABLE(data date,tipo text,em timestamptz)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
