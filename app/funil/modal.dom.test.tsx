@@ -946,3 +946,16 @@ test('registrar atendimento sem telefone na negociação avisa que não há núm
   await montar(); await abrirAtendimento()
   expect(host.textContent).toContain('Sem telefone cadastrado')
 })
+
+test('no Funil, Ligar não preenche o Número usado (spec §2: sem preenchimento automático)', async () => {
+  editorReal.ativo = true
+  vi.mocked(detalheAcao).mockResolvedValue(detalhe)
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
+  prepararContato.mockReset().mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { versao: 9, situacao: 'primeiro_contato' } })
+  await montar(); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
+  const painel = host.querySelector('aside')!
+  const ligar = painel.querySelector<HTMLAnchorElement>('a[href="tel:+5511999999999"]')!
+  ligar.addEventListener('click', e => e.preventDefault())
+  await act(async () => ligar.click())
+  expect(painel.querySelector<HTMLSelectElement>('select[name=telefone]')!.value).toBe('')
+})

@@ -117,7 +117,8 @@ BEGIN
 END;
 $$;
 CREATE FUNCTION contato_registrar_direto(p_empresa uuid,p_chave uuid,p_versao integer,p_tipo text,p_nota text,p_passo text,p_data text,p_hora text,p_telefone text,p_canal text) RETURNS jsonb
-LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.atendimento_executar(p_empresa,p_chave,p_versao,'contato',jsonb_build_object('tipo',p_tipo,'nota',nullif(btrim(p_nota),''),'proximoPasso',nullif(btrim(p_passo),''),'proximoPassoData',nullif(btrim(p_data),''),'proximoPassoHora',nullif(btrim(p_hora),''),'telefone',nullif(btrim(p_telefone),''),'canal',nullif(btrim(p_canal),''))); $$;
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.atendimento_executar(p_empresa,p_chave,p_versao,'contato',jsonb_build_object('tipo',p_tipo,'nota',nullif(btrim(p_nota),''),'proximoPasso',nullif(btrim(p_passo),''),'proximoPassoData',nullif(btrim(p_data),''))
+  || jsonb_strip_nulls(jsonb_build_object('proximoPassoHora',nullif(btrim(p_hora),''),'telefone',nullif(btrim(p_telefone),''),'canal',nullif(btrim(p_canal),'')))); $$;
 REVOKE EXECUTE ON FUNCTION contato_registrar_direto(uuid,uuid,integer,text,text,text,text,text,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION contato_registrar_direto(uuid,uuid,integer,text,text,text,text,text,text,text) TO app_usuario;
 CREATE TABLE telefone_marcacao (

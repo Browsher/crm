@@ -28,6 +28,8 @@ export type PropsFormulario = {
     aoSalvar: (navegar?: () => void) => void
     aoMudarEnvio: (pendente: boolean) => void
     aoCancelar: () => void
+    // Painel aberto pelas listas: os dados ficam no cliente e o refresh do roteador não os relê.
+    aoAtualizar?: () => void
     // Só o painel da Localizar empresas: "Registrar e próxima" fica na lista em vez de ir ao destino.
     aoSalvarEProxima?: (aviso: AvisoDestino | null) => void
   }
@@ -58,9 +60,10 @@ export function Formulario({ empresa, fase, contatos, marcacoes = [], filtros, l
   const [numeroEscolhido, setNumeroEscolhido] = useState<{ telefone: string; canal: CanalContato; marca: number } | null>(null)
   const empresaId = empresa.id
   const marcavel = empresaId && empresa.situacao !== 'indisponivel' && empresa.situacao !== 'arquivada'
+  const reler = () => lateral?.aoAtualizar ? lateral.aoAtualizar() : router.refresh()
   const marcacao = marcavel ? {
-    marcar: async (telefone: string, motivo: Parameters<typeof marcarTelefoneAcao>[2]) => { const r = await marcarTelefoneAcao(empresaId, telefone, motivo); if (r.ok) router.refresh(); return r.ok },
-    desmarcar: async (telefone: string) => { const r = await desmarcarTelefoneAcao(empresaId, telefone); if (r.ok) router.refresh(); return r.ok },
+    marcar: async (telefone: string, motivo: Parameters<typeof marcarTelefoneAcao>[2]) => { const r = await marcarTelefoneAcao(empresaId, telefone, motivo); if (r.ok) reler(); return r.ok },
+    desmarcar: async (telefone: string) => { const r = await desmarcarTelefoneAcao(empresaId, telefone); if (r.ok) reler(); return r.ok },
   } : undefined
   function concluir(empresaId: string, confirmacao: ConfirmacaoContato) {
     if (!confirmacao.ok) return

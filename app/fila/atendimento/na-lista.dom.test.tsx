@@ -6,11 +6,12 @@ import type { ResumoEmpresa } from '@/src/lib/empresa-visual'
 import { Cartao } from '../cartao'
 import { AtendimentoNaLista } from './na-lista'
 
-const m = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn(), refresh: vi.fn(), iniciar: vi.fn(), retomar: vi.fn(), registrar: vi.fn() }))
+const m = vi.hoisted(() => ({ push: vi.fn(), back: vi.fn(), refresh: vi.fn(), iniciar: vi.fn(), retomar: vi.fn(), registrar: vi.fn(), marcar: vi.fn(), desmarcar: vi.fn() }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: m.push, back: m.back, refresh: m.refresh }) }))
 vi.mock('@/app/empresas/busca/detalhe-acao', () => ({ lerDetalhesEmpresaAcao: vi.fn() }))
 vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: vi.fn(), registrarContatoAcao: m.registrar }))
 vi.mock('./acoes', () => ({ iniciarAtendimentoAcao: m.iniciar, retomarAtendimentoAcao: m.retomar }))
+vi.mock('@/src/features/telefones/acao', () => ({ marcarTelefoneAcao: m.marcar, desmarcarTelefoneAcao: m.desmarcar }))
 
 const empresa: ResumoEmpresa = { referencia: { tipo: 'cadastro', empresaId: 'empresa' }, id: 'empresa', nome: 'Loja Aurora',
   cnpj: null, cnae: null, atividade: null, bairro: null, cidade: null, uf: null, origens: ['banco'], recebidaEm: null,
@@ -148,4 +149,18 @@ test('o painel mostra o contador de tentativas ao lado do nome', async () => {
   await montar(carregar)
   await clicar('Continuar atendimento')
   expect(painel()?.textContent).toContain('1 tentativa')
+})
+
+test('marcar um número relê o painel aberto pela lista', async () => {
+  const marcada = { ...empresa, telefones: ['11987651201', '11977776666'] }
+  const carregar = vi.fn().mockResolvedValue({ ok: true, dados: { ...dados, empresa: marcada } })
+  m.marcar.mockResolvedValue({ ok: true })
+  await montar(carregar)
+  await clicar('Continuar atendimento')
+  expect(carregar).toHaveBeenCalledTimes(1)
+  await act(async () => [...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Marcar número (11) 98765-1201')!.click())
+  await clicar('Não existe')
+  expect(m.marcar).toHaveBeenCalledWith('empresa', '11987651201', 'nao_existe')
+  // A lista guarda os dados do painel no cliente: o refresh do roteador não os relê.
+  expect(carregar).toHaveBeenCalledTimes(2)
 })

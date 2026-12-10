@@ -179,3 +179,24 @@ test('o envio leva número, canal e hora', async () => {
   const form = gravar.mock.calls[0][1] as FormData
   expect([form.get('telefone'), form.get('canal'), form.get('proximoPassoHora')]).toEqual(['11987651201', 'ligacao', '15:00'])
 })
+
+test('com o formulário escondido (empresa a contatar), clicar em Ligar não cria rascunho', async () => {
+  const rascunho = vi.fn()
+  await act(async () => root.render(<FormularioContato empresaId="oculta" versao={2} fase="inicial" somenteConfirmacao onDraftChange={rascunho}
+    telefones={DOIS} numeroEscolhido={{ telefone: '11987651201', canal: 'ligacao', marca: 1 }} />))
+  expect(sessionStorage.getItem('crm:contato:v1:oculta')).toBeNull()
+  expect(rascunho).not.toHaveBeenCalled()
+})
+
+test('sair de Mandei mensagem devolve o canal do último clique, ou nenhum', async () => {
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={2} fase="inicial" telefones={DOIS} numeroEscolhido={{ telefone: '11987651201', canal: 'ligacao', marca: 1 }} />))
+  await act(async () => campo<HTMLInputElement>('input[value=mensagem_enviada]').click())
+  expect(host.textContent).toContain('· WhatsApp')
+  await act(async () => campo<HTMLInputElement>('input[value=nao_atendeu]').click())
+  expect(host.textContent).toContain('· ligação')
+  expect(host.textContent).not.toContain('· WhatsApp')
+  await act(async () => root.render(<FormularioContato empresaId="q" versao={2} fase="inicial" />))
+  await act(async () => campo<HTMLInputElement>('input[value=mensagem_enviada]').click())
+  await act(async () => campo<HTMLInputElement>('input[value=nao_atendeu]').click())
+  expect(host.textContent).not.toMatch(/· (WhatsApp|ligação)/)
+})

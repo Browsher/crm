@@ -144,12 +144,15 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   const congelado = pendente || somenteLeitura || Boolean(envio && !envio.resolvido)
   const marcaAplicada = useRef<number | null>(null)
   useEffect(() => {
-    if (!numeroEscolhido || congelado || marcaAplicada.current === numeroEscolhido.marca) return
+    // Com o formulário escondido (só confirmação), o clique não vira rascunho que ninguém vê.
+    if (!numeroEscolhido || congelado || somenteConfirmacao && !envio || marcaAplicada.current === numeroEscolhido.marca) return
     marcaAplicada.current = numeroEscolhido.marca
     alterar({ telefone: numeroEscolhido.telefone, canal: atual.tipo === 'mensagem_enviada' ? 'whatsapp' : numeroEscolhido.canal })
     // Só a marca nova dispara: alterar e atual mudam a cada tecla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [numeroEscolhido?.marca, congelado])
+  }, [numeroEscolhido?.marca, congelado, somenteConfirmacao, envio])
+  // Saindo de "Mandei mensagem", o canal volta ao do último clique no mesmo número, ou a nenhum.
+  const canalDoClique = (): RascunhoContato['canal'] => numeroEscolhido && numeroEscolhido.telefone === atual.telefone ? numeroEscolhido.canal : ''
   const numerosOferecidos = telefones.map(linkTelefone).filter(n => n !== null)
     .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
   const faseAtual = preparado?.fase ?? fase
@@ -187,7 +190,7 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     {(estado.erro || erroPreparacao || sessao.erro) && <Alert variant="danger">{estado.erro || erroPreparacao || 'Não foi possível recuperar as anotações desta aba.'}</Alert>}
     {mensagemConfirmacao && <p role="status">{mensagemConfirmacao}</p>}
     {avisoConfirmacao && <p role="status">{avisoConfirmacao}</p>}
-    <fieldset className="grid gap-2"><legend className="text-sm font-medium">O que aconteceu na ligação</legend>{oferecidos.map(t => <label key={t} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm"><Choice type="radio" name="tipo" value={t} disabled={congelado} checked={atual.tipo === t} onChange={() => alterar(t === 'mensagem_enviada' ? { tipo: t, canal: 'whatsapp' } : { tipo: t })} />{ROTULO[t]}</label>)}</fieldset>
+    <fieldset className="grid gap-2"><legend className="text-sm font-medium">O que aconteceu na ligação</legend>{oferecidos.map(t => <label key={t} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm"><Choice type="radio" name="tipo" value={t} disabled={congelado} checked={atual.tipo === t} onChange={() => alterar(t === 'mensagem_enviada' ? { tipo: t, canal: 'whatsapp' } : atual.tipo === 'mensagem_enviada' ? { tipo: t, canal: canalDoClique() } : { tipo: t })} />{ROTULO[t]}</label>)}</fieldset>
     {numerosOferecidos.length > 0 && <label className="grid gap-1">Número usado
       <span className="flex flex-wrap items-center gap-2">
         <NativeSelect name="telefone" value={atual.telefone} disabled={congelado}

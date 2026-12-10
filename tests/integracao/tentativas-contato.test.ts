@@ -81,3 +81,14 @@ test('o servidor envia número, canal e hora pela assinatura nova', async () => 
   expect(r).toMatchObject({ ok: true })
   expect(await ultimo()).toEqual({ tipo: 'mensagem_enviada', telefone: '11987651201', canal: 'whatsapp', hora: '09:30' })
 })
+
+test('envio gravado pela assinatura antiga e confirmado pela nova é repetição, não chave reutilizada', async () => {
+  // Código antigo grava e perde a resposta; depois da publicação, "Confirmar envio anterior" reenvia pela de 10.
+  const chave = randomUUID()
+  const [v] = await banco.sql<{ versao: number }>('SELECT versao FROM empresa_vinculo WHERE empresa_id=$1', [empresa])
+  const antiga = await banco.comoUsuario(eu, async e => (await e<{ r: Resposta }>("SELECT contato_registrar_direto($1,$2,$3,'nao_atendeu','Caixa postal',NULL,NULL) AS r", [empresa, chave, v.versao])).linhas[0].r)
+  expect(antiga).toMatchObject({ ok: true })
+  const nova = await banco.comoUsuario(eu, async e => (await e<{ r: Resposta }>("SELECT contato_registrar_direto($1,$2,$3,'nao_atendeu','Caixa postal',NULL,NULL,NULL,NULL,NULL) AS r", [empresa, chave, v.versao])).linhas[0].r)
+  expect(nova).toMatchObject({ ok: true, repetida: true })
+  expect(await banco.sql('SELECT id FROM contato WHERE empresa_id=$1', [empresa])).toHaveLength(1)
+})

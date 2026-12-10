@@ -135,6 +135,7 @@ export function PainelAtendimento({ empresaId, aoVoltar, aoAtualizar, avisoAtual
             },
             aoMudarEnvio: mudarEnvio,
             aoCancelar: () => guarda.pedir('ficha'),
+            aoAtualizar,
             // Fica na Prospecção qualquer que seja o resultado: fecha o painel voltando à lista,
             // que inicia a próxima pelo mesmo comando do card.
             aoSalvarEProxima: comProxima ? aviso => {
