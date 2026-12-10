@@ -408,3 +408,27 @@ era a main `a2e7f2a` (PR #94).
   retornou 200, e `/meu-dia` e `/gestao` sem sessão retornaram 307 para login.
   Não se criou sessão online.
 - Variáveis, Google, workflow e planilha não foram alterados.
+
+
+## Main 59779bf publicada em 10/12/2026
+
+A main `59779bf` (PR #103, ligação rápida) foi publicada no deployment
+`dpl_FicnvDFzEgXaRpXi5dwzZNxqNvex`, READY, como produção do endereço estável
+[CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A produção anterior
+era a main `f1cd748` (`dpl_CEm1ka37rRyy56iGUeQzrRSQhN8a`).
+
+- **Banco antes do código:** `ALVO=railway npm run db:pendentes` mostrou 64
+  aplicadas e só `0064_telefones_resumos.sql` pendente; `db:aplicar` aplicou a
+  0064 com invariantes ok; a conferência seguinte deu 65 aplicadas e nada
+  pendente. Destino conferido sem imprimir senha: `ballast.proxy.rlwy.net:38667`.
+- **Fonte:** cópia limpa da main em worktree separada. O `.env.local` que o
+  `vercel link` baixou foi apagado e a mudança que ele fez no `.gitignore` foi
+  desfeita antes do envio. O deployment não traz o SHA nos metadados.
+- **CI:** a árvore de `59779bf` é idêntica à do último commit do #103
+  (`f9389fc`), cuja `catraca` passou. A CI da própria main ainda rodava na hora
+  da publicação; a da main anterior (`f117e33`) falhou num teste de navegador
+  instável da Carteira, sem relação com o #103.
+- **Online:** o endereço estável aponta para o novo deployment; `/login`
+  retornou 200, e `/meu-dia`, `/gestao` e `/fila/localizar` sem sessão
+  retornaram 307 para login. Não se criou sessão online.
+- Variáveis, Google, workflow e planilha não foram alterados.
