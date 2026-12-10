@@ -3,7 +3,8 @@ import { lerTelefonesNegociacao, lerFunil, lerNegociacao, contarSemInteresse } f
 const resumos=vi.hoisted(()=>({ler:vi.fn()}))
 vi.mock('@/src/server/atendimento/consulta',()=>({lerResumosEmpresas:resumos.ler}))
 let linhas: unknown[] = []
-vi.mock('@/src/server/db/como-usuario', () => ({ comoUsuario: async (_id: string, trabalho: (e: unknown) => unknown) => trabalho(async () => ({ linhas })) }))
+let ultimaSql = ''
+vi.mock('@/src/server/db/como-usuario', () => ({ comoUsuario: async (_id: string, trabalho: (e: unknown) => unknown) => trabalho(async (texto: string) => { ultimaSql = texto; return { linhas } }) }))
 test('empresa acessível sem telefone permite atendimento, empresa inacessível retorna null', async () => {
   const id = '00000000-0000-4000-8000-000000000001'
   linhas = [{ empresa: null }]
@@ -12,6 +13,21 @@ test('empresa acessível sem telefone permite atendimento, empresa inacessível 
   expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' })
   linhas = []
   expect(await lerTelefonesNegociacao(id, id)).toBeNull()
+})
+
+// Código publicado antes da 0064: o resumo ainda não tem a chave telefones. Até a migração,
+// vale o principal que esta mesma leitura já devolvia antes da ligação rápida.
+test('sem a chave telefones no resumo, o Funil cai no telefone principal; lista vazia da 0064 continua vazia', async () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  linhas = [{ telefone: '1133334444', empresa: { nome: 'Aurora' } }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null })
+  expect(ultimaSql).toMatch(/SELECT e\.telefone,/)
+  linhas = [{ telefone: '1133334444', empresa: null }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null })
+  linhas = [{ telefone: null, empresa: { nome: 'Aurora' } }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  linhas = [{ telefone: '1133334444', empresa: { telefones: [], contatoNome: null, whatsappConfirmado: null } }]
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
 })
 
 test('Funil enriquece em lotes de até100 e total não lê arquivo completo',async()=>{

@@ -69,12 +69,14 @@ export async function lerEmpresasAtendimento(usuarioId: string, somenteClientes 
         SELECT s.*,r.empresa FROM selecionadas s LEFT JOIN resumos r ON r.empresa->>'id'=s.id::text
         ORDER BY s.data ASC NULLS LAST,coalesce(r.empresa->>'nome',s.razao_social,s.nome_fantasia),s.id`, [usuarioId, somenteClientes, somenteComAgenda, hoje ?? null])
       const enderecos = await resolverCeps(sql, [...new Set(linhas.flatMap(l => l.cep ? [l.cep] : []))])
+      // Sem a chave telefones (código no ar antes da 0064), vale o principal que esta linha já
+      // devolvia em telefone. Lista vazia vinda da 0064 quer dizer sem telefone e fica vazia.
       return { ok: true, linhas: linhas.flatMap(l => {
         const empresa = l.empresa ?? undefined
         if (somenteComAgenda && (!empresa || empresa.situacao === 'indisponivel')) return []
         return [{ id: l.id, cnpj: l.cnpj, razaoSocial: l.razao_social, nomeFantasia: l.nome_fantasia, cnaePrincipal: l.cnae_principal,
           ultimoContato: l.ultimo_id ? { nota: l.nota, criadoEm: l.criado_em! } : null,
-          contatoNome: l.contato_nome, telefone: l.telefone, telefones: empresa?.telefones ?? [], whatsappConfirmado: empresa?.whatsappConfirmado ?? null, email: l.email, cep: l.cep, endereco: l.cep ? enderecos.get(l.cep) ?? null : null,
+          contatoNome: l.contato_nome, telefone: l.telefone, telefones: empresa?.telefones ?? (l.telefone ? [l.telefone] : []), whatsappConfirmado: empresa?.whatsappConfirmado ?? null, email: l.email, cep: l.cep, endereco: l.cep ? enderecos.get(l.cep) ?? null : null,
           reservadoAte: null, posse: true, proximoPasso: l.proximo_passo, proximoPassoData: l.data, situacaoRetorno: l.situacao_retorno,
           vencido: l.vencido, situacao: empresa?.situacao ?? l.situacao, versao: l.versao, empresa }]
       }) }

@@ -136,14 +136,16 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
 
 export type TelefonesNegociacao = { telefones: string[]; contatoNome: string | null; whatsappConfirmado: string | null }
 
-// A lista vem do resumo, que já aplica a regra de quem pode ver telefones.
+// A lista vem do resumo, que já aplica a regra de quem pode ver telefones. Sem a chave telefones
+// (código no ar antes da 0064), vale o principal que esta leitura já devolvia antes da ligação
+// rápida, com a mesma origem e o mesmo filtro. Lista vazia vinda da 0064 fica vazia.
 export async function lerTelefonesNegociacao(usuarioId:string,id:string):Promise<TelefonesNegociacao|null> {
   if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return null
   return comoUsuario(usuarioId,async executar=>{
-    const r=await executar<{empresa:Partial<TelefonesNegociacao>|null}>(`SELECT empresas_resumos_ler(ARRAY[n.empresa_id])->'empresas'->0 AS empresa ${ORIGEM} ${FILTRO_ATIVA} AND n.id=$2`,[usuarioId,id])
+    const r=await executar<{telefone:string|null;empresa:Partial<TelefonesNegociacao>|null}>(`SELECT e.telefone,empresas_resumos_ler(ARRAY[n.empresa_id])->'empresas'->0 AS empresa ${ORIGEM} ${FILTRO_ATIVA} AND n.id=$2`,[usuarioId,id])
     if (!r.linhas[0]) return null
-    const e=r.linhas[0].empresa
-    return { telefones: e?.telefones ?? [], contatoNome: e?.contatoNome ?? null, whatsappConfirmado: e?.whatsappConfirmado ?? null }
+    const {telefone,empresa:e}=r.linhas[0]
+    return { telefones: e?.telefones ?? (telefone ? [telefone] : []), contatoNome: e?.contatoNome ?? null, whatsappConfirmado: e?.whatsappConfirmado ?? null }
   })
 }
 
