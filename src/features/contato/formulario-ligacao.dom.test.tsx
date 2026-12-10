@@ -1,0 +1,167 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { FormularioContato } from './formulario'
+import { dataDoAtalho } from '@/src/lib/modo-ligacao'
+const gravar = vi.hoisted(() => vi.fn())
+vi.mock('./acao', () => ({ registrarContatoAcao: gravar, prepararContatoAcao: vi.fn(() => new Promise(() => {})) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+let host: HTMLDivElement, root: ReturnType<typeof createRoot>
+beforeEach(() => { sessionStorage.clear(); gravar.mockReset(); host = document.createElement('div'); document.body.append(host); root = createRoot(host) })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers() })
+
+const ligacao = () => <FormularioContato empresaId="p" versao={3} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima" />
+const radios = () => [...host.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+const marcado = () => radios().find(r => r.checked)?.value
+const registrar = () => [...host.querySelectorAll<HTMLButtonElement>('button[type=submit]')].find(b => b.textContent === 'Registrar e próxima')!
+const botao = (texto: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent === texto)!
+const dica = (b: HTMLButtonElement) => { const id = b.getAttribute('aria-describedby'); return id ? document.getElementById(id)?.textContent : undefined }
+const campoRetorno = () => [...host.querySelectorAll('label')].find(l => l.textContent?.startsWith('O que fazer no retorno'))?.querySelector('input') ?? null
+const dataEscolhida = () => host.querySelector<HTMLInputElement>('input[type=date]')
+async function tecla(alvo: EventTarget, key: string) {
+  await act(async () => { alvo.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })) })
+}
+async function preencher(campo: HTMLInputElement, valor: string) {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(campo, valor)
+    campo.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+async function clicar(el: HTMLElement) { await act(async () => el.click()) }
+
+test('mostra só os quatro resultados, como escolha única', async () => {
+  await act(async () => root.render(ligacao()))
+  const fieldset = host.querySelector('fieldset')!
+  expect(fieldset.querySelector('legend')!.textContent).toBe('Como foi?')
+  expect(radios().map(r => r.value)).toEqual(['nao_atendeu', 'retornar_depois', 'sem_interesse', 'interessado'])
+  expect(new Set(radios().map(r => r.name)).size).toBe(1)
+  expect(radios().every(r => r.closest('label'))).toBe(true)
+  const rotulos = radios().map(r => r.closest('label')!.textContent)
+  expect(rotulos[0]).toContain('Não atendeu'); expect(rotulos[0]).toContain('Liguei, não falei com ninguém')
+  expect(rotulos[1]).toContain('Pediu para ligar depois'); expect(rotulos[1]).toContain('Falei, ligar em outro momento')
+  expect(rotulos[2]).toContain('Sem interesse'); expect(rotulos[2]).toContain('Falei, não tem interesse')
+  expect(rotulos[3]).toContain('Tem interesse'); expect(rotulos[3]).toContain('Falei, quer conversar')
+  expect(host.textContent).not.toContain('Não liguei')
+  expect(host.textContent).not.toContain('Combinamos')
+  expect(host.textContent).not.toContain('O que aconteceu na ligação')
+  expect(host.textContent).not.toContain('Próximo passo')
+  expect(host.querySelector('textarea')).toBeNull()
+  expect(botao('Adicionar nota')).toBeTruthy()
+})
+
+test('Registrar e próxima nasce desativado com Escolha o que aconteceu', async () => {
+  await act(async () => root.render(ligacao()))
+  expect(marcado()).toBeUndefined()
+  expect(registrar().disabled).toBe(true)
+  expect(dica(registrar())).toBe('Escolha o que aconteceu')
+  await clicar(radios()[0])
+  expect(registrar().disabled).toBe(false)
+  expect(host.textContent).not.toContain('Escolha o que aconteceu')
+})
+
+test('tecla 2 escolhe Pediu para ligar depois e preenche Ligar de novo e amanhã', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-10T15:00:00Z'))
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '2')
+  expect(marcado()).toBe('retornar_depois')
+  expect(campoRetorno()!.value).toBe('Ligar de novo')
+  expect(host.textContent).toContain('Quando?')
+  expect(botao('Amanhã').getAttribute('aria-pressed')).toBe('true')
+  expect(botao('Hoje, mais tarde').getAttribute('aria-pressed')).toBe('false')
+  expect(botao('Escolher data')).toBeTruthy()
+  expect(dataDoAtalho('amanha', new Date())).toBe('2026-12-11')
+  const salvo = JSON.parse(sessionStorage.getItem('crm:contato:v1:p')!)
+  expect(salvo.valor).toMatchObject({ tipo: 'retornar_depois', proximoPasso: 'Ligar de novo', proximoPassoData: dataDoAtalho('amanha', new Date()) })
+  expect(registrar().disabled).toBe(false)
+})
+
+test('tecla com Ctrl ou fora de 1 a 4 não muda o resultado', async () => {
+  await act(async () => root.render(ligacao()))
+  await act(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', ctrlKey: true, bubbles: true })) })
+  await tecla(document.body, '5')
+  expect(marcado()).toBeUndefined()
+})
+
+test('tecla dentro do campo de nota não muda o resultado', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '1')
+  expect(marcado()).toBe('nao_atendeu')
+  await clicar(botao('Adicionar nota'))
+  const nota = host.querySelector('textarea')!
+  nota.focus()
+  await tecla(nota, '3')
+  expect(marcado()).toBe('nao_atendeu')
+})
+
+test('retorno sem data trava o envio', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '2')
+  expect(registrar().disabled).toBe(false)
+  await clicar(botao('Escolher data'))
+  await preencher(dataEscolhida()!, '')
+  expect(registrar().disabled).toBe(true)
+  expect(registrar().hasAttribute('aria-describedby')).toBe(false)
+  await preencher(dataEscolhida()!, '2026-12-20')
+  expect(registrar().disabled).toBe(false)
+  await preencher(campoRetorno()!, '')
+  expect(registrar().disabled).toBe(true)
+})
+
+test('Em 1 semana grava a data de daqui a 7 dias', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-10T15:00:00Z'))
+  gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } })
+  await act(async () => root.render(ligacao()))
+  await clicar(radios()[1])
+  await clicar(botao('Em 1 semana'))
+  expect(botao('Em 1 semana').getAttribute('aria-pressed')).toBe('true')
+  await clicar(registrar())
+  expect(gravar).toHaveBeenCalledOnce()
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('tipo')).toBe('retornar_depois')
+  expect(enviado.get('proximoPasso')).toBe('Ligar de novo')
+  expect(enviado.get('proximoPassoData')).toBe('2026-12-17')
+})
+
+test('Tem interesse envia sem próximo passo', async () => {
+  gravar.mockResolvedValue({ ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } })
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '4')
+  expect(marcado()).toBe('interessado')
+  expect(campoRetorno()!.value).toBe('')
+  expect(host.textContent).toContain('Quando?')
+  expect(registrar().disabled).toBe(false)
+  await clicar(registrar())
+  expect(gravar).toHaveBeenCalledOnce()
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('tipo')).toBe('interessado')
+  expect(enviado.get('proximoPasso')).toBe('')
+  expect(enviado.get('proximoPassoData')).toBe('')
+})
+
+test('Sem interesse depois do retorno não leva o próximo passo escondido', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '2')
+  await tecla(document.body, '3')
+  expect(marcado()).toBe('sem_interesse')
+  expect(host.textContent).not.toContain('Quando?')
+  expect(registrar().disabled).toBe(false)
+  const salvo = JSON.parse(sessionStorage.getItem('crm:contato:v1:p')!)
+  expect(salvo.valor).toMatchObject({ proximoPasso: '', proximoPassoData: '' })
+})
+
+test('sem visual ligacao o formulário continua com os seis rótulos de hoje', async () => {
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={3} fase="negociacao" rotuloSalvar="Registrar e próxima" />))
+  expect(radios().map(r => r.closest('label')!.textContent)).toEqual([
+    'Não liguei', 'Liguei, não falei com ninguém', 'Falei, pediu para ligar em outro momento',
+    'Falei, não tem interesse', 'Falei, tem interesse', 'Falei, e ficou combinado o próximo passo',
+  ])
+  expect(host.textContent).toContain('O que aconteceu na ligação')
+  expect(host.querySelector('textarea')).not.toBeNull()
+  expect(host.querySelector('input[name=proximoPasso]')).not.toBeNull()
+  await tecla(document.body, '2')
+  expect(marcado()).toBeUndefined()
+})

@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3020
+# Total: 3030
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -1394,6 +1394,16 @@ src/features/contato/destino.test.ts :: recusa usuario no host
 src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
+src/features/contato/formulario-ligacao.dom.test.tsx :: Em 1 semana grava a data de daqui a 7 dias
+src/features/contato/formulario-ligacao.dom.test.tsx :: mostra só os quatro resultados, como escolha única
+src/features/contato/formulario-ligacao.dom.test.tsx :: Registrar e próxima nasce desativado com Escolha o que aconteceu
+src/features/contato/formulario-ligacao.dom.test.tsx :: retorno sem data trava o envio
+src/features/contato/formulario-ligacao.dom.test.tsx :: Sem interesse depois do retorno não leva o próximo passo escondido
+src/features/contato/formulario-ligacao.dom.test.tsx :: sem visual ligacao o formulário continua com os seis rótulos de hoje
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla 2 escolhe Pediu para ligar depois e preenche Ligar de novo e amanhã
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla com Ctrl ou fora de 1 a 4 não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla dentro do campo de nota não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: Tem interesse envia sem próximo passo
 src/features/contato/formulario-rodape.dom.test.tsx :: ações de recuperação de recusa conclusiva também ficam no destino externo
 src/features/contato/formulario-rodape.dom.test.tsx :: ações externas continuam no formulário certo e preservam editor e envio ao ocultar o destino
 src/features/contato/formulario-rodape.dom.test.tsx :: sem destinoAcoes mantém rodapé legado e associação nativa de submit

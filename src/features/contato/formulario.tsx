@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { prepararContatoAcao, registrarContatoAcao, type EstadoContato } from './acao'
 import { ROTULO, TIPOS_CONTATO, type TipoContato } from './tipos'
+import { validarContatoDireto } from './regras'
+import { CamposLigacao } from './campos-ligacao'
 import { decodificarSessaoContato, lerSessaoContato, limparContatoConfirmado, prepararEnvio, rascunhoInicial, type EnvioContato, type RascunhoContato } from './rascunho'
 import { Button } from '@/src/components/ui/button'
 import { Choice } from '@/src/components/ui/choice'
@@ -21,7 +23,7 @@ type Props = {
   somenteConfirmacao?: boolean
   rascunho?: RascunhoContato; onDraftChange?: (valor: RascunhoContato) => void
   onSaved?: (empresaId: string, confirmacao: ConfirmacaoContato) => void; bloqueado?: boolean; somenteLeitura?: boolean
-  onPendingChange?: (valor: boolean) => void; visual?: 'fila'
+  onPendingChange?: (valor: boolean) => void; visual?: 'fila' | 'ligacao'
   destinoAcoes?: HTMLElement | null
 }
 const INICIAL: EstadoContato = { erro: null, ok: false }
@@ -136,6 +138,8 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   const formularioId = camposId + '-formulario'
   // Uma regra para todo botão que registra: sem resultado escolhido, nada é enviado.
   const semResultado = !envio && atual.tipo === ''
+  // No modo ligação a trava também espera o que o banco exigiria, como o retorno com texto e data.
+  const incompleto = visual === 'ligacao' && !envio && !validarContatoDireto(atual, 'inicial').ok
   const dicaId = camposId + '-dica'
   const acoesComplementares = <>
     {!envio && !onCancel && <Button type="button" variant="ghost" disabled={pendente || destinoAcoes !== undefined && bloqueado} onClick={() => { limpar(); setInterno(rascunhoInicial(false)); onDraftChange?.(rascunhoInicial(false)) }}>Descartar anotações</Button>}
@@ -146,24 +150,26 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     }}>Atualizar atendimento para novo envio</Button>}
   </>
   // Registrar e "Registrar e próxima" enviam o mesmo comando: a mesma trava vale para os dois.
-  const registroBloqueado = pendente || bloqueado || !envio && !preparado || !carregado || Boolean(envio?.resolvido) || semResultado
+  const registroBloqueado = pendente || bloqueado || !envio && !preparado || !carregado || Boolean(envio?.resolvido) || semResultado || incompleto
   const acoes = <>
     {onCancel && <Button type="button" variant="outline" disabled={pendente || bloqueado} onClick={onCancel}>Cancelar</Button>}
     <Button type="submit" form={formularioId} className={onCancel ? 'min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{pendente ? 'Registrando…' : envio && !envio.resolvido ? 'Confirmar envio anterior' : rotuloSalvar}</Button>
     {rotuloSeguir && <Button type="submit" form={formularioId} name="seguir" value="1" variant="outline" className={onCancel ? 'col-span-2 min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{rotuloSeguir}</Button>}
     {semResultado && <p id={dicaId} className="col-span-2 self-center text-sm text-muted-foreground">Escolha o que aconteceu</p>}
   </>
-  return <form id={formularioId} data-visual={visual} action={agir} onSubmit={e => { if (pendente || bloqueado || semResultado) e.preventDefault() }} className="flex flex-col gap-4">
+  return <form id={formularioId} data-visual={visual} action={agir} onSubmit={e => { if (pendente || bloqueado || semResultado || incompleto) e.preventDefault() }} className="flex flex-col gap-4">
     <input type="hidden" name="id" value={empresaId} />
     {(estado.erro || erroPreparacao || sessao.erro) && <Alert variant="danger">{estado.erro || erroPreparacao || 'Não foi possível recuperar as anotações desta aba.'}</Alert>}
     {mensagemConfirmacao && <p role="status">{mensagemConfirmacao}</p>}
     {avisoConfirmacao && <p role="status">{avisoConfirmacao}</p>}
+    {visual === 'ligacao' ? <CamposLigacao atual={atual} alterar={alterar} congelado={congelado} idBase={camposId} /> : <>
     <fieldset className="grid gap-2"><legend className="text-sm font-medium">O que aconteceu na ligação</legend>{oferecidos.map(t => <label key={t} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm"><Choice type="radio" name="tipo" value={t} disabled={congelado} checked={atual.tipo === t} onChange={() => alterar({ tipo: t })} />{ROTULO[t]}</label>)}</fieldset>
     <Label htmlFor={camposId + '-nota'}>Nota</Label><Textarea id={camposId + '-nota'} name="nota" rows={3} maxLength={2000} readOnly={congelado} value={atual.nota} onChange={e => alterar({ nota: e.target.value })} />
     <label>Próximo passo<Input name="proximoPasso" value={atual.proximoPasso} maxLength={2000} readOnly={congelado} onChange={e => alterar({ proximoPasso: e.target.value })} /></label>
     <label>Data do próximo passo<Input type="date" name="proximoPassoData" value={atual.proximoPassoData} readOnly={congelado} onChange={e => alterar({ proximoPassoData: e.target.value })} /></label>
     {atual.tipo === 'sem_interesse' && <p>Sem interesse encerra a negociação e cancela os próximos passos.</p>}
     {(atual.tipo === 'interessado' || atual.tipo === 'retornar_depois') && <p>A empresa segue no seu Funil.</p>}
+    </>}
     {destinoAcoes === undefined
       ? <footer className={onCancel ? 'sticky bottom-0 grid grid-cols-2 gap-2 border-t border-border bg-background py-4' : 'contents'}>{acoes}</footer>
       : destinoAcoes && createPortal(<div className="grid gap-2"><div className={onCancel ? 'grid grid-cols-2 gap-2' : 'flex gap-2'}>{acoes}</div>{acoesComplementares}</div>, destinoAcoes)}
