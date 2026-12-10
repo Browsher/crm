@@ -2,6 +2,7 @@
 import { act, type ComponentProps } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, test, vi } from 'vitest'
+import type { SugestaoBanco } from '@/src/lib/assistente-ia-banco'
 import { bancoInicial } from '@/src/lib/banco-empresas'
 import type { CategoriaBanco } from '@/src/lib/assistente-ia-categorias-banco'
 import { categoriasBanco } from '@/src/server/busca-empresas/categorias-banco'
@@ -128,4 +129,109 @@ test('Aplicar avisa quando os CNAEs do rascunho serão substituídos', async () 
   await act(async () => tipo(painel, 'Serviços').click())
   expect(painel.textContent).toContain('Filtros do rascunho que serão substituídos')
   expect(painel.textContent).toContain('CNAEs principais')
+})
+
+async function prepararRefinar(extra: Partial<Props> = {}) {
+  const aberto = await abrir(extra)
+  await escolherCategoria(aberto.painel, 'câmeras', 'Câmeras de segurança')
+  await act(async () => tipo(aberto.painel, 'Serviços').click())
+  await clicar('Refinar busca com IA', aberto.painel)
+  return aberto
+}
+
+function controle<T extends HTMLElement>(painel: HTMLElement, rotulo: string) {
+  return [...painel.querySelectorAll('label')].find(label => label.textContent?.trim().startsWith(rotulo))?.control as T | null | undefined
+}
+
+function escolher(campo: HTMLSelectElement, valor: string) {
+  return act(async () => {
+    campo.value = valor
+    campo.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+}
+
+function escrever(campo: HTMLTextAreaElement | HTMLInputElement, texto: string) {
+  return act(async () => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(campo), 'value')!.set!.call(campo, texto)
+    campo.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+
+const vigilancia: SugestaoBanco = {
+  titulo: 'Empresas de vigilância', descricao: 'Instalam câmeras para clientes.',
+  cnaes: [{ codigo: '8020001', descricao: 'Atividades de monitoramento de sistemas de segurança eletrônico' }],
+  palavras: ['vigilancia'],
+}
+
+test('Refinar mostra Você define com contato e quantidade do formulário', async () => {
+  const { painel } = await prepararRefinar({ filtrosAtuais: { ...bancoInicial(), contato: 'celular' }, quantidadeAtual: '15', restante: 40 })
+  expect(painel.textContent).toContain('Você define')
+  expect(controle<HTMLSelectElement>(painel, 'Contato disponível')!.value).toBe('celular')
+  const quantidade = controle<HTMLInputElement>(painel, 'Quantidade')!
+  expect(quantidade.value).toBe('15')
+  expect(quantidade.max).toBe('40')
+})
+
+test('Gerar sugestões só existe dentro de Refinar e manda categoria, tipo, especialidade e detalhes', async () => {
+  const { props, painel } = await abrir({ gerarAcao: vi.fn(async () => ({ ok: true as const, valor: { sugestoes: [vigilancia] } })) })
+  await escolherCategoria(painel, 'câmeras', 'Câmeras de segurança')
+  await act(async () => tipo(painel, 'Serviços').click())
+  expect(botao('Gerar sugestões', painel)).toBeUndefined()
+  await clicar('Refinar busca com IA', painel)
+  await escolher(controle<HTMLSelectElement>(painel, 'Especialidade do negócio')!, 'Monitoramento')
+  await escrever(controle<HTMLTextAreaElement>(painel, 'Detalhes da busca')!, 'Empresas que atendem condomínios.')
+  await clicar('Gerar sugestões', painel)
+  expect(props.gerarAcao).toHaveBeenCalledExactlyOnceWith({
+    produto: { categoria: 'cameras' }, tipo: 'servicos', especialidade: 'Monitoramento', detalhes: 'Empresas que atendem condomínios.',
+  })
+})
+
+test('sem tipo, Gerar sugestões fica indisponível com a orientação', async () => {
+  const { painel } = await abrir()
+  await escolherCategoria(painel, 'câmeras', 'Câmeras de segurança')
+  await clicar('Refinar busca com IA', painel)
+  expect(botao('Gerar sugestões', painel)!.disabled).toBe(true)
+  expect(painel.textContent).toContain('Escolha o tipo de empresa')
+})
+
+test('quantidade fora do limite do dia impede gerar', async () => {
+  const { props, painel } = await prepararRefinar({ quantidadeAtual: '10', restante: 5 })
+  const quantidade = controle<HTMLInputElement>(painel, 'Quantidade')!
+  expect(quantidade.max).toBe('5')
+  expect(painel.textContent).toContain('Informe uma quantidade de 1 a 5.')
+  expect(botao('Gerar sugestões', painel)!.disabled).toBe(true)
+  await escrever(quantidade, '5')
+  expect(botao('Gerar sugestões', painel)!.disabled).toBe(false)
+  expect(props.gerarAcao).not.toHaveBeenCalled()
+})
+
+test('com sugestão escolhida, Aplicar usa a sugestão inteira e leva contato e quantidade', async () => {
+  const { props, painel } = await prepararRefinar({ gerarAcao: vi.fn(async () => ({ ok: true as const, valor: { sugestoes: [vigilancia] } })) })
+  expect(caixas(painel).find(caixa => caixa.value === '4321500')!.checked).toBe(true)
+  await clicar('Gerar sugestões', painel)
+  expect(painel.textContent).toContain('Empresas de vigilância')
+  await clicar('Aplicar filtros', painel)
+  expect(props.aoAplicar).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ cnaes: ['8020001'], palavras: ['vigilancia'], contato: 'telefoneoucelular' }), undefined, '20')
+  const campos = vi.mocked(props.aoAplicar).mock.calls[0][0]
+  expect(campos.cnaes).not.toContain('4321500')
+})
+
+test('trocar categoria ou tipo descarta as sugestões', async () => {
+  const { painel } = await prepararRefinar({ gerarAcao: vi.fn(async () => ({ ok: true as const, valor: { sugestoes: [vigilancia] } })) })
+  await clicar('Gerar sugestões', painel)
+  expect(painel.textContent).toContain('Empresas de vigilância')
+  await act(async () => tipo(painel, 'Lojas').click())
+  expect(painel.textContent).not.toContain('Empresas de vigilância')
+})
+
+test('a revisão do perfil não oferece contato', async () => {
+  const comContato = { ...vigilancia, perfilEmpresa: {
+    portes: { valor: ['ME'], motivo: 'Pequenas empresas.' },
+    contato: { valor: 'email', motivo: 'Permite enviar o catálogo.' },
+  } } as SugestaoBanco
+  const { painel } = await prepararRefinar({ gerarAcao: vi.fn(async () => ({ ok: true as const, valor: { sugestoes: [comContato] } })) })
+  await clicar('Gerar sugestões', painel)
+  expect(painel.textContent).toContain('Porte sugerido')
+  expect(painel.textContent).not.toContain('Contato disponível sugerido')
 })
