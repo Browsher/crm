@@ -8,6 +8,7 @@ export type Desfecho = 'nenhum' | 'assumir' | 'devolver'
 export const ROTULO: Record<TipoContato, string> = {
   nao_liguei: 'Não liguei',
   nao_atendeu: 'Liguei, não falei com ninguém',
+  mensagem_enviada: 'Mandei mensagem no WhatsApp',
   retornar_depois: 'Falei, pediu para ligar em outro momento',
   sem_interesse: 'Falei, não tem interesse',
   interessado: 'Falei, tem interesse',
@@ -18,6 +19,7 @@ export const ROTULO: Record<TipoContato, string> = {
 export const DESFECHO_SUGERIDO: Record<TipoContato, Desfecho> = {
   nao_liguei: 'devolver',
   nao_atendeu: 'devolver',
+  mensagem_enviada: 'devolver',
   retornar_depois: 'assumir',
   sem_interesse: 'devolver',
   interessado: 'assumir',
@@ -29,6 +31,7 @@ export const DESFECHO_SUGERIDO: Record<TipoContato, Desfecho> = {
 export const EXIGE_POSSE: Record<TipoContato, boolean> = {
   nao_liguei: false,
   nao_atendeu: false,
+  mensagem_enviada: false,
   retornar_depois: false,
   sem_interesse: false,
   interessado: false,
