@@ -17,14 +17,17 @@ import styles from './ligacao.module.css'
 const ORIGENS: Record<string, string> = { google: 'Google', banco: 'Banco', legado: 'Legado' }
 const PORTES: Record<string, string> = { MEI: 'MEI', ME: 'Microempresa (ME)', EPP: 'Pequeno porte (EPP)', DEMAIS: 'Demais portes' }
 
-export function CabecalhoLigacao({ rotuloFiltros, feitas, total, hrefSair }: { rotuloFiltros: string; feitas: number; total: number; hrefSair: string }) {
+// Com envio pendente, Sair vira botão desativado: um link não tem estado desativado.
+export function CabecalhoLigacao({ rotuloFiltros, feitas, total, hrefSair, sairBloqueado }: { rotuloFiltros: string; feitas: number; total: number; hrefSair: string; sairBloqueado: boolean }) {
   return <header className={styles.cabecalho}>
     <div className={styles.titulo}><h1>Modo ligação</h1><p>{rotuloFiltros}</p></div>
     <div className={styles.progresso}>
       <progress max={Math.max(total, 1)} value={feitas} aria-label="Progresso da rodada" />
       <span>{feitas} de {total}</span>
     </div>
-    <BotaoLink href={hrefSair} variant="outline">Sair</BotaoLink>
+    {sairBloqueado
+      ? <Button type="button" variant="outline" disabled>Sair</Button>
+      : <BotaoLink href={hrefSair} variant="outline">Sair</BotaoLink>}
   </header>
 }
 
@@ -37,10 +40,12 @@ type Props = {
   historico: Contato[] | null
   formulario: ReactNode
   aoPular: () => void
+  // Com envio pendente o formulário mostra Confirmar envio anterior, e só depois a rodada anda.
+  pularBloqueado: boolean
 }
 
 // Só apresentação. A rodada, o cabeçalho e o aviso de destino ficam em modo.tsx.
-export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPular }: Props) {
+export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPular, pularBloqueado }: Props) {
   const ids = useId()
   const [outrosAbertos, setOutrosAbertos] = useState(false)
   const [painel, setPainel] = useState<'historico' | 'ficha' | null>(null)
@@ -88,7 +93,7 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPul
         <div className={styles.registro}>
           <p className={styles.dicaTeclas}>Atalhos do teclado: 1 a 4</p>
           {formulario}
-          <Button type="button" variant="ghost" size="lg" className={styles.pular} onClick={aoPular}>Pular esta empresa</Button>
+          <Button type="button" variant="ghost" size="lg" className={styles.pular} disabled={pularBloqueado} onClick={aoPular}>Pular esta empresa</Button>
         </div>
       </section>
       <section className={styles.sobre} aria-labelledby={ids + '-sobre'}>

@@ -49,6 +49,10 @@
 .estado, .invalido { display: grid; gap: 12px; justify-items: start; padding: var(--card-padding); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); }
 .estado h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .invalido p { margin: 0; }
+.contagens { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.contagens dt { font-size: 13px; color: var(--muted-foreground); }
+.contagens dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.acoesFim { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* Celular: o quadro Sobre a empresa desce, os resultados já ficam em duas colunas e as teclas somem. */
 @media (max-width: 767px) {

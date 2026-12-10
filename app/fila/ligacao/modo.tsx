@@ -1,16 +1,33 @@
 'use client'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import { Alert } from '@/src/components/ui/alert'
 import { BotaoLink } from '@/src/components/ui/botao-link'
 import { Button } from '@/src/components/ui/button'
+import { Dialog, DialogContent } from '@/src/components/ui/dialog'
+import { ConfirmacaoPainelCrm } from '@/src/components/crm/confirmacao-painel'
+import { useGuardaPainelEdicao } from '@/src/components/crm/guarda-painel-edicao'
+import { useTemaCrm } from '@/src/components/crm/tema'
 import { FormularioContato, type ConfirmacaoContato } from '@/src/features/contato/formulario'
 import type { Contato } from '@/src/features/contato/historico'
-import { comAtual, escolherProxima, gravarRodada, lerRodada, marcarSemTelefone, novaRodada, progresso, pular, registrar, urlLigacao, type Rodada } from '@/src/lib/modo-ligacao'
+import { contatoPendente, decodificarSessaoContato, descartarRascunhoContato, lerSessaoContato, rascunhoAlterado } from '@/src/features/contato/rascunho'
+import { comAtual, escolherProxima, gravarRodada, lerRodada, marcarSemTelefone, novaRodada, progresso, pular, recomecarComPuladas, registrar, urlLigacao, type EmpresaLigacao, type Rodada } from '@/src/lib/modo-ligacao'
 import { urlPessoal, type FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import { avisoDoDestino, type AvisoDestino } from '../localizar/proxima'
 import { lerHistoricoLigacaoAcao, lerPaginaLigacaoAcao } from './acoes'
 import { CabecalhoLigacao, EmpresaFoco } from './empresa-foco'
+import { FimDaRodada } from './fim'
 import styles from './ligacao.module.css'
+
+// O formulário grava o rascunho e o comando na sessão da aba e avisa pelo evento crm-contato.
+function assinarContato(avisar: () => void) {
+  window.addEventListener('crm-contato', avisar)
+  return () => window.removeEventListener('crm-contato', avisar)
+}
+function anotado(empresaId: string) {
+  const valor = decodificarSessaoContato(lerSessaoContato(empresaId)).valor
+  return valor ? rascunhoAlterado(valor) : false
+}
 
 // O mesmo LIMIT da prospeccao_pessoal (db/migracoes/0064_telefones_resumos.sql).
 const POR_PAGINA = 20
@@ -36,10 +53,17 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const [focarTitulo, setFocarTitulo] = useState(false)
   // Cada procura ganha um número; resposta de uma procura antiga (StrictMode, clique novo) é descartada.
   const geracao = useRef(0)
+  // A resposta de um registro chama aoRegistrar com a closure de quando foi enviado;
+  // a comparação tem de ser com a rodada de agora, não com a daquele render.
+  const rodadaAgora = useRef<Rodada | null>(null)
   const atual = situacao.tipo === 'pronto' ? rodada?.atual ?? null : null
+  const atualId = atual?.id ?? null
+  // Inclui o envio em voo: o formulário grava o comando na sessão antes de chamar a action.
+  const envioPendente = useSyncExternalStore(assinarContato, () => atualId !== null && contatoPendente(atualId), () => false)
 
   function guardar(r: Rodada) {
     gravarRodada(r)
+    rodadaAgora.current = r
     setRodada(r)
   }
 
@@ -82,7 +106,6 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const abrir = useEffectEvent(() => { void comecar() })
   useEffect(() => { abrir() }, [consulta])
 
-  const atualId = atual?.id ?? null
   useEffect(() => {
     if (!atualId) return
     let ativo = true
@@ -94,20 +117,32 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   }, [atualId])
 
   function aoRegistrar(empresaId: string, confirmacao: ConfirmacaoContato) {
-    if (!rodada?.atual || rodada.atual.id !== empresaId) return
+    const r = rodadaAgora.current
+    if (!r?.atual || r.atual.id !== empresaId) return
     const destino = confirmacao.leituraDestino?.ok ? confirmacao.leituraDestino.destino : null
-    setAviso(destino?.tipo === 'funil' || destino?.tipo === 'sem_interesse' ? avisoDoDestino(rodada.atual.nome, destino, daLocalizar) : null)
-    seguir(registrar(rodada, empresaId))
+    setAviso(destino?.tipo === 'funil' || destino?.tipo === 'sem_interesse' ? avisoDoDestino(r.atual.nome, destino, daLocalizar) : null)
+    seguir(registrar(r, empresaId))
   }
 
+  // O rascunho sai junto, inclusive um comando já resolvido (versão velha depois de
+  // "desatualizada"): senão voltaria na Localizar e no recomeço. Envio sem resposta fica.
   function aoPular() {
-    if (!rodada?.atual) return
+    const r = rodadaAgora.current
+    if (!r?.atual || !descartarRascunhoContato(r.atual.id)) return
     setAviso(null)
-    seguir(pular(rodada, rodada.atual.id))
+    seguir(pular(r, r.atual.id))
   }
 
+  function aoRecomecar() {
+    const r = rodadaAgora.current
+    if (!r) return
+    setAviso(null)
+    seguir(recomecarComPuladas(r))
+  }
+
+  const hrefSair = urlPessoal(daLocalizar)
   const { feitas, total } = rodada ? progresso(rodada) : { feitas: 0, total: 0 }
-  const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={urlPessoal(daLocalizar)} />
+  const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={hrefSair} sairBloqueado={envioPendente} />
 
   // Cabeçalho e região do aviso ficam montados entre uma empresa e outra: o cabeçalho não
   // pisca, e o aviso troca de texto num role="status" que já existia, que é o que o leitor anuncia.
@@ -119,7 +154,8 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     {atual && <EmpresaFoco key={atual.id} empresa={atual} focarTitulo={focarTitulo}
       historico={historico?.empresaId === atual.id ? historico.contatos : null}
       formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima" onSaved={aoRegistrar} />}
-      aoPular={aoPular} />}
+      aoPular={aoPular} pularBloqueado={envioPendente} />}
+    {rodada && <GuardaSaida empresa={atual} />}
     {situacao.tipo === 'carregando' && <p className={styles.estado}>Carregando empresas…</p>}
     {situacao.tipo === 'erro' && <div className={styles.estado}>
       <Alert variant="danger">{situacao.erro}</Alert>
@@ -128,9 +164,55 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
         setSituacao({ tipo: 'carregando' }); void comecar()
       }}>Tentar novamente</Button>
     </div>}
-    {situacao.tipo === 'pronto' && !atual && <div className={styles.estado}>
-      <h2>Você ligou para todas as empresas desta rodada</h2>
-      <BotaoLink href={urlPessoal(daLocalizar)} variant="outline">Voltar para Localizar</BotaoLink>
-    </div>}
+    {situacao.tipo === 'pronto' && !atual && rodada && <FimDaRodada registradas={rodada.registradas.length} puladas={rodada.puladas.length}
+      semTelefone={rodada.semTelefone.length} aoRecomecar={aoRecomecar} hrefVoltar={hrefSair} focarTitulo={focarTitulo} />}
   </main>
+}
+
+// Sair, Voltar do navegador e os links do CRM passam pela guarda de saída do painel de
+// atendimento. Monta quando a rodada já existe, para nascer protegida ao recarregar com
+// rascunho, e não remonta entre empresas: a entrada de histórico de uma ainda pode estar
+// saindo quando a outra aparece. Com envio pendente a saída fica travada, como o Sair.
+function GuardaSaida({ empresa }: { empresa: EmpresaLigacao | null }) {
+  const router = useRouter()
+  const tema = useTemaCrm()
+  const neutro = useRef<HTMLButtonElement>(null)
+  const [erro, setErro] = useState('')
+  const id = empresa?.id ?? null
+  const alterado = useSyncExternalStore(assinarContato, () => id !== null && anotado(id), () => false)
+  const pendente = useSyncExternalStore(assinarContato, () => id !== null && contatoPendente(id), () => false)
+  const guarda = useGuardaPainelEdicao(alterado || pendente, pendente, () => id !== null && contatoPendente(id), saida => {
+    if (typeof saida === 'function') saida()
+    else router.back()
+  })
+
+  function cancelar() {
+    setErro('')
+    guarda.cancelar()
+  }
+
+  function descartar() {
+    if (id !== null && !descartarRascunhoContato(id)) {
+      setErro('Não foi possível descartar as anotações. Você pode sair mantendo o rascunho.')
+      return
+    }
+    guarda.confirmar()
+  }
+
+  return <Dialog open={Boolean(guarda.pedido)} onOpenChange={aberto => { if (!aberto) cancelar() }}>
+    <DialogContent theme={tema} showCloseButton={false}
+      onOpenAutoFocus={evento => { evento.preventDefault(); neutro.current?.focus() }}
+      onCloseAutoFocus={evento => {
+        evento.preventDefault()
+        if (guarda.foco.current?.isConnected) guarda.foco.current.focus({ preventScroll: true })
+      }}>
+      <ConfirmacaoPainelCrm titulo="Descartar alterações?" alvo={<strong>{empresa?.nome}</strong>}
+        descricao="Você pode manter ou descartar as anotações deste atendimento."
+        acoes={<>
+          <Button ref={neutro} type="button" variant="outline" onClick={cancelar}>Continuar editando</Button>
+          <Button type="button" variant="outline" onClick={guarda.confirmar}>Sair mantendo rascunho</Button>
+          <Button type="button" onClick={descartar}>Descartar alterações</Button>
+        </>}>{erro && <Alert variant="danger" role="alert">{erro}</Alert>}</ConfirmacaoPainelCrm>
+    </DialogContent>
+  </Dialog>
 }
