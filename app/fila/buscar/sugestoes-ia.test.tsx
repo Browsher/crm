@@ -411,3 +411,47 @@ test('reconhece pet shop em descrição livre e aceita seu CNAE oficial', async 
     ok: true, valor: { sugestoes: [{ cnaes: [{ codigo: '4789004' }] }] },
   })
 })
+
+function perfisEnviados(): string[] {
+  const corpo = JSON.parse(String(requisicao.mock.calls[0][1]?.body))
+  const mensagem = JSON.parse(corpo.messages[0].content)
+  return mensagem.perfis.flatMap((perfil: { cnaes: { codigo: string }[] }) => perfil.cnaes.map(cnae => cnae.codigo))
+}
+
+test('categoria e tipo mandam ao Claude os produtos e só os CNAEs daquele tipo', async () => {
+  requisicao.mockResolvedValueOnce(resposta([]))
+  await sugerirFiltrosBancoAcao({ produto: { categoria: 'cameras' }, tipo: 'servicos' })
+  const corpo = JSON.parse(String(requisicao.mock.calls[0][1]?.body))
+  expect(corpo.messages[0].content).toContain('ES-P9')
+  expect(corpo.messages[0].content).toContain('IC-Q10')
+  expect(new Set(perfisEnviados())).toEqual(new Set(['4321500', '8020001', '6190601']))
+})
+
+test('categoria inexistente é recusada sem chamar o Claude', async () => {
+  expect(await sugerirFiltrosBancoAcao({ produto: { categoria: 'nao-existe' }, tipo: 'lojas' }))
+    .toEqual({ ok: false, motivo: 'Escolha uma categoria do catálogo.' })
+  expect(requisicao).not.toHaveBeenCalled()
+})
+
+test('tipo sem CNAE na categoria é recusado sem chamar o Claude', async () => {
+  expect(await sugerirFiltrosBancoAcao({ produto: { categoria: 'bomba-ar' }, tipo: 'servicos' }))
+    .toEqual({ ok: false, motivo: 'Escolha um tipo de empresa com CNAEs nesta categoria.' })
+  expect(requisicao).not.toHaveBeenCalled()
+})
+
+test('a especialidade não remove CNAE prioritário da categoria', async () => {
+  requisicao.mockResolvedValueOnce(resposta([]))
+  await sugerirFiltrosBancoAcao({ produto: { categoria: 'cameras' }, tipo: 'distribuidores', especialidade: 'Monitoramento' })
+  expect(perfisEnviados()).toContain('4649401')
+})
+
+test('sem resposta do Claude, a reserva do catálogo usa os CNAEs do tipo escolhido', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  requisicao.mockImplementation(async () => new Response(null, { status: 401 }))
+  const resultado = await sugerirFiltrosBancoAcao({ produto: { categoria: 'cameras' }, tipo: 'servicos' })
+  expect(resultado).toMatchObject({ ok: true, valor: { fonte: 'catalogo' } })
+  if (!resultado.ok) return
+  const codigos = resultado.valor.sugestoes.flatMap(sugestao => (sugestao.cnaes ?? []).map(cnae => cnae.codigo))
+  expect(codigos.length).toBeGreaterThan(0)
+  for (const codigo of codigos) expect(['4321500', '8020001', '6190601']).toContain(codigo)
+})

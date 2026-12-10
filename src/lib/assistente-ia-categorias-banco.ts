@@ -40,6 +40,7 @@ export const CATEGORIAS_BANCO: readonly { id: string; nome: string; skus: readon
 export type CnaeCategoria = {
   codigo: string
   descricao: string
+  rotulo: string
   tipo: TipoEmpresa
   produtos: number
   prioritario: boolean
@@ -81,7 +82,7 @@ function montarCategoria(
       const texto = descricao(cnae.codigo)
       if (!texto) continue
       cnaes.set(cnae.codigo, {
-        codigo: cnae.codigo, descricao: texto, tipo: tipoEmpresaCnae(cnae.codigo, texto),
+        codigo: cnae.codigo, descricao: texto, rotulo: perfil.rotulo, tipo: tipoEmpresaCnae(cnae.codigo, texto),
         produtos: 1, prioritario: !perfil.expansao, motivo: cnae.motivo,
       })
     }
