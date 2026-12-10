@@ -1,5 +1,7 @@
 # CNAEs por SKU no Banco de empresas
 
+> **Substituída no Banco em 2026-12-10.** O assistente do Banco passou a trabalhar por categoria e tipo de empresa, e o Público-alvo por SKU saiu. Ver `2026-12-10-categorias-assistente-banco-design.md`. Os CNAEs por SKU daqui continuam sendo a fonte das categorias.
+
 O assistente do Banco usa a planilha `cnae-por-sku.xlsx` para ampliar o mapa dos 40 SKUs publicáveis. Os compradores mais diretamente ligados ao produto ficam em **Prioritários**. Os demais canais aparecem em **Expansão** no campo Público-alvo, dentro de Refinar busca. Ao pedir sugestões sem selecionar um público, o vendedor recebe apenas opções prioritárias. A escolha explícita de Games também libera esse canal nos projetores.
 
 O servidor usa a mesma matriz do seletor e confirma cada código no catálogo oficial do IBGE já incluído no CRM. A expansão é uma escolha de público. A classificação fiscal de atividade principal ou secundária continua sendo definida no formulário e nos pedidos explícitos de CNAE secundário. Aplicar uma sugestão atualiza o rascunho, com a busca iniciada pelo vendedor no fluxo existente.
