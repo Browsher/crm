@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 2271
+# Total: 2295
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -174,16 +174,30 @@ app/fila/buscar/resultados.test.tsx :: empresa sem telefone continua visível e 
 app/fila/buscar/resultados.test.tsx :: lista já criada mostra inclusão automática e não pede seleção manual
 app/fila/buscar/resultados.test.tsx :: pausa impede selecionar resultado mesmo quando há telefone válido
 app/fila/cartao.test.tsx :: abrir carteira conserva filtros locais após confirmar comando desconhecido
+app/fila/cartao.test.tsx :: Atualizar empresa após confirmar A não descarta comando B mais recente
 app/fila/cartao.test.tsx :: carteira ignora destino externo e conserva destino canônico
 app/fila/cartao.test.tsx :: clique que abre o painel lateral guarda a ordem antes de navegar
+app/fila/cartao.test.tsx :: comando identificado no snapshot a_contatar exige Provider e oferece retorno seguro a Localizar
+app/fila/cartao.test.tsx :: comando identificado no snapshot atendimento exige Provider e oferece retorno seguro a Localizar
+app/fila/cartao.test.tsx :: comando identificado no snapshot sem_interesse exige Provider e oferece retorno seguro a Localizar
 app/fila/cartao.test.tsx :: continuar conserva filtros e snapshot sem vínculo não ganha comando
+app/fila/cartao.test.tsx :: destino indisponível e falha de limpeza não anunciam mutação desconhecida
 app/fila/cartao.test.tsx :: início perdido repete mesma chave/versão mesmo após remount, depois abre empresa explícita
+app/fila/cartao.test.tsx :: Localizar abre o atendimento lateral após confirmar o início perdido e conserva o gatilho na lista
+app/fila/cartao.test.tsx :: mudar o escopo fecha somente a consulta e preserva o envio pendente do card
 app/fila/cartao.test.tsx :: pedido de próxima com o card ocupado não inicia e responde ocupado
 app/fila/cartao.test.tsx :: pedido de próxima em atendimento só abre o painel, e o card sai do registro ao desmontar
-app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou não inicia nada e avisa no card
+app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou ({"situacao":"em_negociacao","negociacaoId":"n9"}) não inicia nada e o card mostra o erro do clique (desatualizada)
+app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou ({"situacao":"indisponivel","motivoIndisponibilidade":"outro_responsavel"}) não inicia nada e o card mostra o erro do clique (sem_permissao)
+app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou ({"situacao":"indisponivel","motivoIndisponibilidade":"pendente"}) não inicia nada e o card mostra o erro do clique (desatualizada)
+app/fila/cartao.test.tsx :: pedido de próxima para empresa que mudou ({"situacao":"sem_interesse"}) não inicia nada e o card mostra o erro do clique (desatualizada)
 app/fila/cartao.test.tsx :: pedido de próxima para este card inicia pelo mesmo comando uma vez, em StrictMode, e abre o painel com o aviso
 app/fila/cartao.test.tsx :: recusa temporária de autorização não abandona chave de início desconhecido
+app/fila/cartao.test.tsx :: replay de retomar agora vendido usa destino atual em vez da ação antiga
 app/fila/cartao.test.tsx :: resposta de início perdida é confirmada mesmo quando a leitura já mostra atendimento
+app/fila/cartao.test.tsx :: retomada com destino confirmado navega sem refresh concorrente na consulta Sem interesse
+app/fila/cartao.test.tsx :: retomada na ficha atual revalida sem criar uma entrada nem perder filtros
+app/fila/cartao.test.tsx :: retomada na ficha preserva o destino autorizado de outra empresa
 app/fila/cartao.test.tsx :: Ver empresa usa diálogo informativo, fechar não inicia nem navega
 app/fila/central.test.tsx :: entrada da Prospecção é a central aprovada com origem e ações explícitas
 app/fila/entrada-reserva.test.tsx :: formulário antigo puxar não adquire empresa nem renova reserva
@@ -196,6 +210,7 @@ app/fila/formulario.dom.test.tsx :: painel mostra telefones, última nota, formu
 app/fila/formulario.dom.test.tsx :: provider preserva duas empresas ao navegar e limpa somente a empresa salva
 app/fila/formulario.dom.test.tsx :: Registrar e próxima só aparece com aoSalvarEProxima e entrega o aviso do destino sem navegar
 app/fila/formulario.dom.test.tsx :: sem lateral o Formulario não renderiza telefones, mas mantém a última nota
+app/fila/formulario.dom.test.tsx :: última nota só aparece com nota ou próximo passo, nunca só com a data
 app/fila/formulario.test.tsx :: a_contatar não habilita registro até ação explícita
 app/fila/formulario.test.tsx :: atendimento mostra registro e histórico sem prazo ou próxima empresa
 app/fila/formulario.test.tsx :: indisponivel não habilita registro até ação explícita
@@ -222,23 +237,28 @@ app/fila/localizar/navegacao.test.tsx :: query antiga com filtros pessoais mant�
 app/fila/localizar/perfil.test.tsx :: bookmark alheio retorna entrada pessoal sem revelar nem adquirir empresa
 app/fila/localizar/perfil.test.tsx :: bookmark inequívoco autorizado mantém empresa e filtros sem aquisição
 app/fila/localizar/pessoal.dom.test.tsx :: clique em Iniciar no card guarda a ordem desta página antes de abrir o painel
+app/fila/localizar/pessoal.dom.test.tsx :: continuação abre a rota lateral sem perder filtros, página ou rolagem da consulta
 app/fila/localizar/pessoal.dom.test.tsx :: Continuar segue para a página seguinte só quando a página relida não tem card de atendimento
 app/fila/localizar/pessoal.dom.test.tsx :: Enter/submissão recolhe filtros, mantém origem e permite reabrir
+app/fila/localizar/pessoal.dom.test.tsx :: lista de resultados é região que esmaece enquanto a pesquisa ou a página troca
 app/fila/localizar/pessoal.dom.test.tsx :: nicho limpa o bairro anterior ao consultar opções dependentes
+app/fila/localizar/pessoal.dom.test.tsx :: pedido com mais de 30 s não inicia a próxima nem mostra o fim da página, e sai da sessão
 app/fila/localizar/pessoal.dom.test.tsx :: pedido com próxima nesta página inicia o card uma vez, e refresh ou nova leitura não repetem
 app/fila/localizar/pessoal.dom.test.tsx :: pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Continuar relê a página
 app/fila/localizar/pessoal.dom.test.tsx :: pedido só é lido com a lista de volta na consulta, não com o painel aberto
-app/fila/localizar/pessoal.dom.test.tsx :: perfil e continuação preservam filtros pessoais e a página da consulta
 app/fila/localizar/pessoal.dom.test.tsx :: próxima com o card ocupado não inicia de novo, e a lista mostra o aviso e que ela não está disponível
 app/fila/localizar/pessoal.dom.test.tsx :: próxima cuja ação mudou: o card avisa, e o aviso de destino fica na lista sem repetir a mensagem
 app/fila/localizar/pessoal.dom.test.tsx :: próxima que saiu da página não inicia nada e a lista mostra o aviso e que ela não está mais disponível
 app/fila/localizar/pessoal.dom.test.tsx :: próxima sem aviso que saiu da página ainda mostra que ela não está mais disponível
 app/fila/localizar/pessoal.dom.test.tsx :: resultado vazio explica a pesquisa e oferece editar filtros como ação local
+app/fila/localizar/pessoal.dom.test.tsx :: situação Sem interesse fica visível, inclusive recolhida=false; limpar conserva recorte
+app/fila/localizar/pessoal.dom.test.tsx :: situação Sem interesse fica visível, inclusive recolhida=true; limpar conserva recorte
 app/fila/localizar/proxima.test.tsx :: avisoDoDestino
 app/fila/localizar/proxima.test.tsx :: consumirPedido devolve uma vez e ignora outra consulta
 app/fila/localizar/proxima.test.tsx :: destinoContinuar fica quando ainda há acionáveis e segue só com 0 e página seguinte
 app/fila/localizar/proxima.test.tsx :: ordem guardada volta pela sessão e o aviso da abertura sai uma vez só
 app/fila/localizar/proxima.test.tsx :: ordemDaPagina guarda só iniciar e continuar, na ordem da página
+app/fila/localizar/proxima.test.tsx :: pedido com mais de 30 s, sem data ou com data no futuro é ignorado e sai da sessão
 app/fila/localizar/proxima.test.tsx :: pedidoDepoisDe usa a ordem desta consulta e, sem ela, pede o fim da página
 app/fila/localizar/proxima.test.tsx :: proximaDaOrdem devolve o seguinte e null no último, sem ordem ou sem o atual
 app/fila/localizar/proxima.test.tsx :: sessão ilegível ou indisponível não quebra a ordem nem o pedido
@@ -501,6 +521,8 @@ src/components/crm/telefones-empresa.dom.test.tsx :: Copiar escreve o texto form
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar sem permissão mostra a alternativa manual
 src/components/crm/telefones-empresa.dom.test.tsx :: lista vazia ou só inválidos mostra "Sem telefone cadastrado"
 src/components/crm/telefones-empresa.dom.test.tsx :: mesmo número com máscaras diferentes aparece uma vez, e todas as ações usam o tamanho de 44 px
+src/components/crm/telefones-empresa.dom.test.tsx :: o selo ✓WA é uma imagem com o nome acessível "WhatsApp confirmado"
+src/components/crm/telefones-empresa.dom.test.tsx :: sem número válido, o contato aparece acima de "Sem telefone cadastrado"
 src/components/crm/tema.dom.test.tsx :: tema escolhido na Gestão acompanha a galeria e volta à Gestão
 src/components/crm/tema.dom.test.tsx :: tema explícito prevalece e Sistema volta a acompanhar a preferência do dispositivo
 src/components/ui/choice.dom.test.tsx :: Choice conserva transporte nativo, ref, label e grupo de radio
@@ -1175,6 +1197,7 @@ src/features/fila/mensagens.test.ts :: consulta pessoal explica recusa de autori
 src/features/funil/consulta.test.ts :: empresa acessível sem telefone permite atendimento, empresa inacessível retorna null
 src/features/funil/consulta.test.ts :: Funil enriquece em lotes de até100 e total não lê arquivo completo
 src/features/funil/consulta.test.ts :: quadro e detalhe do Funil não levam telefones, contato nem selo do resumo
+src/features/funil/consulta.test.ts :: sem a chave telefones no resumo, o Funil cai no telefone principal; lista vazia da 0064 continua vazia
 src/features/funil/regras.test.ts :: venda converte reais em centavos exatos e normaliza observação
 src/features/funil/regras.test.ts :: venda recusa valores ambíguos, fora do limite, data impossível e chave inválida
 src/features/google/regras.test.ts :: critério inválido impede salvar e critério válido acompanha o plano
@@ -1649,6 +1672,7 @@ src/lib/whatsapp-indicadores.test.ts :: dia é de Brasília, duplicatas não con
 src/lib/whatsapp-indicadores.test.ts :: média usa primeira recebida de cada sequência e somente respostas de hoje
 src/lib/whatsapp-indicadores.test.ts :: vazio e ausência de respostas não inventam média; piloto não é vendedor
 src/prospeccao-base-python.test.ts :: campanha preserva lock portátil e compatibilidade com o Google V2 em fixtures offline
+src/server/atendimento/consulta.test.ts :: sem a chave telefones no resumo, Meu dia e Carteira caem no telefone principal; lista vazia da 0064 continua vazia
 src/server/atendimento/operacoes.test.ts :: adaptadores recusam comando inválido antes da conexão sem serializar erros SQL
 src/server/atendimento/transicao.test.ts :: classificarVinculoLegado contradição com exclusividade Google não escolhe vencedor
 src/server/atendimento/transicao.test.ts :: classificarVinculoLegado Google ativo é autoritativo quando não existe responsável

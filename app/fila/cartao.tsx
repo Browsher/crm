@@ -145,13 +145,15 @@ export function Cartao({ empresa, filtros = {}, hrefCarteira, bloquearRetomada =
   }
   // "Registrar e próxima": a lista chama este card quando o pedido é dele, e o card roda o
   // mesmo comando do clique (mesma chave idempotente, mesmo sessionStorage). Se a ação mudou
-  // desde que a ordem foi guardada, nada é iniciado.
+  // desde que a ordem foi guardada, nada é iniciado, e o card mostra o erro que o clique no
+  // botão vencido traria do banco (atendimento_executar): sem_permissao se a empresa passou a
+  // outro vendedor, desatualizada nos demais casos (versão ou situação mudou).
   useEffect(() => {
     if (!ordemLocalizar || !empresa.id) return
     return ordemLocalizar.registrarProxima(empresa.id, aviso => {
       const acao = acaoEmpresa(empresa)
       if (acao?.tipo === 'iniciar' || acao?.tipo === 'continuar') return acionar(acao, aviso)
-      setErro('Esta empresa não está mais disponível para atendimento.')
+      setErro(textoDoMotivo(empresa.motivoIndisponibilidade === 'outro_responsavel' ? 'sem_permissao' : 'desatualizada'))
       return 'avisado'
     })
   })

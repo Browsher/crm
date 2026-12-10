@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { ResumoEmpresa, SituacaoEmpresa } from '@/src/lib/empresa-visual'
-import { avisoDoDestino, consultaDaPagina, consumirPedido, destinoContinuar, guardarOrdem, lerOrdem, ordemDaPagina, pedidoDepoisDe, pedirProxima, proximaDaOrdem, retirarAvisoDaOrdem } from './proxima'
+import { avisoDoDestino, consultaDaPagina, consumirPedido, destinoContinuar, guardarOrdem, interpretarPedido, lerOrdem, lerPedidoBruto, ordemDaPagina, pedidoDepoisDe, pedirProxima, proximaDaOrdem, retirarAvisoDaOrdem } from './proxima'
 
 function empresa(id: string, situacao: SituacaoEmpresa, negociacaoId: string | null = null): ResumoEmpresa {
   return { referencia: { tipo: 'cadastro', empresaId: id }, id, nome: 'Empresa ' + id, cnpj: null, cnae: null, atividade: null, bairro: null, cidade: null, uf: null, origens: ['banco'], recebidaEm: null, situacao, versao: 2, negociacaoId }
 }
 beforeEach(() => sessionStorage.clear())
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers() })
 
 test('ordemDaPagina guarda só iniciar e continuar, na ordem da página', () => {
   const pagina = [empresa('a', 'a_contatar'), empresa('n', 'em_negociacao', 'n1'), empresa('t', 'atendimento'), empresa('s', 'sem_interesse'), empresa('i', 'indisponivel')]
@@ -32,14 +32,33 @@ test('destinoContinuar fica quando ainda há acionáveis e segue só com 0 e pá
 })
 
 test('consumirPedido devolve uma vez e ignora outra consulta', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-10T12:00:00Z') })
   const pedido = { consulta: '/fila/localizar?pagina=1&pesquisado=1', empresaId: 'b', aviso: null }
   pedirProxima(pedido)
   expect(sessionStorage.getItem('crm:proxima-localizar:v1')).not.toBeNull()
-  expect(consumirPedido(pedido.consulta)).toEqual(pedido)
+  expect(consumirPedido(pedido.consulta)).toEqual({ ...pedido, criadoEm: Date.now() })
   expect(consumirPedido(pedido.consulta)).toBeNull()
   pedirProxima(pedido)
   expect(consumirPedido('/fila/localizar?pagina=2&pesquisado=1')).toBeNull()
   expect(consumirPedido(pedido.consulta)).toBeNull()
+})
+
+// Um pedido velho nunca inicia a próxima sem um clique novo do vendedor.
+test('pedido com mais de 30 s, sem data ou com data no futuro é ignorado e sai da sessão', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-10T12:00:00Z') })
+  const consulta = '/fila/localizar?pagina=1&pesquisado=1'
+  pedirProxima({ consulta, empresaId: 'b', aviso: null })
+  const criadoEm = Date.now()
+  expect(JSON.parse(lerPedidoBruto()!)).toEqual({ consulta, empresaId: 'b', aviso: null, criadoEm })
+  vi.advanceTimersByTime(30_000)
+  expect(interpretarPedido(lerPedidoBruto(), consulta)).toEqual({ consulta, empresaId: 'b', aviso: null, criadoEm })
+  vi.advanceTimersByTime(1)
+  expect(interpretarPedido(lerPedidoBruto(), consulta)).toBeNull()
+  expect(consumirPedido(consulta)).toBeNull()
+  expect(lerPedidoBruto()).toBeNull()
+  expect(interpretarPedido(JSON.stringify({ consulta, empresaId: 'b', aviso: null }), consulta)).toBeNull()
+  expect(interpretarPedido(JSON.stringify({ consulta, empresaId: 'b', aviso: null, criadoEm: 'agora' }), consulta)).toBeNull()
+  expect(interpretarPedido(JSON.stringify({ consulta, empresaId: 'b', aviso: null, criadoEm: Date.now() + 1000 }), consulta)).toBeNull()
 })
 
 test('avisoDoDestino', () => {

@@ -10,6 +10,7 @@ vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh})}))
 vi.mock('@/src/components/crm/empresa-dialogo',()=>({EmpresaDialogo:({aoFechar}:{aoFechar:()=>void})=><div role="dialog"><button onClick={aoFechar}>Fechar</button></div>}))
 import { StrictMode } from 'react'
 import { Cartao } from './cartao'
+import { textoDoMotivo } from '@/src/features/contato/mensagens'
 import { ContextoOrdemLocalizar, type ContextoOrdem } from './localizar/proxima'
 import type { ResumoEmpresa } from '@/src/lib/empresa-visual'
 const empresa:ResumoEmpresa={referencia:{tipo:'cadastro',empresaId:'A'},id:'A',nome:'Aurora',cnpj:null,cnae:null,atividade:null,bairro:null,cidade:null,uf:null,origens:['google'],recebidaEm:null,situacao:'a_contatar',versao:2,negociacaoId:null}
@@ -211,15 +212,23 @@ test('pedido de próxima para este card inicia pelo mesmo comando uma vez, em St
   expect(push).toHaveBeenCalledExactlyOnceWith('/fila/localizar/atendimento/A?origem=banco&pagina=2&pesquisado=1', { scroll: false })
   expect(sessionStorage.getItem('crm:acao-empresa:v1:A')).toBeNull()
 })
-test('pedido de próxima para empresa que mudou não inicia nada e avisa no card', async () => {
+// Spec: o erro aparece no card da próxima como quando o vendedor clica nele. O clique no
+// "Iniciar" vencido volta do banco com 'desatualizada' (versão ou situação mudou) ou, se a
+// empresa passou a outro vendedor, 'sem_permissao'; o card mostra o mesmo textoDoMotivo.
+test.each([
+  [{ situacao: 'em_negociacao', negociacaoId: 'n9' }, 'desatualizada'],
+  [{ situacao: 'sem_interesse' }, 'desatualizada'],
+  [{ situacao: 'indisponivel', motivoIndisponibilidade: 'pendente' }, 'desatualizada'],
+  [{ situacao: 'indisponivel', motivoIndisponibilidade: 'outro_responsavel' }, 'sem_permissao'],
+] as const)('pedido de próxima para empresa que mudou (%j) não inicia nada e o card mostra o erro do clique (%s)', async (mudanca, motivo) => {
   const { contexto, cartoes } = contextoLocalizar()
-  await montarNaLocalizar({ ...empresa, situacao: 'em_negociacao', negociacaoId: 'n9' }, contexto)
+  await montarNaLocalizar({ ...empresa, ...mudanca }, contexto)
   let resultado: string | undefined
   await act(async () => { resultado = cartoes.get('A')!(null) })
   expect(resultado).toBe('avisado')
   expect(iniciar).not.toHaveBeenCalled()
   expect(push).not.toHaveBeenCalled()
-  expect(host.querySelector('[role=alert]')?.textContent).toBe('Esta empresa não está mais disponível para atendimento.')
+  expect(host.querySelector('[role=alert]')?.textContent).toBe(textoDoMotivo(motivo))
 })
 test('pedido de próxima em atendimento só abre o painel, e o card sai do registro ao desmontar', async () => {
   const { contexto, cartoes } = contextoLocalizar()

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { comAdmin } from '../../src/server/db/admin'
 import { exigirAdminLocal } from './ambiente'
+import { textoDoMotivo } from '../../src/features/contato/mensagens'
 import { CNAE_LIGACAO, CNAE_LIGACAO_MUDOU, LIGACAO, LIGACAO_CLIENTE, LIGACAO_MUDOU } from './dados-ligacao-rapida'
 
 async function sql(texto: string, valores: unknown[] = []) {
@@ -151,7 +152,9 @@ test('a próxima que deixou de ser atendimento não começa e o card dela avisa'
 
   await expect(page).toHaveURL(lista(CNAE_LIGACAO_MUDOU))
   await expect(paineis(page)).toHaveCount(0)
-  await expect(item(page, LIGACAO_MUDOU.f.nome).getByRole('alert')).toHaveText('Esta empresa não está mais disponível para atendimento.')
+  // O card mostra o erro que o clique no Iniciar vencido traria; a lista não repete o aviso de quem saiu da página.
+  await expect(item(page, LIGACAO_MUDOU.f.nome).getByRole('alert')).toHaveText(textoDoMotivo('desatualizada'))
+  await expect(page.getByText('Esta empresa não está mais disponível para atendimento.', { exact: true })).toHaveCount(0)
   await expect(card(page, LIGACAO_MUDOU.f.nome).getByRole('button', { name: 'Abrir no funil', exact: true, includeHidden: true })).toHaveCount(1)
   expect((await sql('SELECT tipo FROM contato WHERE empresa_id=$1', [LIGACAO_MUDOU.e.id])).rows).toEqual([{ tipo: 'nao_atendeu' }])
   expect((await sql('SELECT empresa_id FROM empresa_atendimento_operacao WHERE empresa_id=$1', [LIGACAO_MUDOU.f.id])).rowCount).toBe(0)

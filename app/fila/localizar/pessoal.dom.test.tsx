@@ -10,6 +10,7 @@ vi.mock('next/navigation',()=>({useRouter:()=>({push,refresh}),usePathname:()=>c
 vi.mock('../atendimento/acoes',()=>({iniciarAtendimentoAcao:iniciar,retomarAtendimentoAcao:iniciar}))
 vi.mock('./reservar',()=>({Reservar:()=> <button>Reservar para ligar</button>}))
 import { LocalizarPessoal } from './pessoal'
+import { textoDoMotivo } from '@/src/features/contato/mensagens'
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import type { ConsultaAtendimentoPessoal } from '@/src/server/prospeccao-pessoal'
 type EmpresaPessoal = ConsultaAtendimentoPessoal['empresas'][number]
@@ -109,7 +110,7 @@ function palco(){
 const botao=(div:HTMLElement,nome:string)=>[...div.querySelectorAll('button')].find(b=>b.textContent===nome)
 
 test('pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Continuar relê a página',async()=>{
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:{texto:'Aurora foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:null,aviso:{texto:'Aurora foi para o Funil.',href:'/funil?negociacao=n1'}}))
   const {div,mostrar}=palco()
   const lista=[empresaPessoal('a','atendimento')]
   await mostrar(lista)
@@ -127,7 +128,7 @@ test('pedido sem próxima mostra Fim desta página com o aviso e Abrir, e Contin
 })
 
 test('Continuar segue para a página seguinte só quando a página relida não tem card de atendimento',async()=>{
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:null}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:null,aviso:null}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','atendimento')],45)
   await act(async()=>botao(div,'Continuar')!.click())
@@ -137,7 +138,7 @@ test('Continuar segue para a página seguinte só quando a página relida não t
 
 test('pedido com próxima nesta página inicia o card uma vez, e refresh ou nova leitura não repetem',async()=>{
   iniciar.mockResolvedValue({ok:true,versao:3,repetida:false,leituraDestino:{ok:true,destino:{tipo:'atendimento',empresaId:'b'}}})
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
   const {div,mostrar}=palco()
   const lista=[empresaPessoal('a','atendimento'),empresaPessoal('b','a_contatar'),empresaPessoal('c','a_contatar')]
   await mostrar(lista)
@@ -154,7 +155,7 @@ test('pedido com próxima nesta página inicia o card uma vez, e refresh ou nova
 
 test('pedido só é lido com a lista de volta na consulta, não com o painel aberto',async()=>{
   caminho.atual='/fila/localizar/atendimento/a'
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:null,aviso:null}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:null,aviso:null}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','atendimento')])
   expect(div.textContent).not.toContain('Fim desta página')
@@ -164,10 +165,23 @@ test('pedido só é lido com a lista de volta na consulta, não com o painel abe
   expect(div.textContent).toContain('Fim desta página')
 })
 
+test('pedido com mais de 30 s não inicia a próxima nem mostra o fim da página, e sai da sessão',async()=>{
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now()-30_001,consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  const {div,mostrar}=palco()
+  await mostrar([empresaPessoal('a','atendimento'),empresaPessoal('b','a_contatar')])
+  expect(iniciar).not.toHaveBeenCalled()
+  expect(push).not.toHaveBeenCalled()
+  expect(div.textContent).not.toContain('Empresa a foi para o Funil.')
+  expect(sessionStorage.getItem('crm:proxima-localizar:v1')).toBeNull()
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now()-30_001,consulta:consultaPagina,empresaId:null,aviso:null}))
+  await mostrar([empresaPessoal('a','atendimento'),empresaPessoal('b','a_contatar')])
+  expect(div.textContent).not.toContain('Fim desta página')
+})
+
 const INDISPONIVEL='Esta empresa não está mais disponível para atendimento.'
 const ocorrencias=(div:HTMLElement,texto:string)=>div.textContent!.split(texto).length-1
 test('próxima que saiu da página não inicia nada e a lista mostra o aviso e que ela não está mais disponível',async()=>{
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'sumiu',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:'sumiu',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'})])
   expect(iniciar).not.toHaveBeenCalled()
@@ -180,7 +194,7 @@ test('próxima que saiu da página não inicia nada e a lista mostra o aviso e q
 })
 
 test('próxima sem aviso que saiu da página ainda mostra que ela não está mais disponível',async()=>{
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'sumiu',aviso:null}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:'sumiu',aviso:null}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','atendimento')])
   expect(ocorrencias(div,INDISPONIVEL)).toBe(1)
@@ -188,13 +202,14 @@ test('próxima sem aviso que saiu da página ainda mostra que ela não está mai
 })
 
 test('próxima cuja ação mudou: o card avisa, e o aviso de destino fica na lista sem repetir a mensagem',async()=>{
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para o Funil.',href:'/funil?negociacao=n1'}}))
   const {div,mostrar}=palco()
   await mostrar([empresaPessoal('a','em_negociacao',{negociacaoId:'n1'}),empresaPessoal('b','em_negociacao',{negociacaoId:'n2'})])
   expect(iniciar).not.toHaveBeenCalled()
   expect(div.textContent).toContain('Empresa a foi para o Funil.')
-  expect(ocorrencias(div,INDISPONIVEL)).toBe(1)
-  expect([...div.querySelectorAll('li')][1].textContent).toContain(INDISPONIVEL)
+  // O card mostra o erro do clique; a mensagem de quem saiu da página fica só na lista.
+  expect([...div.querySelectorAll('li')][1].querySelector('[role=alert]')?.textContent).toBe(textoDoMotivo('desatualizada'))
+  expect(ocorrencias(div,INDISPONIVEL)).toBe(0)
 })
 
 test('próxima com o card ocupado não inicia de novo, e a lista mostra o aviso e que ela não está disponível',async()=>{
@@ -204,7 +219,7 @@ test('próxima com o card ocupado não inicia de novo, e a lista mostra o aviso 
   await mostrar(lista)
   await act(async()=>[...[...div.querySelectorAll('li')][1].querySelectorAll('button')].find(b=>b.textContent==='Iniciar atendimento')!.click())
   expect(iniciar).toHaveBeenCalledOnce()
-  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
+  sessionStorage.setItem('crm:proxima-localizar:v1',JSON.stringify({criadoEm:Date.now(),consulta:consultaPagina,empresaId:'b',aviso:{texto:'Empresa a foi para Sem interesse.',href:'/fila/localizar?origem=banco&disponibilidade=sem_interesse&pagina=1'}}))
   await mostrar([...lista])
   expect(iniciar).toHaveBeenCalledOnce()
   const bloco=div.querySelector('[role=status] a')!.closest('[role=status]')!

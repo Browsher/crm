@@ -9,7 +9,11 @@ export type ItemOrdem = { empresaId: string; tipo: 'iniciar' | 'continuar' }
 export type OrdemPagina = { consulta: string; itens: ItemOrdem[]; aviso?: AvisoDestino; avisoPara?: string }
 export type AvisoDestino = { texto: string; href: string }
 // empresaId null: não há próxima, a lista mostra "Fim desta página".
-export type PedidoProxima = { consulta: string; empresaId: string | null; aviso: AvisoDestino | null }
+// criadoEm (ms desde a época): pedido com mais de VALIDADE_PEDIDO_MS é ignorado, para um pedido
+// esquecido na sessão nunca iniciar a próxima sem um clique novo do vendedor.
+export type PedidoProxima = { consulta: string; empresaId: string | null; aviso: AvisoDestino | null; criadoEm: number }
+export type NovoPedido = Omit<PedidoProxima, 'criadoEm'>
+export const VALIDADE_PEDIDO_MS = 30_000
 
 const CHAVE_ORDEM = 'crm:ordem-localizar:v1'
 const CHAVE_PEDIDO = 'crm:proxima-localizar:v1'
@@ -85,21 +89,25 @@ function avisarPedido() {
   try { window.dispatchEvent(new Event(EVENTO_PEDIDO)) } catch { /* Sem janela, ninguém acompanha. */ }
 }
 
-export function pedirProxima(p: PedidoProxima): void {
-  gravar(CHAVE_PEDIDO, p)
+// A data é a da gravação, já com o painel saindo para a lista.
+export function pedirProxima(p: NovoPedido): void {
+  gravar(CHAVE_PEDIDO, { ...p, criadoEm: Date.now() })
   avisarPedido()
 }
 
-// Só devolve o pedido feito por esta consulta.
+// Só devolve o pedido feito por esta consulta nos últimos 30 s. Data no futuro também não vale.
 export function interpretarPedido(bruto: string | null, consulta: string): PedidoProxima | null {
   let p: Partial<PedidoProxima> | null
   try { p = bruto ? JSON.parse(bruto) : null } catch { return null }
   if (!p || typeof p !== 'object' || p.consulta !== consulta) return null
   if (p.empresaId !== null && typeof p.empresaId !== 'string') return null
-  return { consulta, empresaId: p.empresaId, aviso: ehAviso(p.aviso) ? p.aviso : null }
+  if (typeof p.criadoEm !== 'number' || !Number.isFinite(p.criadoEm)) return null
+  const idade = Date.now() - p.criadoEm
+  if (idade < 0 || idade > VALIDADE_PEDIDO_MS) return null
+  return { consulta, empresaId: p.empresaId, aviso: ehAviso(p.aviso) ? p.aviso : null, criadoEm: p.criadoEm }
 }
 
-// Lê e remove sempre: um pedido serve uma vez, e só para a consulta que o fez.
+// Lê e remove sempre: um pedido serve uma vez, só para a consulta que o fez, e o vencido sai sem valer.
 export function consumirPedido(consulta: string): PedidoProxima | null {
   const bruto = lerPedidoBruto()
   if (bruto === null) return null
@@ -109,7 +117,7 @@ export function consumirPedido(consulta: string): PedidoProxima | null {
 }
 
 // Sem ordem desta consulta (painel aberto de outro jeito, sessão perdida), a próxima é o fim da página.
-export function pedidoDepoisDe(empresaId: string, filtros: FiltrosPessoais, aviso: AvisoDestino | null): PedidoProxima {
+export function pedidoDepoisDe(empresaId: string, filtros: FiltrosPessoais, aviso: AvisoDestino | null): NovoPedido {
   const consulta = consultaDaPagina(filtros)
   const ordem = lerOrdem()
   const proxima = proximaDaOrdem(ordem?.consulta === consulta ? ordem : null, empresaId)
