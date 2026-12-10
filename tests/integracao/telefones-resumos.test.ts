@@ -116,6 +116,6 @@ test('Funil devolve a lista, o contato e o selo da negociação', async () => {
   const id = await empresa(c.vendedorId, 'No funil')
   expect(await contatoDireto(banco, c.vendedorId, id, { tipo: 'interessado', nota: 'Quer proposta', proximoPasso: null, proximoPassoData: null })).toMatchObject({ ok: true })
   const [{ id: negociacaoId }] = await banco.sql<{ id: string }>('SELECT id FROM negociacao WHERE empresa_id=$1', [id])
-  expect(await lerTelefonesNegociacao(c.vendedorId, negociacaoId)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(c.vendedorId, negociacaoId)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
   expect(await lerTelefonesNegociacao(c.outroId, negociacaoId)).toBeNull()
 })

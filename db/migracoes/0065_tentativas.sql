@@ -172,4 +172,175 @@ CREATE FUNCTION telefone_desmarcar(p_empresa uuid,p_telefone text) RETURNS jsonb
 LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.telefone_marcacao_aplicar(p_empresa,p_telefone,'desfez',NULL); $$;
 REVOKE EXECUTE ON FUNCTION telefone_marcar(uuid,text,text),telefone_desmarcar(uuid,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION telefone_marcar(uuid,text,text),telefone_desmarcar(uuid,text) TO app_usuario;
+CREATE FUNCTION empresa_telefones_situacao(p_empresa uuid,p_vendedor uuid) RETURNS jsonb
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  WITH lista AS MATERIALIZED (
+    SELECT t.numero,t.ordem FROM jsonb_array_elements_text(public.empresa_telefones_lista(p_empresa,p_vendedor)) WITH ORDINALITY t(numero,ordem)
+  ), estado AS (
+    SELECT DISTINCT ON (m.telefone) m.telefone,m.acao,m.motivo,m.criado_em,m.criado_por FROM public.telefone_marcacao m
+    WHERE m.empresa_id=p_empresa ORDER BY m.telefone,m.criado_em DESC,m.id DESC
+  ), riscados AS MATERIALIZED (
+    SELECT l.numero,l.ordem,s.motivo,s.criado_em,u.nome FROM lista l JOIN estado s ON s.telefone=l.numero AND s.acao='marcou'
+    LEFT JOIN public.usuario_publico u ON u.id=s.criado_por
+  ), tentativas AS MATERIALIZED (
+    SELECT c.id,c.telefone,c.tipo,c.criado_em,c.tipo IN ('retornar_depois','sem_interesse','interessado','acompanhamento') conversa
+    FROM public.contato c JOIN lista l ON l.numero=c.telefone WHERE c.empresa_id=p_empresa AND c.tipo<>'nao_liguei'
+  ), ultima_conversa AS (
+    SELECT telefone,max(criado_em) em FROM tentativas WHERE conversa GROUP BY telefone
+  ), por_numero AS (
+    SELECT t.telefone,
+      count(*) FILTER (WHERE NOT t.conversa AND (u.em IS NULL OR t.criado_em>u.em)) sem_resposta,
+      max(t.criado_em) FILTER (WHERE NOT t.conversa AND (u.em IS NULL OR t.criado_em>u.em)) ultima,
+      (array_agg(t.conversa ORDER BY t.criado_em DESC,t.id DESC))[1] recente_conversa,u.em falou
+    FROM tentativas t LEFT JOIN ultima_conversa u ON u.telefone=t.telefone GROUP BY t.telefone,u.em
+  )
+  SELECT jsonb_build_object(
+    'telefones',coalesce((SELECT jsonb_agg(l.numero ORDER BY l.ordem) FROM lista l WHERE NOT EXISTS (SELECT 1 FROM riscados r WHERE r.numero=l.numero)),'[]'::jsonb),
+    'telefonesRiscados',coalesce((SELECT jsonb_agg(jsonb_build_object('numero',r.numero,'motivo',r.motivo,'por',r.nome,'em',r.criado_em) ORDER BY r.ordem) FROM riscados r),'[]'::jsonb),
+    'telefonesTentativas',coalesce((SELECT jsonb_object_agg(p.telefone,jsonb_build_object('semResposta',p.sem_resposta,
+      'ultimaEm',(p.ultima AT TIME ZONE 'America/Sao_Paulo')::date,
+      'falouEm',CASE WHEN p.recente_conversa THEN (p.falou AT TIME ZONE 'America/Sao_Paulo')::date END)) FROM por_numero p),'{}'::jsonb),
+    'whatsappConfirmado',(SELECT w.numero FROM (SELECT public.empresa_whatsapp_confirmado(p_empresa,p_vendedor) numero) w
+      WHERE NOT EXISTS (SELECT 1 FROM riscados r WHERE r.numero=w.numero)));
+$$;
+REVOKE EXECUTE ON FUNCTION empresa_telefones_situacao(uuid,uuid) FROM PUBLIC;
+CREATE OR REPLACE FUNCTION empresa_resumos_base(p_empresas uuid[]) RETURNS TABLE(empresa_id uuid,dados jsonb)
+LANGUAGE sql STABLE SET search_path = '' AS $$
+  WITH alvos AS MATERIALIZED (
+    SELECT e.id AS empresa_id,v.vendedor_id,e.cnpj FROM public.empresa e LEFT JOIN public.empresa_vinculo v ON v.empresa_id=e.id WHERE e.id=ANY(p_empresas)
+  ), estados AS MATERIALIZED (
+    SELECT empresa_id,public.empresa_atendimento_motivo(empresa_id) AS motivo FROM alvos
+  ), banco AS MATERIALIZED (
+    SELECT DISTINCT ON (b.usuario_id,item->>'cnpj') b.usuario_id,item->>'cnpj' cnpj,
+      nullif(item->>'bairro','') bairro,nullif(item->>'cidade','') cidade,nullif(item->>'uf','') uf
+    FROM public.busca_empresa b JOIN (SELECT DISTINCT vendedor_id FROM alvos WHERE vendedor_id IS NOT NULL) donos ON donos.vendedor_id=b.usuario_id
+    CROSS JOIN LATERAL jsonb_array_elements(b.empresas) item
+    WHERE EXISTS(SELECT 1 FROM alvos a WHERE a.vendedor_id=b.usuario_id AND a.cnpj=item->>'cnpj') AND b.estado='concluida' AND nullif(item->>'cnpj','') IS NOT NULL
+      AND coalesce(nullif(item->>'bairro',''),nullif(item->>'cidade',''),nullif(item->>'uf','')) IS NOT NULL
+    ORDER BY b.usuario_id,item->>'cnpj',b.criado_em DESC,b.id DESC
+  )
+  SELECT e.id,jsonb_build_object(
+    'referencia',jsonb_build_object('tipo','cadastro','empresaId',e.id),'id',e.id,
+    'nome',coalesce(e.nome_fantasia,e.razao_social,'Não informado'),'cnpj',e.cnpj,'cnae',e.cnae_principal,'atividade',NULL,
+    'bairro',coalesce(c.bairro,d.bairro,g.bairro,banco.bairro),'cidade',coalesce(c.localidade,d.cidade,g.cidade,banco.cidade),
+    'uf',coalesce(c.uf::text,d.uf,g.uf,banco.uf),
+    'origens',coalesce((SELECT jsonb_agg(origem ORDER BY origem) FROM (
+      SELECT v.origem_inicial origem WHERE v.origem_inicial IS NOT NULL
+      UNION SELECT 'google' WHERE EXISTS (SELECT 1 FROM public.google_resultado r JOIN public.google_planejamento p ON p.id=r.planejamento_id WHERE r.empresa_id=e.id AND r.situacao='entregue' AND p.vendedor_id=v.vendedor_id)
+      UNION SELECT 'banco' WHERE EXISTS (SELECT 1 FROM public.busca_empresa b JOIN public.grupo_importacao_empresa ge ON ge.grupo_id=b.grupo_id WHERE ge.empresa_id=e.id AND b.usuario_id=v.vendedor_id AND b.estado='concluida')
+    ) o),'[]'::jsonb),
+    'recebidaEm',v.recebida_em,'versao',v.versao,
+    'negociacaoId',n.id,
+    'situacao',CASE WHEN EXISTS(SELECT 1 FROM public.empresa_arquivo WHERE empresa_id=e.id) THEN 'arquivada' WHEN estado.motivo IS NOT NULL THEN 'indisponivel'
+      WHEN v.arquivada_em IS NOT NULL THEN 'sem_interesse'
+      WHEN f.vendedor_id=v.vendedor_id AND public.empresa_cliente(e.id) THEN 'cliente'
+      WHEN n.id IS NOT NULL THEN n.etapa
+      WHEN v.iniciada_em IS NOT NULL OR f.vendedor_id=v.vendedor_id THEN 'atendimento' ELSE 'a_contatar' END,
+    'motivoIndisponibilidade',estado.motivo)
+  || CASE WHEN public.eh_gestor() OR v.vendedor_id=public.usuario_atual() THEN
+      public.empresa_telefones_situacao(e.id,v.vendedor_id) || jsonb_build_object('contatoNome',e.contato_nome,
+        'tentativas',(SELECT count(*) FROM public.contato ct WHERE ct.empresa_id=e.id AND ct.tipo<>'nao_liguei'),
+        'retornoCombinado',(SELECT jsonb_build_object('data',a.proximo_passo_data,'hora',to_char(a.proximo_passo_hora,'HH24:MI'))
+          FROM public.contato a WHERE a.id=v.agenda_contato_id AND v.arquivada_em IS NULL AND a.proximo_passo_data IS NOT NULL))
+    ELSE '{"telefones":[],"telefonesRiscados":[],"telefonesTentativas":{},"whatsappConfirmado":null,"contatoNome":null,"tentativas":null,"retornoCombinado":null}'::jsonb END
+  FROM alvos a JOIN estados estado ON estado.empresa_id=a.empresa_id JOIN public.empresa e ON e.id=a.empresa_id LEFT JOIN public.empresa_vinculo v ON v.empresa_id=e.id
+  LEFT JOIN public.empresa_fila f ON f.empresa_id=e.id LEFT JOIN public.empresa_dados_cadastrais d ON d.empresa_id=e.id
+  LEFT JOIN public.cep c ON c.cep=e.cep
+  LEFT JOIN public.negociacao n ON n.empresa_id=e.id AND n.vendedor_id=v.vendedor_id AND n.encerrada_em IS NULL
+  LEFT JOIN LATERAL (SELECT nullif(r.dados->>'bairro','') bairro,nullif(r.dados->>'cidade','') cidade,nullif(r.dados->>'uf','') uf
+    FROM public.google_resultado r JOIN public.google_planejamento p ON p.id=r.planejamento_id
+    WHERE r.empresa_id=e.id AND r.situacao='entregue' AND p.vendedor_id=v.vendedor_id
+      AND coalesce(nullif(r.dados->>'bairro',''),nullif(r.dados->>'cidade',''),nullif(r.dados->>'uf','')) IS NOT NULL
+    ORDER BY r.entregue_em DESC,r.id LIMIT 1) g ON true
+  LEFT JOIN banco ON banco.cnpj=e.cnpj AND banco.usuario_id=v.vendedor_id;
+$$;
+REVOKE EXECUTE ON FUNCTION empresa_resumos_base(uuid[]) FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION prospeccao_pessoal(p jsonb DEFAULT '{}'::jsonb) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_eu uuid := public.usuario_atual(); v_resultado jsonb; v_pagina integer;
+BEGIN
+  IF NOT public.pode_ler() OR NOT EXISTS (SELECT 1 FROM public.usuario WHERE id=v_eu AND papel='vendedor') THEN
+    RAISE EXCEPTION 'sem permissao' USING ERRCODE='42501';
+  END IF;
+  IF p IS NULL OR jsonb_typeof(p)<>'object' OR (p-ARRAY['origem','nicho','endereco','nome','cnpj','cnae','uf','cidade','cep','disponibilidade','porte','aberturaDe','aberturaAte','pagina'])<>'{}'::jsonb
+    OR EXISTS (SELECT 1 FROM jsonb_each(p) j WHERE jsonb_typeof(j.value)<>'string' OR length(j.value#>>'{}')>200 OR j.value#>>'{}' ~ '[[:cntrl:]]' OR j.value#>>'{}' ~ U&'[\0080-\009F]')
+    OR coalesce(p->>'origem','') NOT IN ('','google','banco')
+    OR coalesce(p->>'disponibilidade','') NOT IN ('','disponivel','comigo','sem_interesse')
+    OR coalesce(p->>'porte','') NOT IN ('','MEI','ME','EPP','DEMAIS','sem')
+    OR coalesce(nullif(p->>'pagina',''),'1') !~ '^[0-9]{1,5}$'
+    OR (coalesce(p->>'cnpj','')<>'' AND p->>'cnpj' !~ '^[0-9]{14}$')
+    OR (coalesce(p->>'cnae','')<>'' AND p->>'cnae' !~ '^[0-9]{7}$')
+    OR (coalesce(p->>'cep','')<>'' AND p->>'cep' !~ '^[0-9]{8}$')
+    OR (coalesce(p->>'uf','')<>'' AND p->>'uf' !~ '^[A-Z]{2}$')
+    OR EXISTS (SELECT 1 FROM jsonb_each_text(p) j WHERE j.key IN ('aberturaDe','aberturaAte') AND j.value<>'' AND j.value !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') THEN
+    RAISE EXCEPTION 'filtros invalidos' USING ERRCODE='22023';
+  END IF;
+  v_pagina := coalesce(nullif(p->>'pagina',''),'1')::integer;
+  IF v_pagina NOT BETWEEN 1 AND 10000 OR (nullif(p->>'aberturaDe','') IS NOT NULL AND nullif(p->>'aberturaAte','') IS NOT NULL AND (p->>'aberturaDe')::date>(p->>'aberturaAte')::date) THEN
+    RAISE EXCEPTION 'filtros invalidos' USING ERRCODE='22023';
+  END IF;
+  WITH projecoes AS MATERIALIZED (
+    SELECT r.empresa_id,r.dados FROM public.empresa_atendimento_resumos(v_eu) r
+    JOIN public.empresa_vinculo v ON v.empresa_id=r.empresa_id
+    WHERE NOT EXISTS(SELECT 1 FROM public.empresa_arquivo WHERE empresa_id=v.empresa_id) AND v.vendedor_id=v_eu AND (CASE WHEN p->>'disponibilidade'='sem_interesse' THEN v.arquivada_em IS NOT NULL ELSE v.arquivada_em IS NULL END)
+  ), fontes AS MATERIALIZED (
+    SELECT r.empresa_id, 'google'::text origem, coalesce(x.snapshot->>'nicho',g.snapshot->>'nicho',g.nicho) nicho,
+      r.entregue_em entrada, NULL::text grupo_origem
+    FROM public.google_resultado r JOIN public.google_planejamento g ON g.id=r.planejamento_id
+    LEFT JOIN public.google_execucao x ON x.pedido_id=g.id
+    WHERE g.vendedor_id=v_eu AND r.situacao='entregue' AND r.empresa_id IS NOT NULL
+    UNION ALL
+    SELECT ge.empresa_id,'banco',coalesce(nullif(b.filtros->>'palavra',''),nullif(b.filtros->>'cnae',''),b.nome),
+      b.criado_em,g.nome
+    FROM public.busca_empresa b JOIN public.grupo_importacao g ON g.id=b.grupo_id
+    JOIN public.grupo_importacao_empresa ge ON ge.grupo_id=b.grupo_id
+    WHERE b.usuario_id=v_eu AND b.estado='concluida'
+    UNION ALL
+    SELECT v.empresa_id,v.origem_inicial,'Cadastro existente',v.recebida_em,NULL::text
+    FROM public.empresa_vinculo v WHERE v.vendedor_id=v_eu
+      AND NOT EXISTS (SELECT 1 FROM public.google_resultado r JOIN public.google_planejamento g ON g.id=r.planejamento_id WHERE r.empresa_id=v.empresa_id AND r.situacao='entregue' AND g.vendedor_id=v_eu)
+      AND NOT EXISTS (SELECT 1 FROM public.busca_empresa b JOIN public.grupo_importacao_empresa ge ON ge.grupo_id=b.grupo_id WHERE ge.empresa_id=v.empresa_id AND b.usuario_id=v_eu AND b.estado='concluida')
+  ), vinculos AS MATERIALIZED (
+    SELECT s.*,r.dados FROM fontes s JOIN projecoes r ON r.empresa_id=s.empresa_id
+  ), vinculadas AS MATERIALIZED (
+    SELECT v.*,concat_ws(' · ',nullif(v.dados->>'bairro',''),nullif(concat_ws('/',nullif(v.dados->>'cidade',''),nullif(v.dados->>'uf','')),'')) regiao
+    FROM vinculos v
+  ), escolhidos AS MATERIALIZED (
+    SELECT v.* FROM vinculadas v WHERE (coalesce(p->>'origem','')='' OR v.origem=p->>'origem') AND (coalesce(p->>'nicho','')='' OR v.nicho=p->>'nicho')
+  ), elegiveis AS MATERIALIZED (
+    SELECT DISTINCT empresa_id FROM escolhidos v WHERE coalesce(p->>'endereco','')='' OR v.regiao=p->>'endereco'
+  ), unicas AS MATERIALIZED (
+    SELECT v.empresa_id,array_agg(DISTINCT v.origem ORDER BY v.origem) origens,array_agg(DISTINCT v.nicho ORDER BY v.nicho) nichos,
+      coalesce(array_agg(DISTINCT v.regiao ORDER BY v.regiao) FILTER (WHERE v.regiao<>''),'{}'::text[]) regioes,min(v.entrada) entrada,
+      (array_agg(v.grupo_origem ORDER BY v.entrada,v.grupo_origem) FILTER (WHERE v.grupo_origem IS NOT NULL))[1] grupo_origem
+    FROM vinculadas v JOIN elegiveis el ON el.empresa_id=v.empresa_id GROUP BY v.empresa_id
+  ), resumo AS MATERIALIZED (
+    SELECT e.id,coalesce(e.nome_fantasia,e.razao_social,'Empresa sem nome') nome,e.cnpj,e.cnae_principal cnae,e.cep,d.porte,d.data_abertura abertura,
+      s.dados->>'bairro' bairro,s.dados->>'cidade' cidade,s.dados->>'uf' uf,s.dados->'origens' origens,u.nichos,u.regioes,u.entrada,u.grupo_origem AS "grupoOrigem",
+      s.dados->>'situacao' situacao,s.dados->'referencia' referencia,s.dados->>'atividade' atividade,
+      (s.dados->>'versao')::integer versao,(s.dados->>'negociacaoId')::uuid AS "negociacaoId",
+      s.dados->>'recebidaEm' AS "recebidaEm",s.dados->>'motivoIndisponibilidade' AS "motivoIndisponibilidade",
+      s.dados->'telefones' telefones,s.dados->>'contatoNome' AS "contatoNome",s.dados->>'whatsappConfirmado' AS "whatsappConfirmado",
+      (s.dados->>'tentativas')::integer tentativas
+    FROM unicas u JOIN public.empresa e ON e.id=u.empresa_id
+    LEFT JOIN public.empresa_dados_cadastrais d ON d.empresa_id=e.id
+    JOIN projecoes s ON s.empresa_id=e.id
+  ), filtradas AS MATERIALIZED (
+    SELECT r.* FROM resumo r WHERE (coalesce(p->>'nome','')='' OR strpos(public.sem_acento(r.nome),public.sem_acento(p->>'nome'))>0)
+      AND (coalesce(p->>'cnpj','')='' OR r.cnpj=p->>'cnpj') AND (coalesce(p->>'cnae','')='' OR r.cnae=p->>'cnae')
+      AND (coalesce(p->>'uf','')='' OR r.uf=p->>'uf') AND (coalesce(p->>'cidade','')='' OR strpos(public.sem_acento(r.cidade),public.sem_acento(p->>'cidade'))>0)
+      AND (coalesce(p->>'cep','')='' OR r.cep=p->>'cep') AND (coalesce(p->>'porte','')='' OR r.porte=p->>'porte' OR (p->>'porte'='sem' AND r.porte IS NULL))
+      AND (coalesce(p->>'aberturaDe','')='' OR r.abertura>=(p->>'aberturaDe')::date) AND (coalesce(p->>'aberturaAte','')='' OR r.abertura<=(p->>'aberturaAte')::date)
+      AND (coalesce(p->>'disponibilidade','')='' OR (p->>'disponibilidade'='disponivel' AND r.situacao='a_contatar') OR (p->>'disponibilidade'='comigo' AND r.situacao IN ('cliente','atendimento','primeiro_contato','em_negociacao','proposta_enviada')) OR p->>'disponibilidade'='sem_interesse')
+  ) SELECT jsonb_build_object('empresas',coalesce((SELECT jsonb_agg(to_jsonb(pagina) ORDER BY pagina.entrada DESC,pagina.id) FROM (SELECT * FROM filtradas ORDER BY entrada DESC,id LIMIT 20 OFFSET (v_pagina-1)*20) pagina),'[]'::jsonb),
+    'total',(SELECT count(*) FROM filtradas),'nichos',coalesce((SELECT jsonb_agg(nicho ORDER BY nicho) FROM (SELECT DISTINCT nicho FROM vinculos WHERE coalesce(p->>'origem','')='' OR origem=p->>'origem') n),'[]'::jsonb),
+    'bairros',coalesce((SELECT jsonb_agg(regiao ORDER BY regiao) FROM (SELECT DISTINCT regiao FROM escolhidos WHERE regiao<>'') b),'[]'::jsonb)) INTO v_resultado;
+  RETURN v_resultado;
+EXCEPTION WHEN invalid_datetime_format OR datetime_field_overflow THEN
+  RAISE EXCEPTION 'filtros invalidos' USING ERRCODE='22023';
+END;
+$$;
+REVOKE EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION prospeccao_pessoal(jsonb) TO app_usuario;
 COMMIT;

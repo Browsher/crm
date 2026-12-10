@@ -1,6 +1,7 @@
 import { comoUsuario } from '../../server/db/como-usuario'
 import { ehEtapaFunil, type EtapaFunil } from '../../lib/comercial'
 import type { ResumoEmpresa } from '../../lib/empresa-visual'
+import type { TelefoneRiscado, TentativasNumero } from '../../lib/telefone'
 import type { ArquivoFunilRecente } from '../../lib/funil-arquivo'
 import { lerResumosEmpresas } from '../../server/atendimento/consulta'
 
@@ -46,6 +47,8 @@ function semTelefones(empresa: ResumoEmpresa): ResumoEmpresa {
   delete resto.telefones
   delete resto.contatoNome
   delete resto.whatsappConfirmado
+  delete resto.telefonesRiscados
+  delete resto.telefonesTentativas
   return resto
 }
 
@@ -134,7 +137,11 @@ export async function lerNegociacao(usuarioId: string, id: string): Promise<Nego
     proximoPasso:mostrarAgenda?detalhe.proximoPasso:null,retorno:mostrarAgenda?detalhe.retorno:null}
 }
 
-export type TelefonesNegociacao = { telefones: string[]; contatoNome: string | null; whatsappConfirmado: string | null }
+export type TelefonesNegociacao = {
+  telefones: string[]; contatoNome: string | null; whatsappConfirmado: string | null
+  // Sempre preenchidos por lerTelefonesNegociacao; opcionais para quem monta o objeto à mão.
+  telefonesRiscados?: TelefoneRiscado[]; telefonesTentativas?: Record<string, TentativasNumero>
+}
 
 // A lista vem do resumo, que já aplica a regra de quem pode ver telefones. Sem a chave telefones
 // (código no ar antes da 0064), vale o principal que esta leitura já devolvia antes da ligação
@@ -145,7 +152,8 @@ export async function lerTelefonesNegociacao(usuarioId:string,id:string):Promise
     const r=await executar<{telefone:string|null;empresa:Partial<TelefonesNegociacao>|null}>(`SELECT e.telefone,empresas_resumos_ler(ARRAY[n.empresa_id])->'empresas'->0 AS empresa ${ORIGEM} ${FILTRO_ATIVA} AND n.id=$2`,[usuarioId,id])
     if (!r.linhas[0]) return null
     const {telefone,empresa:e}=r.linhas[0]
-    return { telefones: e?.telefones ?? (telefone ? [telefone] : []), contatoNome: e?.contatoNome ?? null, whatsappConfirmado: e?.whatsappConfirmado ?? null }
+    return { telefones: e?.telefones ?? (telefone ? [telefone] : []), contatoNome: e?.contatoNome ?? null, whatsappConfirmado: e?.whatsappConfirmado ?? null,
+      telefonesRiscados: e?.telefonesRiscados ?? [], telefonesTentativas: e?.telefonesTentativas ?? {} }
   })
 }
 

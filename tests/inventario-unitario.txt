@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3017
+# Total: 3024
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -1049,6 +1049,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\db\0061.md não te
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0062.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0063.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\0064.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\db\0065.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\divida-tecnica.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\db\fundacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\design\2026-10-22-redesign\aplicacao\README.md não tem caractere de controle literal
@@ -1766,6 +1767,7 @@ src/features/funil/consulta.test.ts :: empresa acessível sem telefone permite a
 src/features/funil/consulta.test.ts :: Funil enriquece em lotes de até100 e total não lê arquivo completo
 src/features/funil/consulta.test.ts :: quadro e detalhe do Funil não levam telefones, contato nem selo do resumo
 src/features/funil/consulta.test.ts :: sem a chave telefones no resumo, o Funil cai no telefone principal; lista vazia da 0064 continua vazia
+src/features/funil/consulta.test.ts :: telefones da negociação trazem riscados e situação por número, com vazio quando o resumo é antigo
 src/features/funil/regras.test.ts :: venda converte reais em centavos exatos e normaliza observação
 src/features/funil/regras.test.ts :: venda recusa valores ambíguos, fora do limite, data impossível e chave inválida
 src/features/google/regras.test.ts :: critério inválido impede salvar e critério válido acompanha o plano
@@ -1829,6 +1831,9 @@ src/features/prospeccao/mensagens.test.ts :: mensagemDisponibilidade traduz disp
 src/features/prospeccao/mensagens.test.ts :: mensagemDisponibilidade traduz em_descanso em texto acessível sem travessão
 src/features/prospeccao/mensagens.test.ts :: mensagemDisponibilidade traduz outro_vendedor em texto acessível sem travessão
 src/features/prospeccao/mensagens.test.ts :: mensagemDisponibilidade traduz reservada_comigo em texto acessível sem travessão
+src/features/telefones/acao.test.ts :: marcar exige usuário logado, repassa o resultado e revalida as telas da empresa
+src/features/telefones/acao.test.ts :: recusa não revalida nada
+src/features/telefones/acao.test.ts :: telefone com máscara chega ao repositório só com dígitos
 src/features/usuarios/mensagens.test.ts :: um texto por motivo
 src/features/usuarios/regras.test.ts :: acoesDe a própria linha não oferece nada
 src/features/usuarios/regras.test.ts :: acoesDe ativo: nova senha, mudar papel, desativar
@@ -2013,6 +2018,7 @@ src/lib/empresa-visual.test.ts :: continuação usa identidade explícita sem fa
 src/lib/empresa-visual.test.ts :: detalhesSnapshot usa a lista da busca como telefones e como telefones na origem
 src/lib/empresa-visual.test.ts :: funil usa negociação e ausência não inventa destino
 src/lib/empresa-visual.test.ts :: resumoEmpresa não cria os campos de telefone quando o resumo não os trouxe
+src/lib/empresa-visual.test.ts :: resumoEmpresa preserva riscados, situação por número, contador e retorno combinado
 src/lib/empresa-visual.test.ts :: resumoEmpresa preserva telefones, contato e selo
 src/lib/empresa-visual.test.ts :: snapshot e indisponibilidade não concedem ações, mesmo com ID global correspondente
 src/lib/google/assistente-ia.test.ts :: aplicar uma localização removida limpa os campos da região do dia
@@ -2652,6 +2658,7 @@ src/server/diretivas.test.ts :: arquivos 'use server' app\whatsapp\configuracao\
 src/server/diretivas.test.ts :: arquivos 'use server' app\whatsapp\historico-acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' existe pelo menos um, senão esta catraca não vigia nada
 src/server/diretivas.test.ts :: arquivos 'use server' src\features\contato\acao.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' src\features\telefones\acao.ts só exporta função
 src/server/empresas/detalhes.test.ts :: leitura deriva fase e preserva resumo indisponível para replay sem permitir ação nova
 src/server/empresas/detalhes.test.ts :: referência malformada não consulta e cadastro usa só leitura com identidade recebida
 src/server/empresas/detalhes.test.ts :: snapshot seleciona CNPJ exato e nunca consulta empresa global

@@ -505,3 +505,9 @@ de gestor e a consulta pessoal partem dela. Desde a [0064](0064.md) ela traz
 para o dono do vínculo; para os demais vêm `[]`, `null` e `null`. A ficha
 (`empresa_detalhes_ler`) mantém essa lista em `telefones` e leva a lista crua
 da origem cadastral em `telefonesOrigem`.
+
+A [0065](0065.md) tira de `telefones` os números riscados (registro em
+`telefone_marcacao`, escrito só por `telefone_marcar` e `telefone_desmarcar`) e
+acrescenta `telefonesRiscados`, `telefonesTentativas` (a situação de cada
+número), `tentativas` (o contador da empresa) e `retornoCombinado`, com a mesma
+máscara: para quem não é gestor nem dono vêm `[]`, `[]`, `{}`, `null` e `null`.
