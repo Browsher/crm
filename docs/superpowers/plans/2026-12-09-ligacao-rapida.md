@@ -29,7 +29,7 @@
 1. **Número com máscara ou com 55 nas entregas do Google** (`"+55 (11) 98888-7777"`). O esperado: vira `11988887777` e não repete o principal. Teste na Tarefa 1.
 2. **Cópia negada pelo navegador** (contexto inseguro ou permissão). O esperado: aparece "Não foi possível copiar. Selecione o número e copie manualmente." e nada quebra. Teste na Tarefa 3.
 3. **Rascunho salvo antes desta fatia** com `tipo: 'nao_liguei'`, e rascunho novo com `tipo: ''` restaurado da sessão. O esperado: os dois são lidos, o antigo continua com a escolha, e o novo não é tratado como erro de sessão. Teste na Tarefa 6.
-4. **A próxima empresa mudou entre abrir o painel e clicar** (outro vendedor pegou, ou ela foi para o Funil). O esperado: nada é iniciado e o card dela mostra "Esta empresa não está mais disponível para atendimento." Teste na Tarefa 7.
+4. **A próxima empresa mudou entre abrir o painel e clicar** (outro vendedor pegou, ou ela foi para o Funil). O esperado: nada é iniciado e o card dela mostra o mesmo erro de quando o vendedor clica numa ação desatualizada (`textoDoMotivo`); se ela saiu da página relida, a lista mostra "Esta empresa não está mais disponível para atendimento." Teste na Tarefa 7.
 5. **O painel foi aberto sem ordem guardada** (link colado, recarga, ou aba nova) e o pedido de próxima é lido duas vezes (Strict Mode, refresh). O esperado: sem ordem, "Registrar e próxima" leva a "Fim desta página"; o pedido é consumido uma vez só e não inicia duas empresas. Testes na Tarefa 7.
 
 ---
@@ -424,7 +424,7 @@ As chaves de `sessionStorage` são `crm:ordem-localizar:v1` e `crm:proxima-local
 2. **Registrar e próxima no painel.** Com `comProxima`, o painel passa `rotuloSeguir="Registrar e próxima"`. Ao salvar com `seguir`, ele calcula `proximaDaOrdem(lerOrdem(), empresaId)`, grava `pedirProxima({ consulta, empresaId: proxima?.empresaId ?? null, aviso })` e fecha com `guarda.concluir(() => router.replace(consulta, { scroll: false }))`.
 3. **Começar a próxima.** No `Cartao`, um efeito roda uma vez por montagem (protegido por `useRef`). Se `consumirPedido(consultaAtual)` aponta para este `empresa.id`:
    - se `acaoEmpresa(empresa)` é `iniciar` ou `continuar`, chama `acionar(acao)`. É o mesmo caminho do clique, com a mesma chave idempotente e o mesmo `sessionStorage`.
-   - se a ação mudou, mostra `Esta empresa não está mais disponível para atendimento.`
+   - se a ação mudou, mostra o erro do clique desatualizado (`textoDoMotivo`: `sem_permissao` se outro vendedor pegou, `desatualizada` no resto)
    - O aviso do pedido vai para o painel seguinte pelo `avisoAtualizacao` que o painel já renderiza no topo.
 4. **Fim da página.** Com `empresaId: null`, `pessoal.tsx` mostra, acima dos cartões, o aviso (se houver) e o bloco `Fim desta página` com o botão `Continuar`. O botão faz `router.refresh()`. Quando os dados novos chegam, se `destinoContinuar(...) === 'seguinte'`, faz `router.push(urlPessoal(filtros, pagina + 1, true))`.
 5. **Falhas.** Se o registro falha, `onSaved` não é chamado e nada avança. Se o início da próxima falha, o erro aparece no card pelo caminho normal de `acionar`.
@@ -444,7 +444,7 @@ test('avisoDoDestino', () => expect(avisoDoDestino('SANTA SECURITY', { tipo: 'fu
 
 ```tsx
 // formulario.dom.test.tsx: com rotuloSeguir, o segundo botão existe, nasce desativado e, ao enviar por ele, onSaved recebe seguir=true; sem rotuloSeguir, não existe
-// cartao.test.tsx: com pedido para este id e ação iniciar, chama iniciarAtendimentoAcao uma vez (render duplo em StrictMode); com ação 'funil', mostra 'Esta empresa não está mais disponível para atendimento.' e não chama
+// cartao.test.tsx: com pedido para este id e ação iniciar, chama iniciarAtendimentoAcao uma vez (render duplo em StrictMode); com ação 'funil', mostra o erro do clique desatualizado e não chama
 // pessoal.dom.test.tsx: pedido com empresaId null mostra 'Fim desta página', o aviso com link 'Abrir' e o botão 'Continuar'
 ```
 
