@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/src/components/ui/button'
 import type { CanalContato } from '@/src/lib/atendimento'
 import { linkTelefone, MOTIVO_RISCO, type LinkTelefone, type MotivoRisco, type TelefoneRiscado, type TentativasNumero } from '@/src/lib/telefone'
+import { dataCurta } from '@/src/lib/tentativas'
 import styles from './telefones-empresa.module.css'
 
 type Props = {
@@ -25,8 +26,9 @@ const dia = (iso: string) => diaMes.format(new Date(iso))
 
 function situacao(t: TentativasNumero | undefined): string | null {
   if (!t) return null
-  if (t.semResposta > 0) return `${t.semResposta}× sem resposta${t.ultimaEm ? ` · última ${dia(t.ultimaEm)}` : ''}`
-  return t.falouEm ? `falou em ${dia(t.falouEm)}` : null
+  // ultimaEm e falouEm são datas civis de São Paulo (YYYY-MM-DD): new Date() as leria como meia-noite UTC.
+  if (t.semResposta > 0) return `${t.semResposta}× sem resposta${t.ultimaEm ? ` · última ${dataCurta(t.ultimaEm)}` : ''}`
+  return t.falouEm ? `falou em ${dataCurta(t.falouEm)}` : null
 }
 
 export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, variante, riscados = [], tentativasPorNumero = {}, aoUsar, marcacao }: Props) {

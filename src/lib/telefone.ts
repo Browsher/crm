@@ -13,5 +13,6 @@ export function linkTelefone(bruto: string): LinkTelefone | null {
 export type MotivoRisco = 'nao_existe' | 'outra_empresa'
 // Vêm de empresa_resumos_base (0065). Datas de tentativa são do calendário de São Paulo (YYYY-MM-DD).
 export type TelefoneRiscado = { numero: string; motivo: MotivoRisco; por: string | null; em: string }
+// ultimaEm e falouEm: datas civis de São Paulo, YYYY-MM-DD.
 export type TentativasNumero = { semResposta: number; ultimaEm: string | null; falouEm: string | null }
 export const MOTIVO_RISCO: Record<MotivoRisco, string> = { nao_existe: 'Não existe', outra_empresa: 'É de outra empresa' }

@@ -127,8 +127,8 @@ test('completa mostra a situação de cada número', async () => {
   await montar({
     telefones: ['11987651201', '11977776666', '1133334444'], variante: 'completa',
     tentativasPorNumero: {
-      '11987651201': { semResposta: 3, ultimaEm: '2026-12-09T15:00:00.000Z', falouEm: null },
-      '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-08T15:00:00.000Z' },
+      '11987651201': { semResposta: 3, ultimaEm: '2026-12-09', falouEm: null },
+      '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-08' },
     },
   })
   const linhas = [...host.querySelectorAll('li')].map(l => l.textContent)
@@ -189,9 +189,23 @@ test('sem marcacao não há botão de marcar nem Desfazer', async () => {
 test('compacta ignora riscados, situação e marcação', async () => {
   await montar({
     telefones: ['11987651201'], riscados: [RISCADO], variante: 'compacta', marcacao: { marcar: vi.fn(), desmarcar: vi.fn() },
-    tentativasPorNumero: { '11987651201': { semResposta: 2, ultimaEm: '2026-12-09T15:00:00.000Z', falouEm: null } },
+    tentativasPorNumero: { '11987651201': { semResposta: 2, ultimaEm: '2026-12-09', falouEm: null } },
   })
   expect(host.textContent).not.toContain('4444-5555')
   expect(host.textContent).not.toContain('sem resposta')
   expect(botao('Marcar número')).toBeUndefined()
+})
+
+test('a situação usa a data civil que o banco manda, sem voltar um dia', async () => {
+  // ultimaEm e falouEm vêm como data de São Paulo (YYYY-MM-DD), não como instante.
+  await montar({
+    telefones: ['11987651201', '11977776666'], variante: 'completa',
+    tentativasPorNumero: {
+      '11987651201': { semResposta: 1, ultimaEm: '2026-12-10', falouEm: null },
+      '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-01' },
+    },
+  })
+  const linhas = [...host.querySelectorAll('li')].map(l => l.textContent)
+  expect(linhas[0]).toContain('1× sem resposta · última 10/12')
+  expect(linhas[1]).toContain('falou em 01/12')
 })

@@ -186,7 +186,7 @@ export function Galeria() {
               <div><h3>Compacta</h3><TelefonesEmpresa variante="compacta" telefones={['11988887777', '1133334444', '1144445555']} whatsappConfirmado="11988887777" /></div>
               <div><h3>Sem telefone</h3><TelefonesEmpresa variante="completa" telefones={[]} /></div>
               <div><h3>Completa com riscados e situação por número</h3><TelefonesEmpresa variante="completa" telefones={['11987651201', '11977776666']}
-                tentativasPorNumero={{ '11987651201': { semResposta: 3, ultimaEm: '2026-12-09T15:00:00.000Z', falouEm: null }, '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-08T15:00:00.000Z' } }}
+                tentativasPorNumero={{ '11987651201': { semResposta: 3, ultimaEm: '2026-12-09', falouEm: null }, '11977776666': { semResposta: 0, ultimaEm: null, falouEm: '2026-12-08' } }}
                 riscados={[{ numero: '1144445555', motivo: 'nao_existe', por: 'Ana', em: '2026-12-09T15:00:00.000Z' }]}
                 marcacao={{ marcar: async () => true, desmarcar: async () => true }} /></div>
             </div>
