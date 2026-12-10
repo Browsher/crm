@@ -64,7 +64,7 @@ test('Funil protege notas, conserva rascunho e registra primeira venda sem perde
   await avancar.focus();await avancar.press('Enter')
   await expect(page.locator('[data-painel-lateral]')).toHaveCount(0)
   await expect(page.getByRole('region',{name:'Proposta enviada'})).toContainText('Funil Aurora')
-  await card.getByRole('button',{name:'Negociação',exact:true}).click();await expect(page.getByRole('button',{name:/Avançar para/})).toHaveCount(0);await page.getByRole('button',{name:'Atendimento e próximo passo',exact:true}).click();await page.getByRole('button',{name:'Registrar atendimento',exact:true}).click();await expect(page.locator('[data-painel-lateral]')).toContainText('11977778888');await page.getByRole('button',{name:'Voltar',exact:true}).click()
+  await card.getByRole('button',{name:'Negociação',exact:true}).click();await expect(page.getByRole('button',{name:/Avançar para/})).toHaveCount(0);await page.getByRole('button',{name:'Atendimento e próximo passo',exact:true}).click();await page.getByRole('button',{name:'Registrar atendimento',exact:true}).click();await expect(page.locator('[data-painel-lateral]').getByRole('link',{name:'Ligar para (11) 97777-8888',exact:true})).toHaveAttribute('href','tel:+5511977778888');await page.getByRole('button',{name:'Voltar',exact:true}).click()
   await abrirLeitura(page)
   const hojeEmSaoPaulo = await page.evaluate(() => new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',

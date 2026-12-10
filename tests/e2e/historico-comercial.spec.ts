@@ -206,7 +206,8 @@ test('arquivo perde resposta após commit, recarrega e confirma a mesma chave no
   await page.locator('[data-slot="dialog-content"]').getByRole('button', { name: 'Confirmar Sem interesse', exact: true }).click()
   const recuperar = page.getByRole('button', { name: 'Confirmar arquivamento anterior', exact: true })
   await expect(recuperar).toBeEnabled()
-  await expect(page.getByRole('status')).toContainText('Não foi possível confirmar')
+  // Cada lista de telefones tem a própria região de aviso (vazia): o aviso do arquivamento é o que tem este texto.
+  await expect(page.getByRole('status').filter({ hasText: 'Não foi possível confirmar' })).toHaveCount(1)
   const storage = 'crm:funil:arquivo:v1:' + usuario.id
   const salvo = await page.evaluate(chave => sessionStorage.getItem(chave), storage)
   expect(salvo).not.toBeNull()

@@ -24,6 +24,7 @@ test('vínculo permanente mantém rascunhos separados e recusa aba antiga sem re
  await page.getByLabel('Liguei, não falei com ninguém',{exact:true}).check()
  await page.getByRole('button',{name:'Registrar',exact:true}).click()
  await expect(page.getByLabel('Nota',{exact:true})).toHaveValue('')
+ await antiga.getByLabel('Liguei, não falei com ninguém',{exact:true}).check()
  await antiga.getByRole('button',{name:'Registrar',exact:true}).click()
  await expect(antiga.locator('[data-slot=alert]')).toContainText('outra aba')
  await expect(antiga.getByLabel('Nota',{exact:true})).toHaveValue('Texto da aba antiga')
@@ -33,6 +34,8 @@ test('passagem de 31 minutos não expira o atendimento nem apaga rascunho',async
  await entrar(page,'reservabe2e');await page.goto('/fila/localizar?nome=Reserva%20Unica')
  await card(page,'Reserva Unica E2E').getByRole('button',{name:'Iniciar atendimento',exact:true}).click()
  await page.getByLabel('Nota',{exact:true}).fill('Texto que precisa sobreviver')
+ // O formulário começa sem resultado: escolhido o resultado, Registrar continua disponível depois de 31 minutos.
+ await page.getByLabel('Liguei, não falei com ninguém',{exact:true}).check()
  await page.clock.install();await page.clock.fastForward(31*60*1000)
  await expect(page.getByRole('button',{name:'Registrar',exact:true})).toBeEnabled()
  await expect(page.getByLabel('Nota',{exact:true})).toHaveValue('Texto que precisa sobreviver')

@@ -267,7 +267,8 @@ test('cards da Carteira preservam leitura, ação e medidas do design system em 
     await expect(clientes.getByRole('article')).toHaveCount(2)
     await expect(card).toHaveAttribute('data-slot', 'card')
     await expect(card.locator('dt')).toHaveText(['Última atividade', 'Próximo passo'])
-    await expect(card.getByRole('link')).toHaveCount(1)
+    // Ligação rápida: Ligar e WhatsApp são links ao lado do Ver cliente.
+    await expect(card.getByRole('link')).toHaveText(['Ligar', 'WhatsApp', 'Ver cliente'])
     for (const tema of ['light', 'dark']) {
       await page.getByRole('combobox', { name: /Tema/ }).selectOption(tema)
       await referencia.locator('html').evaluate((elemento, valor) => elemento.setAttribute('data-theme', valor), tema)
@@ -280,7 +281,9 @@ test('cards da Carteira preservam leitura, ação e medidas do design system em 
         await expect(tituloSecao).toHaveCSS('font-weight', '600')
         await expect(card).toHaveCSS('border-radius', await cardReferencia.evaluate(elemento => getComputedStyle(elemento).borderRadius))
         await expect(card.getByRole('heading')).toHaveCSS('overflow-wrap', 'anywhere')
-        await expect(card.locator('[data-slot="card-footer"]')).toContainText('Contato principal não informado')
+        // Os telefones substituem o "Contato principal" no rodapé.
+        await expect(card.locator('[data-slot="card-footer"]')).toContainText('(11) 99999-0301')
+        await expect(card.locator('[data-slot="card-footer"]')).not.toContainText('Contato principal')
         const badges = card.locator('[data-slot="badge"]')
         const badgeReferencia = referencia.locator('.badge-success').first()
         // A tipografia e o raio das situações seguem a referência aprovada.

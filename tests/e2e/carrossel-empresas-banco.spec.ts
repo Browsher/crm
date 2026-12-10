@@ -57,7 +57,8 @@ test('Últimas buscas usa card comum e detalhe salvo exato sem aquisição ou in
  const secao=page.getByRole('region',{name:'Últimas buscas',exact:true}),cards=secao.locator('ul > li')
  await expect(cards).toHaveCount(3)
  await expect(cards.first().getByRole('heading')).toHaveText(nome)
- await expect(cards.first()).toContainText('AtividadeNão informado')
+ // "Atividade" saiu do card enquanto a descrição não existe (spec da ligação rápida).
+ await expect(cards.first()).not.toContainText('Atividade')
  await expect(cards.first()).toContainText('OrigemBanco')
  await expect(secao).not.toContainText('ALHEIA');await expect(secao).not.toContainText('Somente GOOGLE')
  const antes=await chamadas(),url=page.url(),abrir=cards.first().getByRole('button',{name:'Ver empresa: '+nome,exact:true})
@@ -113,7 +114,7 @@ test('Últimas buscas abre atendimento e volta à mesma página do carrossel', a
   const card = recentes.locator('[data-slot=card]').filter({ has: page.getByRole('heading', { name: nome, exact: true }) })
   const origem = page.url()
   const contador = 'Página 3 de 4'
-  await expect(recentes.getByRole('status')).toHaveText(contador)
+  await expect(recentes.getByRole('status').filter({ hasText: /^Página / })).toHaveText(contador)
   const iniciar = card.getByRole('button', { name: 'Iniciar atendimento', exact: true })
   await iniciar.scrollIntoViewIfNeeded({ timeout: 8_000 })
   const rolagem = await page.evaluate(() => window.scrollY)
@@ -132,7 +133,7 @@ test('Últimas buscas abre atendimento e volta à mesma página do carrossel', a
   await descarte.getByRole('button', { name: 'Descartar alterações', exact: true }).click()
   await expect(editor).toBeHidden()
   await expect(card.getByRole('button', { name: 'Continuar atendimento', exact: true })).toBeFocused()
-  await expect(recentes.getByRole('status')).toHaveText(contador)
+  await expect(recentes.getByRole('status').filter({ hasText: /^Página / })).toHaveText(contador)
   await expect(page).toHaveURL(origem)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(rolagem)
 
@@ -140,7 +141,7 @@ test('Últimas buscas abre atendimento e volta à mesma página do carrossel', a
   await item.getByRole('link', { name: 'Ver busca', exact: true }).click()
   const busca = page.getByRole('dialog', { name: 'Busca 10 (fictícia)', exact: true })
   await busca.getByRole('button', { name: 'Fechar', exact: true }).click()
-  await expect(recentes.getByRole('status')).toHaveText(contador)
+  await expect(recentes.getByRole('status').filter({ hasText: /^Página / })).toHaveText(contador)
   await expect(card.getByRole('heading', { name: nome, exact: true })).toBeVisible()
 })
 

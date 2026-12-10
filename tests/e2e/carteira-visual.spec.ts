@@ -90,7 +90,9 @@ test('Carteira exibe cards responsivos e conserva lista, filtros, rolagem e foco
   const clientes = page.getByRole('region', { name: 'Clientes', exact: true })
   await expect(clientes.getByRole('article').first()).toHaveAccessibleName('Carteira Visual Aurora')
   await expect(clientes.getByRole('article').last()).toHaveAccessibleName('Carteira Visual Boreal')
-  await expect(clientes.getByRole('button')).toHaveCount(0)
+  // Os únicos botões dos cards são o Copiar dos telefones; o resto é link (Ver cliente, Ligar, WhatsApp).
+  await expect(clientes.getByRole('button')).toHaveCount(2)
+  await expect(clientes.getByRole('button', { name: /^Copiar \(/ })).toHaveCount(2)
   await conferirTamanhos(page, testInfo, 'cards')
 
   await page.getByLabel('Nome', { exact: true }).fill('Aurora')
@@ -174,6 +176,7 @@ test('ficha de prospecção preserva rascunho e erro, confirma descarte, atualiz
   await expect(page.getByLabel('Nota', { exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Registrar atendimento', exact: true }).click()
   await page.getByLabel('Nota', { exact: true }).fill('Rascunho que deve sobreviver')
+  await page.getByRole('radio', { name: 'Não liguei', exact: true }).check()
   await page.getByLabel('Próximo passo', { exact: true }).fill('Enviar proposta revisada')
   await page.getByRole('button', { name: 'Registrar', exact: true }).click()
   await expect(page.getByText('Próximo passo e data andam juntos: preencha os dois ou nenhum.', { exact: true })).toBeVisible()
@@ -195,6 +198,7 @@ test('ficha de prospecção preserva rascunho e erro, confirma descarte, atualiz
   await page.getByRole('button', { name: 'Registrar atendimento', exact: true }).click()
   await expect(page.getByLabel('Nota', { exact: true })).toHaveValue('')
   await page.getByLabel('Nota', { exact: true }).fill('Atendimento salvo pela ficha real')
+  await page.getByRole('radio', { name: 'Não liguei', exact: true }).check()
   await page.getByLabel('Próximo passo', { exact: true }).fill('Enviar proposta revisada')
   await page.getByLabel('Data do próximo passo', { exact: true }).fill('2030-10-01')
   let liberarEnvio!: () => void
