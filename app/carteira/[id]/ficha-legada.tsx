@@ -182,7 +182,7 @@ export function FichaLegada({ empresa, contatos, marcacoes = [], erroHistorico =
         <h2>Registrar atendimento</h2>
         <Button type="button" variant="ghost" onClick={pedirFechar} disabled={pendente}>Cancelar atendimento</Button>
       </div>
-      <FormularioContato empresaId={empresa.id} posse={empresa.posse} comDevolver voltarPara={voltarPara} visual="fila" rascunho={rascunho}
+      <FormularioContato empresaId={empresa.id} posse={empresa.posse} comDevolver voltarPara={voltarPara} visual="fila" rascunho={rascunho} telefones={empresa.telefones}
         onDraftChange={setRascunho} bloqueado={pendente} somenteLeitura={pendente} somenteConfirmacao={arquivada} onPendingChange={mudarPendente}
         onSaved={(_, resultado) => {
           setRascunho(rascunhoInicial(acompanhamentoInicial))

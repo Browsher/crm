@@ -346,7 +346,7 @@ function FichaCliente({ usuarioId, empresa, contatos, marcacoes = [], erroHistor
               ? <Alert variant="danger"><AlertTitle>Não foi possível carregar o histórico</AlertTitle><AlertDescription>Tente atualizar a página.</AlertDescription></Alert>
               : <LinhaDoTempo contatos={contatos} marcacoes={marcacoes} controleFiltro={{ valor: filtro, aoMudar: setFiltro }}
                 conteudoVazio={contatos.length + marcacoes.length > 0 ? undefined : <EstadoVazio nivelTitulo={3} titulo="Ainda não há uma atividade registrada." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />} />)}
-            {nivel === 'atendimento' && <FormularioContato empresaId={empresa.id} posse={empresa.posse} comDevolver={!cliente} voltarPara={voltarPara}
+            {nivel === 'atendimento' && <FormularioContato empresaId={empresa.id} posse={empresa.posse} comDevolver={!cliente} voltarPara={voltarPara} telefones={empresa.telefones}
               visual="fila" rascunho={rascunho} onDraftChange={setRascunho} bloqueado={pendente} somenteLeitura={pendente}
               somenteConfirmacao={arquivada} onPendingChange={mudarPendenteContato} destinoAcoes={destinoAcoes}
               onCancel={voltar} rotuloSalvar="Salvar atendimento" onSaved={(_, resultado) => {

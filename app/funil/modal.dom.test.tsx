@@ -19,9 +19,9 @@ vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: prepararCon
 vi.mock('@/src/features/contato/formulario', async importar => {
   const real = await importar<typeof import('@/src/features/contato/formulario')>()
   return { FormularioContato: (props: ComponentProps<typeof real.FormularioContato>) => editorReal.ativo ? <real.FormularioContato {...props} /> : <>
-    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:''})}>Editar rascunho de teste</button>
-    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''})}>Reverter rascunho de teste</button>
-    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
+    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''})}>Editar rascunho de teste</button>
+    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''})}>Reverter rascunho de teste</button>
+    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
     <button onClick={props.onCancel}>Cancelar</button>
   </> }
 })
