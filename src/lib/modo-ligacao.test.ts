@@ -119,3 +119,25 @@ test('gravarRodada não lança quando o armazenamento recusa', () => {
   vi.stubGlobal('sessionStorage', { ...armazenamento(), setItem: () => { throw new Error('quota') } })
   expect(() => gravarRodada(novaRodada('c1', 1))).not.toThrow()
 })
+
+test('progresso recomeça do zero depois de recomecarComPuladas e anda com o segundo passe', () => {
+  let r = novaRodada('c', 5)
+  r = registrar(r, 'A'); r = pular(r, 'B'); r = pular(r, 'C'); r = marcarSemTelefone(r, ['D'])
+  const recomeco = recomecarComPuladas(r)
+  expect(recomeco.anteriores).toBe(2)
+  expect(progresso(recomeco)).toEqual({ feitas: 0, total: 2 })
+  expect(progresso(pular(recomeco, 'B'))).toEqual({ feitas: 1, total: 2 })
+  expect(progresso(registrar(pular(recomeco, 'B'), 'C'))).toEqual({ feitas: 2, total: 2 })
+})
+
+test('lerRodada exige anteriores numérico e não negativo', () => {
+  const s = armazenamento()
+  vi.stubGlobal('sessionStorage', s)
+  const base = { consulta: 'c1', total: 3, registradas: [], puladas: [], semTelefone: [], atual: null }
+  for (const anteriores of [undefined, 'x', -1, null]) {
+    s.setItem(CHAVE_RODADA, JSON.stringify({ ...base, anteriores }))
+    expect(lerRodada('c1')).toBeNull()
+  }
+  s.setItem(CHAVE_RODADA, JSON.stringify({ ...base, anteriores: 2 }))
+  expect(lerRodada('c1')).toMatchObject({ anteriores: 2 })
+})

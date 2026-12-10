@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3018
+# Total: 3020
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -2062,7 +2062,9 @@ src/lib/modo-ligacao.test.ts :: escolherProxima trata telefones vazio como sem t
 src/lib/modo-ligacao.test.ts :: filtrosDaLigacao força disponivel e recusa filtro inválido
 src/lib/modo-ligacao.test.ts :: gravarRodada e lerRodada voltam a mesma rodada, inclusive a empresa da vez
 src/lib/modo-ligacao.test.ts :: gravarRodada não lança quando o armazenamento recusa
+src/lib/modo-ligacao.test.ts :: lerRodada exige anteriores numérico e não negativo
 src/lib/modo-ligacao.test.ts :: lerRodada ignora outra consulta e JSON inválido
+src/lib/modo-ligacao.test.ts :: progresso recomeça do zero depois de recomecarComPuladas e anda com o segundo passe
 src/lib/modo-ligacao.test.ts :: progresso soma registradas, puladas e sem telefone e nunca passa do total
 src/lib/modo-ligacao.test.ts :: recomecarComPuladas volta só as puladas
 src/lib/modo-ligacao.test.ts :: registrar, pular e comAtual atualizam a rodada sem mutar a anterior

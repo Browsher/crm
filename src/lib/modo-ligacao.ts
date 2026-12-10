@@ -9,6 +9,7 @@ export type Rodada = {
   puladas: string[]
   semTelefone: string[]
   atual: EmpresaLigacao | null
+  anteriores: number // registradas e sem telefone de antes de recomeçar com as puladas
 }
 
 export function urlLigacao(filtros: FiltrosPessoais, pularSemTelefone: boolean): string {
@@ -30,7 +31,7 @@ export function filtrosDaLigacao(params: Record<string, string | string[] | unde
 }
 
 export function novaRodada(consulta: string, total: number): Rodada {
-  return { consulta, total, registradas: [], puladas: [], semTelefone: [], atual: null }
+  return { consulta, total, registradas: [], puladas: [], semTelefone: [], atual: null, anteriores: 0 }
 }
 
 export function escolherProxima(empresas: EmpresaLigacao[], r: Rodada, pularSemTelefone: boolean):
@@ -65,11 +66,11 @@ export function marcarSemTelefone(r: Rodada, ids: string[]): Rodada {
 }
 
 export function recomecarComPuladas(r: Rodada): Rodada {
-  return { ...r, puladas: [], total: r.puladas.length, atual: null }
+  return { ...r, puladas: [], total: r.puladas.length, atual: null, anteriores: r.registradas.length + r.semTelefone.length }
 }
 
 export function progresso(r: Rodada): { feitas: number; total: number } {
-  return { feitas: Math.min(r.total, r.registradas.length + r.puladas.length + r.semTelefone.length), total: r.total }
+  return { feitas: Math.min(r.total, r.registradas.length + r.puladas.length + r.semTelefone.length - r.anteriores), total: r.total }
 }
 
 export type AtalhoRetorno = 'hoje' | 'amanha' | 'semana'
@@ -94,8 +95,9 @@ export function lerRodada(consulta: string): Rodada | null {
     if (!r || typeof r !== 'object' || r.consulta !== consulta) return null
     if (typeof r.total !== 'number' || !Number.isFinite(r.total)) return null
     if (!ehLista(r.registradas) || !ehLista(r.puladas) || !ehLista(r.semTelefone)) return null
+    if (typeof r.anteriores !== 'number' || !Number.isFinite(r.anteriores) || r.anteriores < 0) return null
     const atual = r.atual && typeof r.atual === 'object' && typeof r.atual.id === 'string' ? r.atual : null
-    return { consulta, total: r.total, registradas: r.registradas, puladas: r.puladas, semTelefone: r.semTelefone, atual }
+    return { consulta, total: r.total, registradas: r.registradas, puladas: r.puladas, semTelefone: r.semTelefone, atual, anteriores: r.anteriores }
   } catch { return null }
 }
 
