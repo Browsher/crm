@@ -19,8 +19,8 @@ globalThis.fetch = async (input, init) => {
     const perfil = pedido.perfis.find(p => /games/i.test(p.rotulo)) ?? pedido.perfis.find(p => p.id === 'lojas')
     if (perfil) return responder({ perfil: perfil.id, titulo: perfil.rotulo, descricao: 'Revenda de eletrônicos para jogos.', nicho: 'Comércio de games e acessórios', termos: 'projeção, jogos eletrônicos' })
   }
-  if (pedido.produto.sku === 'IC-8177' && pedido.regioes.length === 2) {
-    const perfil = pedido.perfis.find(p => p.id === 'lojas' && p.cnaes.some(c => c.codigo === '4759899'))
+  if (pedido.produto.categoria === 'Câmeras de segurança' && pedido.regioes.length === 2) {
+    const perfil = pedido.perfis.find(p => p.id === '4759899')
     if (perfil) return responder({
       perfil: perfil.id, titulo: perfil.titulo, descricao: 'Revenda de câmeras para segurança residencial.', cnaes: ['4759899'],
       perfilEmpresa: {
@@ -33,13 +33,7 @@ globalThis.fetch = async (input, init) => {
       },
     })
   }
-  if (pedido.produto.sku === 'QS-023' && pedido.perfis.length === 1) {
-    const [perfil] = pedido.perfis
-    if (perfil.id === 'atacado_racao' && perfil.cnaes[0]?.codigo === '4623109') return responder({
-      perfil: perfil.id, titulo: perfil.titulo, descricao: 'Distribuição de ração com linha de acessórios pet.', cnaes: ['4623109'],
-    })
-  }
-  if (pedido.produto.sku === 'QS-026') {
+  if (pedido.produto.categoria === 'Produtos pet') {
     return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{resposta inválida' }] })
   }
   return Response.json({ erro: 'Dados da chamada não correspondem às expectativas do teste.' }, { status: 422 })

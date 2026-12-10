@@ -13,7 +13,6 @@ const sugestao: SugestaoBanco = {
     regime: { valor: 'simples', motivo: 'Recorte opcional da campanha.' },
     estabelecimento: { valor: 'matriz', motivo: 'Contato com o decisor.' },
     aberturaUltimosDias: { valor: 365, motivo: 'Empresas recentes.' },
-    contato: { valor: 'celular', motivo: 'Contato móvel disponível.' },
   },
 }
 
@@ -38,7 +37,7 @@ describe('perfil de comprador no Banco', () => {
       regioes: [{ estado: 'SP', cidade: 'Campinas', bairros: [] }],
     }
     const aplicacao = preparar(atual, {
-      campos: ['portes', 'mei', 'regime', 'estabelecimento', 'aberturaUltimosDias', 'contato'],
+      campos: ['portes', 'mei', 'regime', 'estabelecimento', 'aberturaUltimosDias'],
       capitalMinimo: '20000', capitalMaximo: '100000',
     })
     expect(aplicacao.substituicoes).toEqual(expect.arrayContaining(['Estabelecimento', 'Período de abertura', 'Regime tributário']))
@@ -50,8 +49,15 @@ describe('perfil de comprador no Banco', () => {
     })).toMatchObject({ ok: true, pedido: {
       codigo_atividade_principal: ['4763601'], municipio: ['campinas'], porte_empresa: { codigos: ['01', '03'] },
       mei: { excluir_optante: true }, simples: { optante: true }, capital_social: { minimo: 20000, maximo: 100000 },
-      matriz_filial: 'MATRIZ', data_abertura: { ultimos_dias: 365 }, mais_filtros: { com_telefone: true, somente_celular: true },
+      matriz_filial: 'MATRIZ', data_abertura: { ultimos_dias: 365 },
     } })
+  })
+
+  test('contato vindo da sugestão não muda o contato do formulário', () => {
+    const comContato = { ...sugestao, perfilEmpresa: { ...sugestao.perfilEmpresa,
+      contato: { valor: 'celular', motivo: 'Contato móvel disponível.' } } } as SugestaoBanco
+    const selecao = { campos: ['contato'] } as unknown as SelecaoPerfilBanco
+    expect(preparar(bancoInicial(), selecao, comContato).campos).not.toHaveProperty('contato')
   })
 
   test('somente MEI substitui portes e datas de exclusão após seleção explícita', () => {
