@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3030
+# Total: 3035
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -1394,8 +1394,13 @@ src/features/contato/destino.test.ts :: recusa usuario no host
 src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
+src/features/contato/formulario-ligacao.dom.test.tsx :: com o foco no resultado clicado, a tecla 3 escolhe Sem interesse
 src/features/contato/formulario-ligacao.dom.test.tsx :: Em 1 semana grava a data de daqui a 7 dias
 src/features/contato/formulario-ligacao.dom.test.tsx :: mostra só os quatro resultados, como escolha única
+src/features/contato/formulario-ligacao.dom.test.tsx :: número digitado em O que fazer no retorno não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho com Não liguei vindo da Prospecção conta como sem resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Não atendeu com próximo passo não grava a agenda escondida
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Sem interesse com data não trava e não envia a data
 src/features/contato/formulario-ligacao.dom.test.tsx :: Registrar e próxima nasce desativado com Escolha o que aconteceu
 src/features/contato/formulario-ligacao.dom.test.tsx :: retorno sem data trava o envio
 src/features/contato/formulario-ligacao.dom.test.tsx :: Sem interesse depois do retorno não leva o próximo passo escondido

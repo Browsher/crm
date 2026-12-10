@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { prepararContatoAcao, registrarContatoAcao, type EstadoContato } from './acao'
 import { ROTULO, TIPOS_CONTATO, type TipoContato } from './tipos'
 import { validarContatoDireto } from './regras'
-import { CamposLigacao } from './campos-ligacao'
+import { CamposLigacao, rascunhoDaLigacao } from './campos-ligacao'
 import { decodificarSessaoContato, lerSessaoContato, limparContatoConfirmado, prepararEnvio, rascunhoInicial, type EnvioContato, type RascunhoContato } from './rascunho'
 import { Button } from '@/src/components/ui/button'
 import { Choice } from '@/src/components/ui/choice'
@@ -54,7 +54,8 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   }
   const carregado = snapshot !== null && !sessao.erro
   const [erroPreparacao, setErroPreparacao] = useState('')
-  const atual = (sessaoConfirmada ? undefined : sessao.valor) ?? rascunho ?? interno
+  const lido = (sessaoConfirmada ? undefined : sessao.valor) ?? rascunho ?? interno
+  const atual = visual === 'ligacao' ? rascunhoDaLigacao(lido) : lido
   const notificado = useRef<string | null>(null)
   useEffect(() => {
     if (notificado.current === snapshot) return

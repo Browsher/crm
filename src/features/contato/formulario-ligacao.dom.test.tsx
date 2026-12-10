@@ -153,6 +153,65 @@ test('Sem interesse depois do retorno não leva o próximo passo escondido', asy
   expect(salvo.valor).toMatchObject({ proximoPasso: '', proximoPassoData: '' })
 })
 
+const OK = { ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } }
+const semear = (valor: object) => sessionStorage.setItem('crm:contato:v1:p', JSON.stringify({ valor: { nota: '', proximoPasso: '', proximoPassoData: '', ...valor }, envio: null }))
+
+test('rascunho com Não liguei vindo da Prospecção conta como sem resultado', async () => {
+  semear({ tipo: 'nao_liguei' })
+  await act(async () => root.render(ligacao()))
+  expect(marcado()).toBeUndefined()
+  expect(registrar().disabled).toBe(true)
+  expect(dica(registrar())).toBe('Escolha o que aconteceu')
+  await act(async () => host.querySelector('form')!.requestSubmit())
+  expect(gravar).not.toHaveBeenCalled()
+})
+
+test('rascunho de Não atendeu com próximo passo não grava a agenda escondida', async () => {
+  gravar.mockResolvedValue(OK)
+  semear({ tipo: 'nao_atendeu', proximoPasso: 'Ligar de novo', proximoPassoData: '2026-12-20' })
+  await act(async () => root.render(ligacao()))
+  expect(marcado()).toBe('nao_atendeu')
+  await clicar(registrar())
+  expect(gravar).toHaveBeenCalledOnce()
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('tipo')).toBe('nao_atendeu')
+  expect(enviado.get('proximoPasso')).toBe('')
+  expect(enviado.get('proximoPassoData')).toBe('')
+})
+
+test('rascunho de Sem interesse com data não trava e não envia a data', async () => {
+  gravar.mockResolvedValue(OK)
+  semear({ tipo: 'sem_interesse', proximoPassoData: '2026-12-20' })
+  await act(async () => root.render(ligacao()))
+  expect(marcado()).toBe('sem_interesse')
+  expect(registrar().disabled).toBe(false)
+  await clicar(registrar())
+  expect(gravar).toHaveBeenCalledOnce()
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('tipo')).toBe('sem_interesse')
+  expect(enviado.get('proximoPasso')).toBe('')
+  expect(enviado.get('proximoPassoData')).toBe('')
+})
+
+test('com o foco no resultado clicado, a tecla 3 escolhe Sem interesse', async () => {
+  await act(async () => root.render(ligacao()))
+  const primeiro = radios()[0]
+  await clicar(primeiro)
+  primeiro.focus()
+  expect(document.activeElement).toBe(primeiro)
+  await tecla(primeiro, '3')
+  expect(marcado()).toBe('sem_interesse')
+})
+
+test('número digitado em O que fazer no retorno não muda o resultado', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '2')
+  const campo = campoRetorno()!
+  campo.focus()
+  await tecla(campo, '1')
+  expect(marcado()).toBe('retornar_depois')
+})
+
 test('sem visual ligacao o formulário continua com os seis rótulos de hoje', async () => {
   await act(async () => root.render(<FormularioContato empresaId="p" versao={3} fase="negociacao" rotuloSalvar="Registrar e próxima" />))
   expect(radios().map(r => r.closest('label')!.textContent)).toEqual([

@@ -27,10 +27,19 @@ type Props = {
   idBase: string
 }
 
-// Teclas 1 a 4 valem fora de campos: dentro deles o número é texto.
-function ehCampo(alvo: EventTarget | null): boolean {
+// O rascunho é o mesmo da Prospecção (seis resultados, agenda em todos). Aqui só vale o
+// que a variante mostra: resultado fora dos quatro é "sem resultado", e agenda escondida não viaja.
+export function rascunhoDaLigacao(r: RascunhoContato): RascunhoContato {
+  if (!RESULTADOS.some(x => x.tipo === r.tipo)) return { ...r, tipo: '' }
+  if (r.tipo === 'nao_atendeu' || r.tipo === 'sem_interesse') return { ...r, proximoPasso: '', proximoPassoData: '' }
+  return r
+}
+
+// Teclas 1 a 4 valem fora de campos de texto: dentro deles o número é texto. Radio e checkbox aceitam.
+function ehCampoDeTexto(alvo: EventTarget | null): boolean {
   if (!(alvo instanceof HTMLElement)) return false
-  return ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName) || alvo.isContentEditable
+  if (alvo instanceof HTMLInputElement) return !['radio', 'checkbox'].includes(alvo.type)
+  return ['TEXTAREA', 'SELECT'].includes(alvo.tagName) || alvo.isContentEditable
 }
 
 export function CamposLigacao({ atual, alterar, congelado, idBase }: Props) {
@@ -50,7 +59,7 @@ export function CamposLigacao({ atual, alterar, congelado, idBase }: Props) {
     alterar({ tipo, proximoPasso: '', proximoPassoData: '' })
   }
   const aoTeclar = useEffectEvent((e: KeyboardEvent) => {
-    if (congelado || e.ctrlKey || e.altKey || e.metaKey || ehCampo(e.target) || !/^[1-4]$/.test(e.key)) return
+    if (congelado || e.ctrlKey || e.altKey || e.metaKey || ehCampoDeTexto(e.target) || !/^[1-4]$/.test(e.key)) return
     escolher(RESULTADOS[Number(e.key) - 1].tipo)
   })
   useEffect(() => {
