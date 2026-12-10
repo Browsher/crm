@@ -34,7 +34,7 @@
 
 ---
 
-### Tarefa 1: a rodada (funções puras) e a caracterização do registro sem iniciar
+### Task 1: a rodada (funções puras) e a caracterização do registro sem iniciar
 
 **Arquivos:**
 - Criar: `src/lib/modo-ligacao.ts`, `src/lib/modo-ligacao.test.ts`
@@ -131,7 +131,7 @@ git add src/lib/modo-ligacao.ts src/lib/modo-ligacao.test.ts tests/integracao/mo
 git commit -m "feat: rodada do modo ligação em funções puras"
 ```
 
-### Tarefa 2: variante `ligacao` do formulário de contato
+### Task 2: variante `ligacao` do formulário de contato
 
 **Arquivos:**
 - Criar: `src/features/contato/campos-ligacao.tsx`, `src/features/contato/formulario-ligacao.dom.test.tsx`
@@ -182,7 +182,7 @@ git add src/features/contato tests/inventario-unitario.txt
 git commit -m "feat: formulário de contato com a variante do modo ligação"
 ```
 
-### Tarefa 3: rota, sequência e tela de foco
+### Task 3: rota, sequência e tela de foco
 
 **Arquivos:**
 - Criar: `app/fila/ligacao/page.tsx`, `app/fila/ligacao/acoes.ts`, `app/fila/ligacao/modo.tsx`, `app/fila/ligacao/empresa-foco.tsx`, `app/fila/ligacao/ligacao.module.css`
@@ -260,7 +260,7 @@ git add app/fila/ligacao tests/inventario-unitario.txt
 git commit -m "feat: tela de foco do modo ligação"
 ```
 
-### Tarefa 4: envio pendente, Sair e fim da rodada
+### Task 4: envio pendente, Sair e fim da rodada
 
 **Arquivos:**
 - Modificar: `app/fila/ligacao/modo.tsx`, `app/fila/ligacao/empresa-foco.tsx`
@@ -307,7 +307,7 @@ git add app/fila/ligacao
 git commit -m "feat: envio pendente, saída e fim da rodada no modo ligação"
 ```
 
-### Tarefa 5: entrada pela Localizar empresas
+### Task 5: entrada pela Localizar empresas
 
 **Arquivos:**
 - Criar: `app/fila/localizar/comecar-ligacao.tsx`, `app/fila/localizar/comecar-ligacao.dom.test.tsx`
@@ -349,7 +349,7 @@ git add app/fila/localizar tests/inventario-unitario.txt
 git commit -m "feat: botão Modo ligação na Localizar empresas"
 ```
 
-### Tarefa 6: E2E e documentos
+### Task 6: E2E e documentos
 
 **Arquivos:**
 - Criar: `tests/e2e/modo-ligacao.spec.ts`, `tests/e2e/dados-modo-ligacao.ts` (padrão de `dados-ligacao-rapida.ts`)
