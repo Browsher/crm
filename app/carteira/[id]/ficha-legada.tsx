@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { FormularioContato } from '@/src/features/contato/formulario'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
 import { contatoPendente, descartarRascunhoContato, rascunhoAlterado, rascunhoInicial, type RascunhoContato } from '@/src/features/contato/rascunho'
 import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
@@ -31,15 +31,16 @@ function dataCivil(valor: string) {
   const [ano, mes, dia] = valor.split('-')
   return dia && mes && ano ? `${dia}/${mes}/${ano}` : valor
 }
-function Historico({ contatos, erro }: { contatos: Contato[]; erro: boolean }) {
+function Historico({ contatos, marcacoes, erro }: { contatos: Contato[]; marcacoes: MarcacaoTelefone[]; erro: boolean }) {
   if (erro) return <Alert variant="danger"><AlertTitle>Não foi possível carregar o histórico</AlertTitle><AlertDescription>Tente atualizar a página.</AlertDescription></Alert>
-  if (!contatos.length) return <EstadoVazio nivelTitulo={3} titulo="Ainda não há uma atividade registrada." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />
-  return <LinhaDoTempo contatos={contatos} />
+  if (!contatos.length && !marcacoes.length) return <EstadoVazio nivelTitulo={3} titulo="Ainda não há uma atividade registrada." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />
+  return <LinhaDoTempo contatos={contatos} marcacoes={marcacoes} />
 }
 
-export function FichaLegada({ empresa, contatos, erroHistorico = false, voltarPara = '/carteira', dadosCadastrais, aoMudarOcupacao, aoConfirmarAtendimento }: {
+export function FichaLegada({ empresa, contatos, marcacoes = [], erroHistorico = false, voltarPara = '/carteira', dadosCadastrais, aoMudarOcupacao, aoConfirmarAtendimento }: {
   empresa: EmpresaComigo
   contatos: Contato[]
+  marcacoes?: MarcacaoTelefone[]
   erroHistorico?: boolean
   voltarPara?: string
   dadosCadastrais?: ReactNode
@@ -175,7 +176,7 @@ export function FichaLegada({ empresa, contatos, erroHistorico = false, voltarPa
         <dt>Contato</dt><dd>{empresa.contatoNome ?? 'Contato não cadastrado'}</dd><dt>Telefone</dt><dd>{empresa.telefone || 'Telefone não cadastrado'}</dd><dt>E-mail</dt><dd>{empresa.email ?? 'E-mail não cadastrado'}</dd><dt>Localização</dt><dd>{endereco(empresa)}</dd><dt>CNPJ</dt><dd>{empresa.cnpj ?? 'Não informado'}</dd><dt>CNAE</dt><dd>{empresa.cnaePrincipal ?? 'CNAE não cadastrado'}</dd>
       </dl></CardContent></Card>
       <Card><CardHeader><CardTitle>Próximo passo</CardTitle></CardHeader><CardContent>{empresa.proximoPasso ? <div className={empresa.vencido ? styles.atrasado : undefined}><p>{empresa.proximoPasso}</p>{empresa.proximoPassoData ? <p>{dataCivil(empresa.proximoPassoData)}{empresa.vencido ? ' · Atrasado' : ''}</p> : null}</div> : <p className={styles.ausente}>Sem próximo passo combinado.</p>}</CardContent></Card>
-    </div>} historico={<Card><CardHeader><CardTitle>Histórico</CardTitle></CardHeader><CardContent><Historico contatos={contatos} erro={erroHistorico} /></CardContent></Card>} /></Card>
+    </div>} historico={<Card><CardHeader><CardTitle>Histórico</CardTitle></CardHeader><CardContent><Historico contatos={contatos} marcacoes={marcacoes} erro={erroHistorico} /></CardContent></Card>} /></Card>
     {editando ? <section ref={editor} className={styles.editor} aria-label="Registrar atendimento">
       <div className={styles.editorCabecalho}>
         <h2>Registrar atendimento</h2>

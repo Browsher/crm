@@ -56,7 +56,7 @@ describe('lerHistorico', () => {
   test('empresa sem contato devolve lista vazia, e nao falha', async () => {
     await darPosseA(vendedorA)
     const r = await lerHistorico(vendedorA, empresa)
-    expect(r).toEqual({ ok: true, contatos: [] })
+    expect(r).toEqual({ ok: true, contatos: [], marcacoes: [] })
   })
 
   test('devolve do mais recente para tras, com o nome do autor', async () => {
@@ -85,7 +85,7 @@ describe('lerHistorico', () => {
       vendedorA,
     ])
     const r = await lerHistorico(vendedorB, empresa)
-    expect(r).toEqual({ ok: true, contatos: [] })
+    expect(r).toEqual({ ok: true, contatos: [], marcacoes: [] })
   })
 })
 
@@ -113,5 +113,36 @@ describe('o autor atravessa a troca de dono junto com o contato', () => {
     const r = await lerHistorico(gestor, empresa)
     if (!r.ok) throw new Error('esperava sucesso')
     expect(r.contatos[0].autor).toBe('VendedorA')
+  })
+})
+
+// Fatia 2: o histórico traz o número usado, a hora e as marcações de número.
+describe('tentativas no histórico', () => {
+  test('contato traz número, canal e hora', async () => {
+    await darPosseA(vendedorA)
+    await contatoDireto(banco, vendedorA, empresa, { tipo: 'retornar_depois', nota: null, proximoPasso: 'Ligar', proximoPassoData: '2026-12-15', proximoPassoHora: '15:00', telefone: '11987654321', canal: 'ligacao' })
+    const r = await lerHistorico(vendedorA, empresa)
+    if (!r.ok) throw new Error('esperava sucesso')
+    expect(r.contatos[0]).toMatchObject({ telefone: '11987654321', canal: 'ligacao', proximoPassoHora: '15:00' })
+  })
+
+  test('marcações vêm à parte, com autor, sem entrar em contatos', async () => {
+    await darPosseA(vendedorA)
+    await banco.comoUsuario(vendedorA, e => e("SELECT telefone_marcar($1,'11987654321','nao_existe')", [empresa]))
+    await banco.comoUsuario(vendedorA, e => e("SELECT telefone_desmarcar($1,'11987654321')", [empresa]))
+    const r = await lerHistorico(vendedorA, empresa)
+    if (!r.ok) throw new Error('esperava sucesso')
+    expect(r.contatos).toEqual([])
+    expect(r.marcacoes).toEqual([
+      { id: expect.any(String), telefone: '11987654321', acao: 'desfez', motivo: null, criadoEm: expect.any(Date), autor: 'VendedorA' },
+      { id: expect.any(String), telefone: '11987654321', acao: 'marcou', motivo: 'nao_existe', criadoEm: expect.any(Date), autor: 'VendedorA' },
+    ])
+    expect((await lerHistorico(gestor, empresa))).toMatchObject({ ok: true, marcacoes: [{ autor: 'VendedorA' }, { autor: 'VendedorA' }] })
+  })
+
+  test('quem não lê a empresa não vê as marcações', async () => {
+    await darPosseA(vendedorA)
+    await banco.comoUsuario(vendedorA, e => e("SELECT telefone_marcar($1,'11987654321','outra_empresa')", [empresa]))
+    expect(await lerHistorico(vendedorB, empresa)).toEqual({ ok: true, contatos: [], marcacoes: [] })
   })
 })

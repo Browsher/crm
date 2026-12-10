@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
 import { eventosDeContatos, LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
 import { PainelLateralCrm } from '@/src/components/crm/painel-lateral'
 import { MenuPainelCrm } from '@/src/components/crm/menu-painel'
@@ -16,7 +16,7 @@ import type { LinhaMeuDia } from './painel'
 import styles from './meu-dia.module.css'
 
 export type AbaRetorno = 'passo' | 'historico'
-type Historico = { fase: 'pronto'; contatos: Contato[] } | { fase: 'erro' } | null
+type Historico = { fase: 'pronto'; contatos: Contato[]; marcacoes: MarcacaoTelefone[] } | { fase: 'erro' } | null
 type Props = {
   empresa: LinhaMeuDia
   filtros: FiltrosMeuDia
@@ -47,11 +47,11 @@ export function RetornoPainel({ empresa, filtros, aba, bloqueado = false, aoMuda
     void historicoDaAgendaAcao(empresaId).then(resultado => {
       if (!vivo) return
       if (!resultado.ok && resultado.motivo === 'fora_da_carteira') { aoRemover(empresaId); return }
-      setHistorico(resultado.ok ? { fase: 'pronto', contatos: resultado.contatos } : { fase: 'erro' })
+      setHistorico(resultado.ok ? { fase: 'pronto', contatos: resultado.contatos, marcacoes: resultado.marcacoes } : { fase: 'erro' })
     }, () => { if (vivo) setHistorico({ fase: 'erro' }) })
     return () => { vivo = false }
   }, [empresaId, tentativa, aoRemover])
-  const eventos = historico?.fase === 'pronto' ? eventosDeContatos(historico.contatos) : []
+  const eventos = historico?.fase === 'pronto' ? eventosDeContatos(historico.contatos, historico.marcacoes) : []
   const identidadeAtual = JSON.stringify([empresaId, eventos.map(evento => evento.id)])
   // O dono controla o vazio e o rodapé; uma nova identidade reinicia o recorte.
   if (identidadeFiltro !== identidadeAtual) {
@@ -86,7 +86,7 @@ export function RetornoPainel({ empresa, filtros, aba, bloqueado = false, aoMuda
       <h3 ref={tituloHistorico} tabIndex={-1}>Histórico</h3>
       {!historico ? <EstadoPainelCrm tipo="carregando" titulo="Carregando histórico" descricao="Aguarde os registros desta empresa." />
         : historico.fase === 'erro' ? <EstadoPainelCrm tipo="erro" titulo="Não foi possível carregar o histórico." descricao="Tente novamente para consultar os registros." />
-          : <LinhaDoTempo contatos={historico.contatos} controleFiltro={{ valor: filtro, aoMudar: setFiltro }}
+          : <LinhaDoTempo contatos={historico.contatos} marcacoes={historico.marcacoes} controleFiltro={{ valor: filtro, aoMudar: setFiltro }}
             conteudoVazio={eventos.length === 0
               ? <EstadoPainelCrm tipo="vazio" titulo="Nenhum contato registrado nesta empresa ainda." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />
               : <EstadoPainelCrm tipo="vazio" titulo="Nenhum registro neste filtro." descricao="Escolha outro filtro ou veja todos os registros." />} />}

@@ -15,7 +15,7 @@ import { MenuPainelCrm } from '@/src/components/crm/menu-painel'
 import { PainelSobrepostoCrm } from '@/src/components/crm/painel-lateral'
 import { useTemaCrm } from '@/src/components/crm/tema'
 import { FormularioContato } from '@/src/features/contato/formulario'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
 import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
 import { contatoPendente, descartarRascunhoContato, rascunhoAlterado, rascunhoInicial } from '@/src/features/contato/rascunho'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
@@ -36,6 +36,7 @@ type Props = {
   usuarioId: string
   empresa: EmpresaComigo
   contatos: Contato[]
+  marcacoes?: MarcacaoTelefone[]
   erroHistorico?: boolean
   cliente?: boolean
   interceptada?: boolean
@@ -97,7 +98,7 @@ function ComposicaoFicha({ voltarPara = '/carteira', rotuloVoltar = 'Voltar para
   </>
 }
 
-function FichaCliente({ usuarioId, empresa, contatos, erroHistorico, cliente, interceptada, voltarPara, rotuloVoltar, cadastrais, vendaRegistrada, aoMudarOcupacao, mensagem, aoMudarMensagem, aoPrepararVisita }: Props & {
+function FichaCliente({ usuarioId, empresa, contatos, marcacoes = [], erroHistorico, cliente, interceptada, voltarPara, rotuloVoltar, cadastrais, vendaRegistrada, aoMudarOcupacao, mensagem, aoMudarMensagem, aoPrepararVisita }: Props & {
   voltarPara: string
   rotuloVoltar: string
   aoMudarOcupacao: (ocupada: boolean) => void
@@ -343,8 +344,8 @@ function FichaCliente({ usuarioId, empresa, contatos, erroHistorico, cliente, in
             {ehGrupo(nivel) && <DadosCliente grupo={nivel} empresa={empresa} cadastrais={cadastrais} />}
             {nivel === 'historico' && (erroHistorico
               ? <Alert variant="danger"><AlertTitle>Não foi possível carregar o histórico</AlertTitle><AlertDescription>Tente atualizar a página.</AlertDescription></Alert>
-              : <LinhaDoTempo contatos={contatos} controleFiltro={{ valor: filtro, aoMudar: setFiltro }}
-                conteudoVazio={contatos.length > 0 ? undefined : <EstadoVazio nivelTitulo={3} titulo="Ainda não há uma atividade registrada." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />} />)}
+              : <LinhaDoTempo contatos={contatos} marcacoes={marcacoes} controleFiltro={{ valor: filtro, aoMudar: setFiltro }}
+                conteudoVazio={contatos.length + marcacoes.length > 0 ? undefined : <EstadoVazio nivelTitulo={3} titulo="Ainda não há uma atividade registrada." descricao="Os atendimentos registrados nesta empresa aparecerão aqui." />} />)}
             {nivel === 'atendimento' && <FormularioContato empresaId={empresa.id} posse={empresa.posse} comDevolver={!cliente} voltarPara={voltarPara}
               visual="fila" rascunho={rascunho} onDraftChange={setRascunho} bloqueado={pendente} somenteLeitura={pendente}
               somenteConfirmacao={arquivada} onPendingChange={mudarPendenteContato} destinoAcoes={destinoAcoes}

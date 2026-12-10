@@ -5,7 +5,7 @@ import type { ConfirmacaoContato } from '@/src/features/contato/formulario'
 import type { RascunhoContato } from '@/src/features/contato/rascunho'
 import type { ResumoEmpresa } from '@/src/lib/empresa-visual'
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
 import { FormularioContato } from '@/src/features/contato/formulario'
 import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
 import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
@@ -17,6 +17,7 @@ export type PropsFormulario = {
   empresa: ResumoEmpresa
   fase: 'inicial' | 'negociacao' | 'cliente'
   contatos: Contato[]
+  marcacoes?: MarcacaoTelefone[]
   filtros: FiltrosPessoais
   lateral?: {
     destinoAcoes: HTMLElement | null
@@ -48,7 +49,7 @@ export function UltimaNota({ contato }: { contato: Contato }) {
   </section>
 }
 
-export function Formulario({ empresa, fase, contatos, filtros, lateral }: PropsFormulario) {
+export function Formulario({ empresa, fase, contatos, marcacoes = [], filtros, lateral }: PropsFormulario) {
   const rascunhos = useRascunhos()
   const router = useRouter()
   function concluir(empresaId: string, confirmacao: ConfirmacaoContato) {
@@ -76,6 +77,6 @@ export function Formulario({ empresa, fase, contatos, filtros, lateral }: PropsF
       onSaved={concluir} onPendingChange={lateral?.aoMudarEnvio} onCancel={lateral?.aoCancelar}
       rotuloSeguir={lateral?.aoSalvarEProxima ? 'Registrar e próxima' : undefined}
       destinoAcoes={lateral?.destinoAcoes} /></section>}
-    <LinhaDoTempo contatos={contatos} />
+    <LinhaDoTempo contatos={contatos} marcacoes={marcacoes} />
   </div>
 }

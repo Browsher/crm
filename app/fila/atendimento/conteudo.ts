@@ -18,7 +18,7 @@ export async function lerPaginaAtendimento({ params, searchParams }: PropsAtendi
   if (!resultado.ok) notFound()
   const filtros = filtrosDaConsulta(await searchParams)
   const historico = await lerHistorico(eu.usuarioId, id)
-  return { empresaId: id, empresa: resultado.empresa, fase: resultado.fase, filtros, contatos: historico.ok ? historico.contatos : [] }
+  return { empresaId: id, empresa: resultado.empresa, fase: resultado.fase, filtros, contatos: historico.ok ? historico.contatos : [], marcacoes: historico.ok ? historico.marcacoes : [] }
 }
 
 export const FALHA_LEITURA_ATENDIMENTO = { ok: false as const, erro: 'Não foi possível carregar o atendimento. Tente novamente.' }
@@ -28,5 +28,5 @@ export async function lerDadosPainelAtendimento(usuarioId: string, empresaId: st
   if (!atendimento.ok) return { ok: false, erro: indisponivel }
   const historico = await lerHistorico(usuarioId, empresaId)
   if (!historico.ok) return FALHA_LEITURA_ATENDIMENTO
-  return { ok: true, dados: { empresaId, empresa: atendimento.empresa, fase: atendimento.fase, contatos: historico.contatos, filtros } }
+  return { ok: true, dados: { empresaId, empresa: atendimento.empresa, fase: atendimento.fase, contatos: historico.contatos, marcacoes: historico.marcacoes, filtros } }
 }
