@@ -72,7 +72,7 @@ test('retorno, Histórico, Dados e Negociação restauram origem e foco', async 
     expect(new Set(alturas).size).toBe(1)
     const gatilho = card(page, 'Meu Dia Aurora').getByRole('button', { name: 'Abrir retorno', exact: true })
     await page.getByLabel('Nome', { exact: true }).focus()
-    // Cada card tem Ligar e WhatsApp antes das ações: o caminho de Tab ficou mais longo.
+    // Cada card tem Ligar, WhatsApp e Copiar antes das ações: o caminho de Tab ficou mais longo.
     for (let i = 0; i < 200 && !await gatilho.evaluate(el => el === document.activeElement); i++) await page.keyboard.press('Tab')
     await expect(gatilho).toBeFocused()
     expect(await gatilho.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
