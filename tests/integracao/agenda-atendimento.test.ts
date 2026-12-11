@@ -33,9 +33,10 @@ test.each(['nao_atendeu', 'nao_liguei'] as const)('%s devido entra em Meu dia se
   expect(carteira.ok && carteira.carteira.map(e => e.id)).not.toContain(empresa)
   expect(await banco.sql('SELECT id FROM negociacao WHERE empresa_id=$1 AND encerrada_em IS NULL', [empresa])).toEqual([])
 })
-test('futuro entra na agenda e contato só sem data fica fora', async () => {
+test('futuro entra na agenda e contato só sem data não vira tarefa combinada', async () => {
   await registrar(null)
-  expect((await agenda()).map(e => e.id)).not.toContain(empresa)
+  // 0065: o não atendeu sem data volta como "tentar de novo", nunca como retorno combinado.
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ origemRetorno: 'tentar_de_novo', proximoPasso: null })
   await registrar(1)
   expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ situacaoRetorno: 'futuro', vencido: false })
 })
@@ -64,7 +65,9 @@ test('arquivo manual e retomada não ressuscitam tarefa histórica nem inventam 
   expect(await arquivarSemInteresse(vendedor, await comando(), null)).toMatchObject({ ok: true })
   expect((await agenda()).map(e => e.id)).not.toContain(empresa)
   expect(await retomarAtendimento(vendedor, await comando())).toMatchObject({ ok: true })
-  expect((await agenda()).map(e => e.id)).not.toContain(empresa)
+  // A tarefa antiga não volta. A última tentativa foi um não atendeu, então a empresa
+  // volta como "tentar de novo" (0065), sem o próximo passo histórico.
+  expect((await agenda()).find(e => e.id === empresa)).toMatchObject({ origemRetorno: 'tentar_de_novo', proximoPasso: null })
   expect(await lerHistorico(vendedor, empresa)).toEqual(antes)
 })
 test('primeira venda mantém agenda e cliente arquivado conserva carteira e histórico', async () => {

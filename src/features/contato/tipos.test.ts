@@ -2,10 +2,11 @@ import { describe, expect, test } from 'vitest'
 import { DESFECHO_SUGERIDO, EXIGE_POSSE, ROTULO, TIPOS_CONTATO, ehTipo } from './tipos'
 
 describe('TIPOS_CONTATO', () => {
-  test('tem os seis tipos da spec, e nenhum a mais', () => {
+  test('tem os sete tipos da spec, e nenhum a mais', () => {
     expect([...TIPOS_CONTATO]).toEqual([
       'nao_liguei',
       'nao_atendeu',
+      'mensagem_enviada',
       'retornar_depois',
       'sem_interesse',
       'interessado',
@@ -34,6 +35,12 @@ describe('TIPOS_CONTATO', () => {
     expect(DESFECHO_SUGERIDO.retornar_depois).toBe('assumir')
     expect(DESFECHO_SUGERIDO.sem_interesse).toBe('devolver')
     expect(DESFECHO_SUGERIDO.acompanhamento).toBe('nenhum')
+    expect(DESFECHO_SUGERIDO.mensagem_enviada).toBe('devolver')
+  })
+
+  test('mandei mensagem vem logo depois de não atendeu, com o rótulo da spec', () => {
+    expect(TIPOS_CONTATO[2]).toBe('mensagem_enviada')
+    expect(ROTULO.mensagem_enviada).toBe('Mandei mensagem no WhatsApp')
   })
 })
 

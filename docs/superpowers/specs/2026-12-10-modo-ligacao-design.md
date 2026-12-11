@@ -92,6 +92,11 @@ dono. O modo não precisa de proteção própria contra isso.
   fatia 2, quem registra "Não atendeu" tira a empresa de "A contatar"; ela
   fica "Em atendimento", sem retorno marcado, e não volta ao modo ligação.
   O item entra em `docs/db/divida-tecnica.md` junto da fatia 2.
+  *Atualizado em 10/12/2026, com a fatia 2 já na main: a empresa continua
+  saindo de "A contatar" e não volta ao modo, mas sem data volta sozinha no
+  Meu dia como "tentar de novo", e o contato leva o número e o canal tocados
+  no modo. "Mandei mensagem no WhatsApp" e a hora do retorno ficam fora do
+  modo nesta fatia. Ver "Fatia modo ligação" em `docs/db/divida-tecnica.md`.*
 - Contadores do dia que dependam de consulta nova ("Hoje: 14 ligações, 4
   conversas", do mockup). *(Decisão do Claude: pede leitura nova no banco e
   não muda a discagem. O cabeçalho mostra o progresso da rodada, que já está

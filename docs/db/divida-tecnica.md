@@ -1513,12 +1513,8 @@ junto com unificar as telas de registro.
 
 ### Fatias seguintes
 
-- **Fatia 2, tentativas que não se perdem:** resultado por número (não existe,
-  é de outra empresa, não atende), resultado de WhatsApp ("mandei mensagem"),
-  horário do retorno, "não atendeu" voltar sozinho em X dias e contador de
-  tentativas. Até ela, Não atendeu tira a empresa de A contatar e ela não
-  volta ao modo ligação (decisão de 10/12/2026): fica "Em atendimento", sem
-  retorno marcado.
+- **Fatia 2, tentativas que não se perdem:** feita em 2026-12-10 (migração
+  [0065](0065.md)). Pendências em "Fatia tentativas" abaixo.
 - **Fatia 3, lista com prioridade:** Prospecção aberta em "A contatar" e
   ordenada, último contato no card, Meu dia que separa atrasados e registra sem
   sair da página, Funil e Carteira por urgência, busca por telefone.
@@ -1541,6 +1537,37 @@ Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
 | WhatsApp no celular: abre o aplicativo na conversa do número | Android e iPhone | a fazer | |
 | Copiar: "Copiado" aparece e o número colado sai formatado | notebook e celular | a fazer | |
 
+## Fatia tentativas: pendências e verificação à mão
+
+Spec: `docs/superpowers/specs/2026-12-10-tentativas-design.md`. Migração: [0065](0065.md).
+O E2E (`tests/e2e/tentativas.spec.ts`) prova no navegador o número usado pelo
+WhatsApp, o contador, o riscado e o desfazer, o "tentar de novo" no Meu dia e a
+hora do retorno. Como na fatia 1, ele não prova o que acontece quando o link
+chega ao aparelho.
+
+### Dívidas, cada uma com seu gatilho
+
+| Dívida | Gatilho |
+|---|---|
+| O "tentar de novo" só existe no Meu dia do dono. Os painéis do gestor não mostram quem está para tentar de novo. | O gestor pedir para ver as tentativas pendentes da equipe. |
+| Dias úteis sem feriados (`dia_util_somar` e `src/lib/tentativas.ts`). Um "não atendeu" antes de um feriado volta no feriado. | Uma reclamação de empresa que voltou num feriado, ou a primeira semana com feriado nacional depois da publicação. |
+| O gestor pode marcar números pelo banco (`telefone_marcar` aceita gestor), mas nenhuma tela dele mostra a lista completa de telefones com a marcação. | O gestor precisar riscar um número de empresa que não é dele. |
+| A situação por número (`empresa_telefones_situacao`) é calculada em cada resumo, inclusive nas listas grandes. | Uma lista de resumos passar de 1 s no `EXPLAIN ANALYZE` de produção, ou a Prospecção abrir visivelmente mais devagar depois da publicação. |
+
+### Verificado à mão
+
+Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
+`docs/operacao/ligar-pelo-notebook.md`.
+
+| Verificação | Aparelho | Resultado | Data |
+|---|---|---|---|
+| Ligar pelo notebook: o número usado e "· ligação" aparecem no formulário | notebook Windows | a fazer | |
+| Ligar pelo celular: o número usado aparece no formulário | Android e iPhone | a fazer | |
+| WhatsApp: "Mandei mensagem no WhatsApp" registra com o número e o canal | notebook e celular | a fazer | |
+| Riscar "Não existe" e "É de outra empresa", depois Desfazer; o histórico mostra os dois | notebook | a fazer | |
+| Primeiro dia depois da publicação: o Meu dia traz as tentativas antigas como "Tentar de novo", a maioria atrasada | notebook | a fazer | |
+| Aviso do formulário: sem data, "volta no seu Meu dia em …"; com retorno combinado, "Seu retorno de … continua marcado." | notebook | a fazer | |
+
 ## Fatia modo ligação: o que ficou de fora e verificação à mão
 
 Spec: `docs/superpowers/specs/2026-12-10-modo-ligacao-design.md`. O E2E
@@ -1552,6 +1579,18 @@ não prova o que acontece fora do navegador, quando o Ligar chega ao aparelho.
 
 ### O que ficou de fora
 
+- **Não atendeu no modo, depois da fatia 2:** registrar Não atendeu tira a
+  empresa de A contatar, como antes: ela fica "Em atendimento" com o
+  vendedor e não volta ao modo ligação, nem ao começar de novo com os mesmos
+  filtros. Sem data marcada, ela volta sozinha no Meu dia do vendedor como
+  "tentar de novo", 2 dias úteis depois ([0065](0065.md), "Tentar de
+  novo"). O número tocado em Ligar, WhatsApp ou Outro número vai junto no
+  contato e conta nas tentativas daquele número.
+- **"Mandei mensagem no WhatsApp" e a hora do retorno, da fatia 2, ficam fora
+  do modo** (decisão de 10/12/2026): o modo mantém os quatro resultados e o
+  retorno só com data. Quem precisar deles registra pelo painel de
+  atendimento da Localizar. Gatilho: o vendedor pedir para registrar
+  mensagem ou hora sem sair do modo.
 - **Contadores do dia** ("Hoje: 14 ligações, 4 conversas", do mockup): pedem
   leitura nova no banco e não mudam a discagem. O cabeçalho mostra o progresso
   da rodada.
@@ -1585,3 +1624,4 @@ Rodar na prévia da Vercel com a conta de um vendedor, a partir da tela de foco
 | Ligar pareado no notebook: a chamada sai pelo celular via Vincular ao Celular | notebook Windows | a fazer | |
 | Teclas 1 a 4 no notebook: marcam o resultado; dentro da nota ou do retorno, o número vai para o campo | notebook | a fazer | |
 | Tela empilhada no celular: empresa, Ligar, Como foi? e Registrar e próxima sem rolar para os lados | Android e iPhone | a fazer | |
+| Sair, os seletores do painel de início e o Número usado com 44 px de altura no celular | Android e iPhone | a fazer | |

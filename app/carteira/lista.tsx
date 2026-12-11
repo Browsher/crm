@@ -72,7 +72,7 @@ function CardCliente({ empresa, filtros }: { empresa: EmpresaComigo; filtros: Fi
           <dt>Próximo passo</dt>
           <dd>
             <p className={styles.proximoPasso}>{empresa.proximoPasso ?? 'Sem próximo passo combinado'}</p>
-            {empresa.proximoPassoData && <p className={styles.metadado}>Retorno em <time dateTime={empresa.proximoPassoData}>{dataCivil(empresa.proximoPassoData)}</time></p>}
+            {empresa.proximoPassoData && <p className={styles.metadado}>Retorno em <time dateTime={empresa.proximoPassoData}>{dataCivil(empresa.proximoPassoData)}{empresa.proximoPassoHora ? ` às ${empresa.proximoPassoHora}` : ''}</time></p>}
           </dd>
         </div>
       </dl>

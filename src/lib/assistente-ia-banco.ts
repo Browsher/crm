@@ -4,7 +4,6 @@ import { bancoInicial, lerBanco, schemaBanco, type FiltrosBanco } from './banco-
 export type CnaeConfirmado = { codigo: string; descricao: string; amplo?: boolean; motivo?: string }
 type FiltroSugerido<T> = { valor: T; motivo: string }
 type PorteComum = Exclude<FiltrosBanco['portes'][number], 'MEI'>
-type ContatoSugerido = Exclude<FiltrosBanco['contato'], '' | 'telefoneoucelularouemail'>
 
 export type PerfilEmpresaSugerido = {
   portes?: FiltroSugerido<PorteComum[]>
@@ -12,7 +11,6 @@ export type PerfilEmpresaSugerido = {
   regime?: FiltroSugerido<'qualquer' | 'simples' | 'fora_simples'>
   estabelecimento?: FiltroSugerido<'matriz' | 'filial'>
   aberturaUltimosDias?: FiltroSugerido<number>
-  contato?: FiltroSugerido<ContatoSugerido>
 }
 
 export type SugestaoBanco = PublicoSugerido & {
@@ -50,7 +48,7 @@ const CAMPOS_REVISAVEIS: { rotulo: string; campos: (keyof FiltrosBanco)[] }[] = 
   { rotulo: 'Capital máximo', campos: ['capitalMaximo'] },
 ]
 
-function substituicoesDoRascunho(atual: FiltrosBanco, novos: Partial<FiltrosBanco>): string[] {
+export function substituicoesDoRascunho(atual: FiltrosBanco, novos: Partial<FiltrosBanco>): string[] {
   return CAMPOS_REVISAVEIS.filter(grupo => grupo.campos.some(campo => {
     const valor = atual[campo]
     const preenchido = Array.isArray(valor) ? valor.length > 0 : Boolean(valor)
@@ -109,8 +107,6 @@ export function prepararAplicacaoSugestaoBanco(atual: FiltrosBanco, sugestao: Su
     campos.aberturaDe = ''
     campos.aberturaAte = ''
   }
-  const contato = escolhido('contato')?.valor
-  if (contato) campos.contato = contato
 
   const minimoDigitado = selecao.capitalMinimo?.trim() ?? ''
   const maximoDigitado = selecao.capitalMaximo?.trim() ?? ''

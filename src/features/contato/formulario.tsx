@@ -6,7 +6,12 @@ import { prepararContatoAcao, registrarContatoAcao, type EstadoContato } from '.
 import { ROTULO, TIPOS_CONTATO, type TipoContato } from './tipos'
 import { validarContatoDireto } from './regras'
 import { CamposLigacao, rascunhoDaLigacao } from './campos-ligacao'
-import { decodificarSessaoContato, lerSessaoContato, limparContatoConfirmado, prepararEnvio, rascunhoInicial, type EnvioContato, type RascunhoContato } from './rascunho'
+import { completarRascunho, decodificarSessaoContato, lerSessaoContato, limparContatoConfirmado, prepararEnvio, rascunhoInicial, type EnvioContato, type RascunhoContato } from './rascunho'
+import { NativeSelect } from '@/src/components/ui/native-select'
+import type { CanalContato } from '@/src/lib/atendimento'
+import { dataCivilSaoPaulo } from '@/src/lib/agenda-periodos'
+import { linkTelefone } from '@/src/lib/telefone'
+import { dataCurta, dataHoraCurta, dataTentarDeNovo } from '@/src/lib/tentativas'
 import { Button } from '@/src/components/ui/button'
 import { Choice } from '@/src/components/ui/choice'
 import { Input } from '@/src/components/ui/input'
@@ -27,7 +32,13 @@ type Props = {
   onFailed?: (empresaId: string, motivo: string | undefined) => void
   onPendingChange?: (valor: boolean) => void; visual?: 'fila' | 'ligacao'
   destinoAcoes?: HTMLElement | null
+  // Fatia 2. "Número usado" só aparece com pelo menos um telefone.
+  telefones?: string[]
+  // Clique em Ligar/WhatsApp no TelefonesEmpresa: cada marca nova preenche o número e o canal.
+  numeroEscolhido?: { telefone: string; canal: CanalContato; marca: number } | null
+  retornoCombinado?: { data: string; hora: string | null } | null
 }
+const CANAL: Record<CanalContato, string> = { ligacao: 'ligação', whatsapp: 'WhatsApp' }
 const INICIAL: EstadoContato = { erro: null, ok: false }
 function assinarSessao(avisar: () => void) {
   window.addEventListener('crm-contato', avisar)
@@ -36,12 +47,13 @@ function assinarSessao(avisar: () => void) {
 // A chave e a entrada ficam na sessão da aba ANTES da chamada. Recarregar a página
 // não transforma uma resposta perdida em outro comando nem sincroniza uma aba antiga.
 export function FormularioContato(props: Props) { return <EditorContato key={props.empresaId} {...props} /> }
-function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, onFailed, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', rotuloSeguir, destinoAcoes }: Props) {
+function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, onFailed, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', rotuloSeguir, destinoAcoes, telefones = [], numeroEscolhido, retornoCombinado }: Props) {
   const camposId = useId()
   const router = useRouter()
   const chaveStorage = 'crm:contato:v1:' + empresaId
   const [interno, setInterno] = useState<RascunhoContato>(() => ({ ...rascunhoInicial(false), tipo: tipoInicial ?? '' }))
   const [preparado, setPreparado] = useState<{ versao: number; fase: NonNullable<Props['fase']> } | null>(() => versao && fase ? { versao, fase } : null)
+  const [retornoLido, setRetornoLido] = useState<Props['retornoCombinado']>(undefined)
   const snapshot = useSyncExternalStore(assinarSessao, () => lerSessaoContato(empresaId), () => null)
   const [confirmado, setConfirmado] = useState<string | null>(null)
   const sessao = decodificarSessaoContato(snapshot)
@@ -56,7 +68,8 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   }
   const carregado = snapshot !== null && !sessao.erro
   const [erroPreparacao, setErroPreparacao] = useState('')
-  const lido = (sessaoConfirmada ? undefined : sessao.valor) ?? rascunho ?? interno
+  // O rascunho do dono pode ter sido montado antes da fatia 2: completa com ''.
+  const lido = completarRascunho((sessaoConfirmada ? undefined : sessao.valor) ?? rascunho ?? interno)
   const atual = visual === 'ligacao' ? rascunhoDaLigacao(lido) : lido
   const notificado = useRef<string | null>(null)
   useEffect(() => {
@@ -69,7 +82,7 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     let ativo = true
     if (!versao || !fase) prepararContatoAcao(empresaId).then(r => {
       if (!ativo) return
-      if (r.ok && r.empresa.versao && !['sem_interesse','indisponivel'].includes(r.empresa.situacao)) setPreparado({ versao: r.empresa.versao, fase: r.fase })
+      if (r.ok && r.empresa.versao && !['sem_interesse','indisponivel'].includes(r.empresa.situacao)) { setPreparado({ versao: r.empresa.versao, fase: r.fase }); setRetornoLido(r.empresa.retornoCombinado ?? null) }
       else setErroPreparacao('Esta empresa não está disponível para registro.')
     }, () => { if (ativo) setErroPreparacao('Não foi possível preparar o atendimento. Recarregue para tentar novamente.') })
     return () => { ativo = false }
@@ -137,10 +150,39 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     } finally { try { onPendingChange?.(false) } catch { /* Guarda local. */ } }
   }, INICIAL)
   const congelado = pendente || somenteLeitura || Boolean(envio && !envio.resolvido)
+  const marcaAplicada = useRef<number | null>(null)
+  useEffect(() => {
+    // Com o formulário escondido (só confirmação), o clique não vira rascunho que ninguém vê.
+    if (!numeroEscolhido || congelado || somenteConfirmacao && !envio || marcaAplicada.current === numeroEscolhido.marca) return
+    marcaAplicada.current = numeroEscolhido.marca
+    alterar({ telefone: numeroEscolhido.telefone, canal: atual.tipo === 'mensagem_enviada' ? 'whatsapp' : numeroEscolhido.canal })
+    // Só a marca nova dispara: alterar e atual mudam a cada tecla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [numeroEscolhido?.marca, congelado, somenteConfirmacao, envio])
+  // Saindo de "Mandei mensagem", o canal volta ao do último clique no mesmo número, ou a nenhum.
+  const canalDoClique = (): RascunhoContato['canal'] => numeroEscolhido && numeroEscolhido.telefone === atual.telefone ? numeroEscolhido.canal : ''
+  const numerosOferecidos = telefones.map(linkTelefone).filter(n => n !== null)
+    .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
+  const faseAtual = preparado?.fase ?? fase
+  const retorno = retornoCombinado !== undefined ? retornoCombinado : retornoLido
+  const semData = (atual.tipo === 'nao_atendeu' || atual.tipo === 'mensagem_enviada') && !atual.proximoPassoData && faseAtual !== undefined && faseAtual !== 'cliente'
+  const avisoRetorno = !semData ? null : retorno
+    ? `Seu retorno de ${dataHoraCurta(retorno.data, retorno.hora)} continua marcado.`
+    : `Sem data, volta no seu Meu dia em ${dataCurta(dataTentarDeNovo(dataCivilSaoPaulo(new Date()), atual.tipo as 'nao_atendeu' | 'mensagem_enviada'))} para tentar de novo.`
   const oferecidos = TIPOS_CONTATO.filter(t => t !== 'acompanhamento' || preparado?.fase !== 'inicial' && preparado !== null)
   const mensagemConfirmacao = estado.ok ? estado.repetida ? 'Envio anterior confirmado. Dados atualizados.' : 'Atendimento registrado.' : null
   const avisoConfirmacao = estado.ok ? estado.aviso || (estado.leituraDestino?.ok === false ? 'Atendimento registrado. Não foi possível abrir o destino. Atualize a página ou abra o Funil.' : null) : null
   if (somenteConfirmacao && !envio) return mensagemConfirmacao ? <div><p role="status">{mensagemConfirmacao}</p>{avisoConfirmacao && <p role="status">{avisoConfirmacao}</p>}</div> : null
+  const numeroUsado = numerosOferecidos.length > 0 && <label className="grid gap-1">Número usado
+    <span className="flex flex-wrap items-center gap-2">
+      <NativeSelect name="telefone" value={atual.telefone} disabled={congelado}
+        onChange={e => alterar({ telefone: e.target.value, canal: atual.tipo === 'mensagem_enviada' ? 'whatsapp' : '' })}>
+        <option value="">Não informar</option>
+        {numerosOferecidos.map(n => <option key={n.digitos} value={n.digitos}>{n.texto}</option>)}
+      </NativeSelect>
+      {atual.canal && <span className="text-sm text-muted-foreground">· {CANAL[atual.canal]}</span>}
+    </span>
+  </label>
   const formularioId = camposId + '-formulario'
   // Uma regra para todo botão que registra: sem resultado escolhido, nada é enviado.
   const semResultado = !envio && atual.tipo === ''
@@ -168,11 +210,20 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
     {(estado.erro || erroPreparacao || sessao.erro) && <Alert variant="danger">{estado.erro || erroPreparacao || 'Não foi possível recuperar as anotações desta aba.'}</Alert>}
     {mensagemConfirmacao && <p role="status">{mensagemConfirmacao}</p>}
     {avisoConfirmacao && <p role="status">{avisoConfirmacao}</p>}
-    {visual === 'ligacao' ? <CamposLigacao atual={atual} alterar={alterar} congelado={congelado} idBase={camposId} /> : <>
-    <fieldset className="grid gap-2"><legend className="text-sm font-medium">O que aconteceu na ligação</legend>{oferecidos.map(t => <label key={t} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm"><Choice type="radio" name="tipo" value={t} disabled={congelado} checked={atual.tipo === t} onChange={() => alterar({ tipo: t })} />{ROTULO[t]}</label>)}</fieldset>
+    {visual === 'ligacao' ? <>
+    <CamposLigacao atual={atual} alterar={alterar} congelado={congelado} idBase={camposId} />
+    {numeroUsado}
+    {avisoRetorno && <p role="note" className="text-sm text-muted-foreground">{avisoRetorno}</p>}
+    </> : <>
+    <fieldset className="grid gap-2"><legend className="text-sm font-medium">O que aconteceu na ligação</legend>{oferecidos.map(t => <label key={t} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-3 py-2 text-sm"><Choice type="radio" name="tipo" value={t} disabled={congelado} checked={atual.tipo === t} onChange={() => alterar(t === 'mensagem_enviada' ? { tipo: t, canal: 'whatsapp' } : atual.tipo === 'mensagem_enviada' ? { tipo: t, canal: canalDoClique() } : { tipo: t })} />{ROTULO[t]}</label>)}</fieldset>
+    {numeroUsado}
     <Label htmlFor={camposId + '-nota'}>Nota</Label><Textarea id={camposId + '-nota'} name="nota" rows={3} maxLength={2000} readOnly={congelado} value={atual.nota} onChange={e => alterar({ nota: e.target.value })} />
     <label>Próximo passo<Input name="proximoPasso" value={atual.proximoPasso} maxLength={2000} readOnly={congelado} onChange={e => alterar({ proximoPasso: e.target.value })} /></label>
-    <label>Data do próximo passo<Input type="date" name="proximoPassoData" value={atual.proximoPassoData} readOnly={congelado} onChange={e => alterar({ proximoPassoData: e.target.value })} /></label>
+    <div className="grid grid-cols-[1fr_auto] gap-2">
+      <label>Data do próximo passo<Input type="date" name="proximoPassoData" value={atual.proximoPassoData} readOnly={congelado} onChange={e => alterar(e.target.value ? { proximoPassoData: e.target.value } : { proximoPassoData: '', proximoPassoHora: '' })} /></label>
+      <label>Hora do próximo passo<Input type="time" name="proximoPassoHora" value={atual.proximoPassoHora} readOnly={congelado} disabled={!atual.proximoPassoData} onChange={e => alterar({ proximoPassoHora: e.target.value })} /></label>
+    </div>
+    {avisoRetorno && <p role="note" className="text-sm text-muted-foreground">{avisoRetorno}</p>}
     {atual.tipo === 'sem_interesse' && <p>Sem interesse encerra a negociação e cancela os próximos passos.</p>}
     {(atual.tipo === 'interessado' || atual.tipo === 'retornar_depois') && <p>A empresa segue no seu Funil.</p>}
     </>}

@@ -1,12 +1,12 @@
 export type EventoHistoricoComercial = {
   id: string
-  natureza: 'contato' | 'atividade_sem_ligacao' | 'venda'
+  natureza: 'contato' | 'atividade_sem_ligacao' | 'venda' | 'marcacao_telefone'
   titulo: string
   criadoEm: string
   autor: string | null
   nota: string | null
   resultado?: string
-  proximoPasso?: { descricao: string; data: string | null }
+  proximoPasso?: { descricao: string; data: string | null; hora?: string | null }
   venda?: { centavos: string; data: string }
   empresa?: string
 }

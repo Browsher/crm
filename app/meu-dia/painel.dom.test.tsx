@@ -31,7 +31,7 @@ const a = empresa('a', 'Aurora'), b = empresa('b', 'Boreal')
 const detalhe = { id: 'n-a', empresaId: 'a', nome: 'Aurora', cidade: null, uf: null, cnpj: null, etapa: 'primeiro_contato' as const, empresa: a.empresa!, versao: 3, proximoPasso: 'Ligar', retorno: '2026-11-06', historico: [] }
 let root: ReturnType<typeof createRoot>, host: HTMLDivElement
 beforeEach(() => {
-  vi.mocked(historicoDaAgendaAcao).mockResolvedValue({ ok: true, contatos: [] })
+  vi.mocked(historicoDaAgendaAcao).mockResolvedValue({ ok: true, contatos: [], marcacoes: [] })
   vi.mocked(detalheAcao).mockResolvedValue(detalhe)
 })
 afterEach(async () => {
@@ -69,7 +69,7 @@ function pendente() {
   const promessa = new Promise<Awaited<ReturnType<typeof historicoDaAgendaAcao>>>((resolve, reject) => { resolver = resolve; rejeitar = reject })
   return { promessa, resolver, rejeitar }
 }
-const contatos = (nota: string) => ({ ok: true as const, contatos: [{ id: nota, tipo: 'ligacao', nota, autor: 'Ana', criadoEm: new Date('2026-11-05T12:00:00Z'), proximoPasso: null, proximoPassoData: null }] })
+const contatos = (nota: string) => ({ ok: true as const, contatos: [{ id: nota, tipo: 'ligacao', nota, autor: 'Ana', criadoEm: new Date('2026-11-05T12:00:00Z'), proximoPasso: null, proximoPassoData: null }], marcacoes: [] })
 async function expandir() { await clicar('Expandir todos') }
 
 test('inicia sem seleção, sem histórico e com dois botões iguais por card', async () => {
@@ -648,4 +648,19 @@ test('Atendimento em Dados passa pela guarda de links durante replay pendente', 
   } finally {
     await act(async () => resolver({ ok: false, erro: 'Sem confirmação' }))
   }
+})
+
+test('tentar de novo: rótulo, última tentativa no lugar do passo e data com hora', async () => {
+  const tentar = { ...empresa('t', 'Tentativa'), proximoPasso: null, proximoPassoData: '2026-11-06', origemRetorno: 'tentar_de_novo' as const,
+    ultimaTentativa: { tipo: 'nao_atendeu' as const, em: '2026-11-04T15:00:00.000Z' } }
+  const comHora = { ...empresa('h', 'Com hora'), proximoPassoData: '2026-12-12', proximoPassoHora: '15:00', origemRetorno: 'combinado' as const }
+  await montar([tentar, comHora])
+  const itens = [...host.querySelectorAll('[data-testid=lista-meu-dia] > li')]
+  const linhaTentar = itens.find(li => li.textContent?.includes('Tentativa'))!
+  expect(linhaTentar.textContent).toContain('Tentar de novo')
+  expect(linhaTentar.textContent).toContain('Não atendeu em 04/11')
+  expect(linhaTentar.textContent).not.toContain('Sem próximo passo combinado')
+  const linhaHora = itens.find(li => li.textContent?.includes('Com hora'))!
+  expect(linhaHora.textContent).toContain('12/12 às 15:00')
+  expect(linhaHora.textContent).not.toContain('Tentar de novo')
 })

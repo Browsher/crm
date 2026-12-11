@@ -8,6 +8,15 @@ export function dataCivilSaoPaulo(agora: Date): string {
   return `${parte('year')}-${parte('month')}-${parte('day')}`
 }
 
+// Hora civil de São Paulo, em HH:MM: o retorno de hoje com hora passada fica atrasado.
+export function horaCivilSaoPaulo(agora: Date): string {
+  const partes = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(agora)
+  const parte = (tipo: string) => partes.find(p => p.type === tipo)!.value
+  return `${parte('hour')}:${parte('minute')}`
+}
+
 function civil(data: Date): string {
   return data.toISOString().slice(0, 10)
 }
