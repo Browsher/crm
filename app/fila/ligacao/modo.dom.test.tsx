@@ -6,9 +6,9 @@ import { CHAVE_RODADA, urlLigacao, type EmpresaLigacao, type Rodada } from '@/sr
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import type { Contato } from '@/src/features/contato/historico'
 
-const m = vi.hoisted(() => ({ pagina: vi.fn(), historico: vi.fn(), gravar: vi.fn(), detalhes: vi.fn() }))
+const m = vi.hoisted(() => ({ pagina: vi.fn(), historico: vi.fn(), gravar: vi.fn(), detalhes: vi.fn(), preparar: vi.fn() }))
 vi.mock('./acoes', () => ({ lerPaginaLigacaoAcao: m.pagina, lerHistoricoLigacaoAcao: m.historico }))
-vi.mock('@/src/features/contato/acao', () => ({ registrarContatoAcao: m.gravar, prepararContatoAcao: vi.fn(async () => ({ ok: false })) }))
+vi.mock('@/src/features/contato/acao', () => ({ registrarContatoAcao: m.gravar, prepararContatoAcao: m.preparar }))
 vi.mock('@/app/empresas/busca/detalhe-acao', () => ({ lerDetalhesEmpresaAcao: m.detalhes }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }))
 vi.mock('next/link', () => ({
@@ -42,6 +42,7 @@ beforeEach(() => {
   sessionStorage.clear(); vi.clearAllMocks()
   history.replaceState(null, '', '/')
   m.historico.mockResolvedValue({ ok: true, contatos: [] })
+  m.preparar.mockResolvedValue({ ok: false })
   m.detalhes.mockReturnValue(new Promise(() => {}))
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
@@ -531,4 +532,37 @@ test('sem sessionStorage, Pular continua funcionando', async () => {
     expect(nomeDaVez()).toBe('Empresa B')
     expect(link('Sair')).toBeDefined()
   } finally { espioes.forEach(e => e.mockRestore()) }
+})
+
+test('a leitura que o formulário faz depois de registrar A não trava a empresa seguinte', async () => {
+  paginas({ 1: [empresa('a'), empresa('b'), empresa('c')] }, 3)
+  m.gravar.mockResolvedValue(ok)
+  let preparar!: (r: { ok: false }) => void
+  m.preparar.mockReturnValue(new Promise(r => { preparar = r }))
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(m.preparar).toHaveBeenCalledWith('a')
+  expect(nomeDaVez()).toBe('Empresa B')
+  const pular = botao('Pular esta empresa')!
+  expect(pular.disabled).toBe(false)
+  expect(pular.hasAttribute('aria-describedby')).toBe(false)
+  expect(host.textContent).not.toContain(EXPLICACAO)
+  expect(link('Sair')).toBeDefined()
+  const menu = document.createElement('a')
+  menu.href = '/funil'
+  let barrado: boolean | null = null
+  menu.addEventListener('click', e => { barrado = e.defaultPrevented; e.preventDefault() })
+  document.body.append(menu)
+  try {
+    await clicar(menu)
+    expect(barrado).toBe(false)
+    expect(dialogo()).toBeNull()
+  } finally { menu.remove() }
+  await clicar(pular)
+  expect(nomeDaVez()).toBe('Empresa C')
+  expect(rodada()).toMatchObject({ registradas: ['a'], puladas: ['b'] })
+  await act(async () => preparar({ ok: false }))
+  await esperar()
+  expect(nomeDaVez()).toBe('Empresa C')
 })

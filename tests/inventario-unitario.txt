@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3087
+# Total: 3088
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -405,6 +405,7 @@ app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao devolve erro quando a le
 app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao força disponível e descarta linhas sem id ou versão
 app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao recusa filtro ou página inválidos sem consultar
 app/fila/ligacao/acoes.test.tsx :: sem sessão, nenhuma action lê nada
+app/fila/ligacao/modo.dom.test.tsx :: a leitura que o formulário faz depois de registrar A não trava a empresa seguinte
 app/fila/ligacao/modo.dom.test.tsx :: action recusada ao procurar a próxima também mostra o erro e tentar de novo continua
 app/fila/ligacao/modo.dom.test.tsx :: action recusada na leitura mostra o erro com Tentar novamente, e tentar de novo carrega
 app/fila/ligacao/modo.dom.test.tsx :: ao abrir a página o foco não é tirado do lugar

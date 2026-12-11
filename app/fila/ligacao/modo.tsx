@@ -66,12 +66,15 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const atualId = atual?.id ?? null
   // Comando na sessão sem resposta: em voo ou com a resposta perdida.
   const envioPendente = useSyncExternalStore(assinarContato, () => atualId !== null && pendenteNaSessao(atualId), () => false)
-  // O envio em voo, pelo onPendingChange do formulário; a ref responde na hora para a guarda.
-  const [emVoo, setEmVoo] = useState(false)
-  const emVooAgora = useRef(false)
+  // Empresa do envio em voo, pelo onPendingChange do formulário; a ref responde na hora
+  // para a guarda. É por empresa: depois de gravar A, o formulário ainda relê A com a
+  // rodada já em B, e essa leitura não pode travar B.
+  const [emVoo, setEmVoo] = useState<string | null>(null)
+  const emVooAgora = useRef<string | null>(null)
+  const emVooNaAtual = atualId !== null && emVoo === atualId
   // Empresa cuja última resposta nesta tela foi uma recusa definitiva.
   const [recusada, setRecusada] = useState<string | null>(null)
-  const travado = emVoo || envioPendente && recusada !== atualId
+  const travado = emVooNaAtual || envioPendente && recusada !== atualId
   const idMotivoBloqueio = useId()
 
   function guardar(r: Rodada) {
@@ -137,9 +140,14 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     seguir(registrar(r, empresaId))
   }
 
-  function mudarEnvio(valor: boolean) {
-    emVooAgora.current = valor
-    queueMicrotask(() => setEmVoo(valor))
+  function mudarEnvio(empresaId: string, valor: boolean) {
+    const de = (anterior: string | null) => valor ? empresaId : anterior === empresaId ? null : anterior
+    emVooAgora.current = de(emVooAgora.current)
+    queueMicrotask(() => setEmVoo(de))
+  }
+  const envioEmVooDaAtual = () => {
+    const id = rodadaAgora.current?.atual?.id
+    return id !== undefined && emVooAgora.current === id
   }
 
   function aoFalhar(empresaId: string, motivo: string | undefined) {
@@ -151,7 +159,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   // e segura o Pular, salvo recusa definitiva ou sessão indisponível (nada guardado).
   function aoPular() {
     const r = rodadaAgora.current
-    if (!r?.atual || emVooAgora.current) return
+    if (!r?.atual || envioEmVooDaAtual()) return
     const id = r.atual.id
     if (!descartarRascunhoContato(id) && recusada !== id && !semSessao(id)) return
     setAviso(null)
@@ -180,9 +188,9 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     {atual && <EmpresaFoco key={atual.id} empresa={atual} focarTitulo={focarTitulo}
       historico={historico?.empresaId === atual.id ? historico.contatos : null}
       formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima"
-        onSaved={aoRegistrar} onFailed={aoFalhar} onPendingChange={mudarEnvio} />}
+        onSaved={aoRegistrar} onFailed={aoFalhar} onPendingChange={valor => mudarEnvio(atual.id, valor)} />}
       aoPular={aoPular} pularBloqueado={travado} idMotivoBloqueio={idMotivoBloqueio} />}
-    {rodada && <GuardaSaida empresa={atual} emVoo={emVoo} bloqueada={() => emVooAgora.current} />}
+    {rodada && <GuardaSaida empresa={atual} emVoo={emVooNaAtual} bloqueada={envioEmVooDaAtual} />}
     {situacao.tipo === 'carregando' && <p className={styles.estado}>Carregando empresas…</p>}
     {situacao.tipo === 'erro' && <div className={styles.estado}>
       <Alert variant="danger">{situacao.erro}</Alert>
@@ -222,7 +230,7 @@ function GuardaSaida({ empresa, emVoo, bloqueada }: { empresa: EmpresaLigacao | 
   function descartar() {
     if (bloqueada()) return
     if (id !== null && !descartarRascunhoContato(id)) {
-      setErro('Não foi possível descartar as anotações. Você pode sair mantendo o rascunho.')
+      setErro('Não foi possível descartar as anotações. Você pode fechar mantendo o rascunho.')
       return
     }
     guarda.confirmar()
