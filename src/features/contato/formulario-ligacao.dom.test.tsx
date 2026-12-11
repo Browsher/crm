@@ -219,10 +219,10 @@ test('número digitado em O que fazer no retorno não muda o resultado', async (
   expect(marcado()).toBe('retornar_depois')
 })
 
-test('sem visual ligacao o formulário continua com os seis rótulos de hoje', async () => {
+test('sem visual ligacao o formulário continua com os rótulos de todos os resultados', async () => {
   await act(async () => root.render(<FormularioContato empresaId="p" versao={3} fase="negociacao" rotuloSalvar="Registrar e próxima" />))
   expect(radios().map(r => r.closest('label')!.textContent)).toEqual([
-    'Não liguei', 'Liguei, não falei com ninguém', 'Falei, pediu para ligar em outro momento',
+    'Não liguei', 'Liguei, não falei com ninguém', 'Mandei mensagem no WhatsApp', 'Falei, pediu para ligar em outro momento',
     'Falei, não tem interesse', 'Falei, tem interesse', 'Falei, e ficou combinado o próximo passo',
   ])
   expect(host.textContent).toContain('O que aconteceu na ligação')
@@ -230,4 +230,55 @@ test('sem visual ligacao o formulário continua com os seis rótulos de hoje', a
   expect(host.querySelector('input[name=proximoPasso]')).not.toBeNull()
   await tecla(document.body, '2')
   expect(marcado()).toBeUndefined()
+})
+
+// Fatia 2 na variante ligação: quatro resultados e retorno só com data; número e canal viajam.
+test('rascunho de Mandei mensagem vindo da Prospecção conta como sem resultado', async () => {
+  semear({ tipo: 'mensagem_enviada', canal: 'whatsapp' })
+  await act(async () => root.render(ligacao()))
+  expect(marcado()).toBeUndefined()
+  expect(registrar().disabled).toBe(true)
+  expect(dica(registrar())).toBe('Escolha o que aconteceu')
+})
+
+test('rascunho com hora do retorno não envia a hora, que o modo não mostra', async () => {
+  gravar.mockResolvedValue(OK)
+  semear({ tipo: 'retornar_depois', proximoPasso: 'Ligar de novo', proximoPassoData: '2026-12-20', proximoPassoHora: '15:00' })
+  await act(async () => root.render(ligacao()))
+  expect(host.querySelector('input[type=time]')).toBeNull()
+  await clicar(registrar())
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('proximoPassoData')).toBe('2026-12-20')
+  expect(enviado.get('proximoPassoHora')).toBe('')
+})
+
+test('rascunho de Não atendeu com hora não envia a agenda escondida, mas envia número e canal', async () => {
+  gravar.mockResolvedValue(OK)
+  semear({ tipo: 'nao_atendeu', proximoPasso: 'x', proximoPassoData: '2026-12-20', proximoPassoHora: '15:00', telefone: '31988887777', canal: 'ligacao' })
+  await act(async () => root.render(ligacao()))
+  await clicar(registrar())
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('proximoPassoData')).toBe('')
+  expect(enviado.get('proximoPassoHora')).toBe('')
+  expect(enviado.get('telefone')).toBe('31988887777')
+  expect(enviado.get('canal')).toBe('ligacao')
+})
+
+test('número tocado no modo preenche Número usado e viaja com Não atendeu', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-10T15:00:00Z'))
+  gravar.mockResolvedValue(OK)
+  const comNumero = (marca: number, canal: 'ligacao' | 'whatsapp') => <FormularioContato empresaId="p" versao={3} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima"
+    telefones={['31988887777', '31933334444']} numeroEscolhido={{ telefone: '31933334444', canal, marca }} retornoCombinado={null} />
+  await act(async () => root.render(comNumero(1, 'whatsapp')))
+  const usado = [...host.querySelectorAll('label')].find(l => l.textContent?.startsWith('Número usado'))!
+  expect(usado.querySelector('select')!.value).toBe('31933334444')
+  expect(usado.textContent).toContain('WhatsApp')
+  await clicar(radios()[0])
+  expect(host.textContent).toContain('Sem data, volta no seu Meu dia em 14/12 para tentar de novo.')
+  await clicar(registrar())
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('tipo')).toBe('nao_atendeu')
+  expect(enviado.get('telefone')).toBe('31933334444')
+  expect(enviado.get('canal')).toBe('whatsapp')
 })

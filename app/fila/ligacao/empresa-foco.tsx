@@ -8,10 +8,12 @@ import { DadosEmpresaPainel } from '@/src/components/crm/empresa-dialogo'
 import { PainelSobrepostoCrm } from '@/src/components/crm/painel-lateral'
 import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { LinhaDoTempo } from '@/src/features/contato/linha-do-tempo'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
+import type { CanalContato } from '@/src/lib/atendimento'
 import { dataEmpresa } from '@/src/lib/empresa-visual'
 import type { EmpresaLigacao } from '@/src/lib/modo-ligacao'
-import { linkTelefone, type LinkTelefone } from '@/src/lib/telefone'
+import { linkTelefone, type LinkTelefone, type MotivoRisco } from '@/src/lib/telefone'
+import type { TelefonesLigacao } from './acoes'
 import styles from './ligacao.module.css'
 
 const ORIGENS: Record<string, string> = { google: 'Google', banco: 'Banco', legado: 'Legado' }
@@ -41,6 +43,12 @@ type Props = {
   focarTitulo: boolean
   // null enquanto a leitura não volta; falha de leitura chega como lista vazia.
   historico: Contato[] | null
+  marcacoes: MarcacaoTelefone[]
+  // Os telefones de agora, lidos com o histórico. Até a leitura voltar, valem os da rodada.
+  telefonesAgora: TelefonesLigacao | null
+  // Ligar e WhatsApp, os grandes e os do Outro número, dizem ao formulário o número e o canal.
+  aoUsar: (telefone: string, canal: CanalContato) => void
+  marcacao: { marcar: (telefone: string, motivo: MotivoRisco) => Promise<boolean>; desmarcar: (telefone: string) => Promise<boolean> }
   formulario: ReactNode
   aoPular: () => void
   // Com envio pendente o formulário mostra Confirmar envio anterior, e só depois a rodada anda.
@@ -49,7 +57,7 @@ type Props = {
 }
 
 // Só apresentação. A rodada, o cabeçalho e o aviso de destino ficam em modo.tsx.
-export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPular, pularBloqueado, idMotivoBloqueio }: Props) {
+export function EmpresaFoco({ empresa, focarTitulo, historico, marcacoes, telefonesAgora, aoUsar, marcacao, formulario, aoPular, pularBloqueado, idMotivoBloqueio }: Props) {
   const ids = useId()
   const [outrosAbertos, setOutrosAbertos] = useState(false)
   const [painel, setPainel] = useState<'historico' | 'ficha' | null>(null)
@@ -59,12 +67,17 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPul
   // Cada empresa monta de novo pela chave em modo.tsx; focarTitulo só passa a true em
   // Registrar ou Pular, no mesmo lote que desmonta a empresa anterior.
   useLayoutEffect(() => { if (focarTitulo) titulo.current?.focus() }, [focarTitulo])
-  const numeros = (empresa.telefones ?? []).map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
+  const telefones = telefonesAgora?.lista ?? empresa.telefones ?? []
+  const whatsappConfirmado = telefonesAgora ? telefonesAgora.whatsappConfirmado : empresa.whatsappConfirmado
+  const riscados = telefonesAgora?.riscados ?? []
+  const numeros = telefones.map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
     .filter((n, i, todos) => todos.findIndex(o => o.digitos === n.digitos) === i)
   const principal = numeros[0]
   const local = [empresa.bairro, [empresa.cidade, empresa.uf].filter(Boolean).join('/')].filter(Boolean).join(', ')
   const descricao = [empresa.nichos.join(', '), local].filter(Boolean).join(' · ')
-  const semHistorico = historico !== null && historico.length === 0
+  // Marcações de número também são linhas do histórico, mas não contam como contato.
+  const linhas = historico === null ? null : historico.length + marcacoes.length
+  const semHistorico = linhas === 0
   const verFicha = <Button ref={botaoFicha} type="button" variant="outline" size="lg" onClick={() => setPainel('ficha')}>Ver ficha</Button>
 
   return <>
@@ -78,19 +91,22 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPul
             ? <>
               <p className={styles.rotuloTelefone}>{empresa.contatoNome ? `Falar com ${empresa.contatoNome}` : 'Telefone principal'}</p>
               <p className={styles.numero}>{principal.texto}</p>
-              <Button asChild size="lg" className={styles.ligar}><a href={principal.tel}>Ligar</a></Button>
+              <Button asChild size="lg" className={styles.ligar}><a href={principal.tel} onClick={() => aoUsar(principal.digitos, 'ligacao')}>Ligar</a></Button>
               <div className={styles.acoesMenores}>
-                <Button asChild variant="outline" size="lg"><a href={principal.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a></Button>
+                <Button asChild variant="outline" size="lg"><a href={principal.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => aoUsar(principal.digitos, 'whatsapp')}>WhatsApp</a></Button>
                 {numeros.length > 1 && <Button type="button" variant="outline" size="lg" aria-expanded={outrosAbertos} aria-controls={ids + '-outros'} onClick={() => setOutrosAbertos(!outrosAbertos)}>Outro número ({numeros.length - 1})</Button>}
                 {verFicha}
               </div>
               {outrosAbertos && <div id={ids + '-outros'} className={styles.outros}>
-                <TelefonesEmpresa telefones={empresa.telefones ?? []} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} variante="completa" />
+                <TelefonesEmpresa telefones={telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={whatsappConfirmado} variante="completa"
+                  riscados={riscados} tentativasPorNumero={telefonesAgora?.tentativasPorNumero} aoUsar={aoUsar} marcacao={marcacao} />
               </div>}
             </>
             : <>
               {empresa.contatoNome && <p className={styles.rotuloTelefone}>Falar com {empresa.contatoNome}</p>}
-              <p className={styles.semTelefone}>Sem telefone cadastrado</p>
+              {riscados.length > 0
+                ? <TelefonesEmpresa telefones={[]} variante="completa" riscados={riscados} marcacao={marcacao} />
+                : <p className={styles.semTelefone}>Sem telefone cadastrado</p>}
               <div className={styles.acoesMenores}>{verFicha}</div>
             </>}
         </div>
@@ -110,9 +126,9 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPul
           <div><dt>Porte</dt><dd>{(empresa.porte && PORTES[empresa.porte]) || 'Não informado'}</dd></div>
           <div><dt>Abertura</dt><dd>{empresa.abertura?.slice(0, 4) || 'Não informado'}</dd></div>
         </dl>
-        <Button ref={botaoHistorico} type="button" variant="outline" size="lg" disabled={!historico?.length}
+        <Button ref={botaoHistorico} type="button" variant="outline" size="lg" disabled={!linhas}
           aria-describedby={semHistorico ? ids + '-sem-historico' : undefined} onClick={() => setPainel('historico')}>
-          {historico?.length ? `Ver histórico (${historico.length})` : 'Ver histórico'}
+          {linhas ? `Ver histórico (${linhas})` : 'Ver histórico'}
         </Button>
         {semHistorico && <p id={ids + '-sem-historico'} className={styles.semHistorico}>Nenhum contato registrado ainda</p>}
       </section>
@@ -120,7 +136,7 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, formulario, aoPul
     {painel === 'historico' && historico && <Dialog open>
       <PainelSobrepostoCrm titulo="Histórico" descricao={empresa.nome} aoFechar={() => setPainel(null)}
         onCloseAutoFocus={evento => { evento.preventDefault(); botaoHistorico.current?.focus({ preventScroll: true }) }}>
-        <LinhaDoTempo contatos={historico} />
+        <LinhaDoTempo contatos={historico} marcacoes={marcacoes} />
       </PainelSobrepostoCrm>
     </Dialog>}
     {painel === 'ficha' && <DadosEmpresaPainel referencia={{ tipo: 'cadastro', empresaId: empresa.id }}

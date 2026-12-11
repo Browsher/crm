@@ -6,10 +6,11 @@ import { CHAVE_RODADA, urlLigacao, type EmpresaLigacao, type Rodada } from '@/sr
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import type { Contato } from '@/src/features/contato/historico'
 
-const m = vi.hoisted(() => ({ pagina: vi.fn(), historico: vi.fn(), gravar: vi.fn(), detalhes: vi.fn(), preparar: vi.fn() }))
+const m = vi.hoisted(() => ({ pagina: vi.fn(), historico: vi.fn(), gravar: vi.fn(), detalhes: vi.fn(), preparar: vi.fn(), marcar: vi.fn(), desmarcar: vi.fn() }))
 vi.mock('./acoes', () => ({ lerPaginaLigacaoAcao: m.pagina, lerHistoricoLigacaoAcao: m.historico }))
 vi.mock('@/src/features/contato/acao', () => ({ registrarContatoAcao: m.gravar, prepararContatoAcao: m.preparar }))
 vi.mock('@/app/empresas/busca/detalhe-acao', () => ({ lerDetalhesEmpresaAcao: m.detalhes }))
+vi.mock('@/src/features/telefones/acao', () => ({ marcarTelefoneAcao: m.marcar, desmarcarTelefoneAcao: m.desmarcar }))
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }))
 vi.mock('next/link', () => ({
   default: ({ prefetch, scroll, replace, onNavigate, ...props }: ComponentProps<'a'> & { prefetch?: boolean; scroll?: boolean; replace?: boolean; onNavigate?: unknown }) => {
@@ -565,4 +566,97 @@ test('a leitura que o formulário faz depois de registrar A não trava a empresa
   await act(async () => preparar({ ok: false }))
   await esperar()
   expect(nomeDaVez()).toBe('Empresa C')
+})
+
+// Fatia 2 no modo: o número tocado vai no contato, e o Outro número mostra riscados e tentativas.
+const OK_REGISTRO = { ok: true, erro: null, repetida: false, leituraDestino: { ok: true, destino: { tipo: 'permanecer' } } }
+// O link tel: ou wa.me não navega no teste: o clique só precisa chegar ao React.
+function semNavegar() {
+  const parar = (e: Event) => e.preventDefault()
+  document.addEventListener('click', parar, true)
+  return () => document.removeEventListener('click', parar, true)
+}
+const enviado = () => m.gravar.mock.calls[0][1] as FormData
+const numeroUsado = () => [...host.querySelectorAll('label')].find(l => l.textContent?.startsWith('Número usado'))?.querySelector('select')
+
+test('Ligar da tela grava o número e o canal ligação no Não atendeu', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  m.gravar.mockResolvedValue(OK_REGISTRO)
+  await montar()
+  const soltar = semNavegar()
+  await clicar(host.querySelector<HTMLAnchorElement>('a[href^="tel:+55"]')!)
+  soltar()
+  expect(numeroUsado()!.value).toBe('31988887777')
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(enviado().get('tipo')).toBe('nao_atendeu')
+  expect(enviado().get('telefone')).toBe('31988887777')
+  expect(enviado().get('canal')).toBe('ligacao')
+})
+
+test('WhatsApp da tela grava o canal WhatsApp', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  m.gravar.mockResolvedValue(OK_REGISTRO)
+  await montar()
+  const soltar = semNavegar()
+  await clicar(link('WhatsApp')!)
+  soltar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(enviado().get('telefone')).toBe('31988887777')
+  expect(enviado().get('canal')).toBe('whatsapp')
+})
+
+test('o número escolhido numa empresa não passa para a seguinte', async () => {
+  paginas({ 1: [empresa('a'), empresa('b', { telefones: ['31977776666'] })] }, 2)
+  m.gravar.mockResolvedValue(OK_REGISTRO)
+  await montar()
+  const soltar = semNavegar()
+  await clicar(host.querySelector<HTMLAnchorElement>('a[href^="tel:+55"]')!)
+  soltar()
+  await clicar(botao('Pular esta empresa')!)
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(numeroUsado()!.value).toBe('')
+})
+
+const TELEFONES_AGORA = {
+  lista: ['31988887777', '31933334444'],
+  riscados: [{ numero: '31911112222', motivo: 'nao_existe', por: 'Ana', em: '2026-12-09T12:00:00Z' }],
+  tentativasPorNumero: { '31933334444': { semResposta: 2, ultimaEm: '2026-12-09', falouEm: null } },
+  whatsappConfirmado: null, retornoCombinado: null,
+}
+
+test('Outro número mostra a situação por número e os riscados, e o Ligar dele vai no contato', async () => {
+  paginas({ 1: [empresa('a', { telefones: ['31988887777', '31933334444', '31911112222'] })] }, 1)
+  m.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [], telefones: TELEFONES_AGORA })
+  m.gravar.mockResolvedValue(OK_REGISTRO)
+  await montar()
+  // A lista de agora já vem sem o riscado: Outro número conta só o que se pode ligar.
+  await clicar(botao('Outro número (1)')!)
+  expect(host.textContent).toContain('2× sem resposta · última 09/12')
+  expect(host.textContent).toContain('Não existe · Ana')
+  const soltar = semNavegar()
+  await clicar(host.querySelector<HTMLAnchorElement>('a[aria-label="Ligar para (31) 93333-4444"]')!)
+  soltar()
+  expect(numeroUsado()!.value).toBe('31933334444')
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(enviado().get('telefone')).toBe('31933334444')
+  expect(enviado().get('canal')).toBe('ligacao')
+})
+
+test('marcar um número no Outro número relê os telefones e tira o riscado do Ligar', async () => {
+  paginas({ 1: [empresa('a', { telefones: ['31988887777', '31933334444'] })] }, 1)
+  m.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [], telefones: { ...TELEFONES_AGORA, riscados: [] } })
+  m.marcar.mockResolvedValue({ ok: true, alterada: true })
+  await montar()
+  await clicar(botao('Outro número (1)')!)
+  m.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [], telefones: { ...TELEFONES_AGORA, lista: ['31933334444'],
+    riscados: [{ numero: '31988887777', motivo: 'outra_empresa', por: 'Eu', em: '2026-12-10T12:00:00Z' }] } })
+  await clicar(host.querySelector<HTMLButtonElement>('button[aria-label="Marcar número (31) 98888-7777"]')!)
+  await clicar(botao('É de outra empresa')!)
+  expect(m.marcar).toHaveBeenCalledWith('a', '31988887777', 'outra_empresa')
+  expect(m.historico).toHaveBeenCalledTimes(2)
+  expect(host.querySelector<HTMLAnchorElement>('a[href^="tel:+55"]')!.getAttribute('href')).toBe('tel:+5531933334444')
+  expect(host.textContent).not.toContain('Outro número')
 })

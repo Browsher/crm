@@ -9,12 +9,14 @@ import { ConfirmacaoPainelCrm } from '@/src/components/crm/confirmacao-painel'
 import { useGuardaPainelEdicao } from '@/src/components/crm/guarda-painel-edicao'
 import { useTemaCrm } from '@/src/components/crm/tema'
 import { FormularioContato, type ConfirmacaoContato } from '@/src/features/contato/formulario'
-import type { Contato } from '@/src/features/contato/historico'
+import type { Contato, MarcacaoTelefone } from '@/src/features/contato/historico'
+import { desmarcarTelefoneAcao, marcarTelefoneAcao } from '@/src/features/telefones/acao'
+import type { CanalContato } from '@/src/lib/atendimento'
 import { contatoPendente, decodificarSessaoContato, descartarRascunhoContato, lerSessaoContato, rascunhoAlterado } from '@/src/features/contato/rascunho'
 import { comAtual, escolherProxima, gravarRodada, lerRodada, marcarSemTelefone, novaRodada, progresso, pular, recomecarComPuladas, registrar, urlLigacao, type EmpresaLigacao, type Rodada } from '@/src/lib/modo-ligacao'
 import { urlPessoal, type FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import { avisoDoDestino, type AvisoDestino } from '../localizar/proxima'
-import { lerHistoricoLigacaoAcao, lerPaginaLigacaoAcao } from './acoes'
+import { lerHistoricoLigacaoAcao, lerPaginaLigacaoAcao, type TelefonesLigacao } from './acoes'
 import { CabecalhoLigacao, EmpresaFoco } from './empresa-foco'
 import { FimDaRodada } from './fim'
 import styles from './ligacao.module.css'
@@ -55,7 +57,12 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const [rodada, setRodada] = useState<Rodada | null>(null)
   const [situacao, setSituacao] = useState<Situacao>({ tipo: 'carregando' })
   const [aviso, setAviso] = useState<AvisoDestino | null>(null)
-  const [historico, setHistorico] = useState<{ empresaId: string; contatos: Contato[] } | null>(null)
+  const [historico, setHistorico] = useState<{ empresaId: string; contatos: Contato[]; marcacoes: MarcacaoTelefone[]; telefones: TelefonesLigacao | null } | null>(null)
+  // Marcar ou desfazer um número pede a mesma leitura de novo, sem esconder a que já está na tela.
+  const [releitura, setReleitura] = useState(0)
+  // O último Ligar ou WhatsApp tocado, como o aoUsar da Localizar: cada toque é uma marca nova.
+  const [numeroEscolhido, setNumeroEscolhido] = useState<{ empresaId: string; telefone: string; canal: CanalContato; marca: number } | null>(null)
+  const marcas = useRef(0)
   const [focarTitulo, setFocarTitulo] = useState(false)
   // Cada procura ganha um número; resposta de uma procura antiga (StrictMode, clique novo) é descartada.
   const geracao = useRef(0)
@@ -126,11 +133,27 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     if (!atualId) return
     let ativo = true
     lerHistoricoLigacaoAcao(atualId).then(
-      r => { if (ativo) setHistorico({ empresaId: atualId, contatos: r.ok ? r.contatos : [] }) },
-      () => { if (ativo) setHistorico({ empresaId: atualId, contatos: [] }) },
+      r => { if (ativo) setHistorico({ empresaId: atualId, contatos: r.ok ? r.contatos : [], marcacoes: r.ok ? r.marcacoes ?? [] : [], telefones: r.ok ? r.telefones ?? null : null }) },
+      () => { if (ativo) setHistorico({ empresaId: atualId, contatos: [], marcacoes: [], telefones: null }) },
     )
     return () => { ativo = false }
-  }, [atualId])
+  }, [atualId, releitura])
+
+  function usarNumero(empresaId: string, telefone: string, canal: CanalContato) {
+    setNumeroEscolhido({ empresaId, telefone, canal, marca: ++marcas.current })
+  }
+  const marcacao = (empresaId: string) => ({
+    marcar: async (telefone: string, motivo: Parameters<typeof marcarTelefoneAcao>[2]) => {
+      const r = await marcarTelefoneAcao(empresaId, telefone, motivo)
+      if (r.ok) setReleitura(n => n + 1)
+      return r.ok
+    },
+    desmarcar: async (telefone: string) => {
+      const r = await desmarcarTelefoneAcao(empresaId, telefone)
+      if (r.ok) setReleitura(n => n + 1)
+      return r.ok
+    },
+  })
 
   function aoRegistrar(empresaId: string, confirmacao: ConfirmacaoContato) {
     const r = rodadaAgora.current
@@ -173,6 +196,7 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     seguir(recomecarComPuladas(r))
   }
 
+  const lido = atual && historico?.empresaId === atual.id ? historico : null
   const hrefSair = urlPessoal(daLocalizar)
   const { feitas, total } = rodada ? progresso(rodada) : { feitas: 0, total: 0 }
   const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={hrefSair}
@@ -186,9 +210,12 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
       {aviso && <>{aviso.texto}<BotaoLink href={aviso.href} variant="outline" size="sm">Abrir</BotaoLink></>}
     </p>
     {atual && <EmpresaFoco key={atual.id} empresa={atual} focarTitulo={focarTitulo}
-      historico={historico?.empresaId === atual.id ? historico.contatos : null}
+      historico={lido ? lido.contatos : null} marcacoes={lido?.marcacoes ?? []} telefonesAgora={lido?.telefones ?? null}
+      aoUsar={(telefone, canal) => usarNumero(atual.id, telefone, canal)} marcacao={marcacao(atual.id)}
       formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima"
-        onSaved={aoRegistrar} onFailed={aoFalhar} onPendingChange={valor => mudarEnvio(atual.id, valor)} />}
+        onSaved={aoRegistrar} onFailed={aoFalhar} onPendingChange={valor => mudarEnvio(atual.id, valor)}
+        telefones={lido?.telefones?.lista ?? atual.telefones ?? []} retornoCombinado={lido?.telefones?.retornoCombinado ?? null}
+        numeroEscolhido={numeroEscolhido?.empresaId === atual.id ? numeroEscolhido : null} />}
       aoPular={aoPular} pularBloqueado={travado} idMotivoBloqueio={idMotivoBloqueio} />}
     {rodada && <GuardaSaida empresa={atual} emVoo={emVooNaAtual} bloqueada={envioEmVooDaAtual} />}
     {situacao.tipo === 'carregando' && <p className={styles.estado}>Carregando empresas…</p>}

@@ -27,12 +27,14 @@ type Props = {
   idBase: string
 }
 
-// O rascunho é o mesmo da Prospecção (seis resultados, agenda em todos). Aqui só vale o
+// O rascunho é o mesmo da Prospecção (todos os resultados, agenda com hora). Aqui só vale o
 // que a variante mostra: resultado fora dos quatro é "sem resultado", e agenda escondida não viaja.
+// O retorno do modo é só com data, então a hora nunca viaja. Número e canal viajam.
 export function rascunhoDaLigacao(r: RascunhoContato): RascunhoContato {
-  if (!RESULTADOS.some(x => x.tipo === r.tipo)) return { ...r, tipo: '' }
-  if (r.tipo === 'nao_atendeu' || r.tipo === 'sem_interesse') return { ...r, proximoPasso: '', proximoPassoData: '' }
-  return r
+  const semHora = { ...r, proximoPassoHora: '' }
+  if (!RESULTADOS.some(x => x.tipo === r.tipo)) return { ...semHora, tipo: '' }
+  if (r.tipo === 'nao_atendeu' || r.tipo === 'sem_interesse') return { ...semHora, proximoPasso: '', proximoPassoData: '' }
+  return semHora
 }
 
 // Teclas 1 a 4 valem fora de campos de texto: dentro deles o número é texto. Radio e checkbox aceitam.

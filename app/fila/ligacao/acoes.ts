@@ -1,7 +1,10 @@
 'use server'
 import { exigir } from '@/src/server/autenticacao/guarda'
 import { lerEmpresasPessoais } from '@/src/server/prospeccao-pessoal'
-import { lerHistorico, type Contato } from '@/src/features/contato/historico'
+import { lerAtendimento } from '@/src/server/atendimento/consulta'
+import { lerHistorico, type Contato, type MarcacaoTelefone } from '@/src/features/contato/historico'
+import type { ResumoEmpresa } from '@/src/lib/empresa-visual'
+import type { TelefoneRiscado, TentativasNumero } from '@/src/lib/telefone'
 import { lerFiltrosPessoais, type FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
 import type { EmpresaLigacao } from '@/src/lib/modo-ligacao'
 
@@ -24,11 +27,29 @@ export async function lerPaginaLigacaoAcao(filtros: FiltrosPessoais, pagina: num
   }
 }
 
-export async function lerHistoricoLigacaoAcao(empresaId: string): Promise<{ ok: true; contatos: Contato[] } | { ok: false }> {
+// Telefones de agora, lidos junto do histórico: a rodada guarda a lista de quando a empresa
+// entrou, e um número riscado depois (aqui ou em outra tela) não pode continuar no Ligar.
+export type TelefonesLigacao = {
+  lista: string[]; riscados: TelefoneRiscado[]; tentativasPorNumero: Record<string, TentativasNumero>
+  whatsappConfirmado: string | null; retornoCombinado: ResumoEmpresa['retornoCombinado'] | null
+}
+export type HistoricoLigacao = { ok: true; contatos: Contato[]; marcacoes: MarcacaoTelefone[]; telefones: TelefonesLigacao | null } | { ok: false }
+
+async function lerTelefones(usuarioId: string, empresaId: string): Promise<TelefonesLigacao | null> {
+  try {
+    const r = await lerAtendimento(usuarioId, empresaId)
+    if (!r.ok) return null
+    const e = r.empresa
+    return { lista: e.telefones ?? [], riscados: e.telefonesRiscados ?? [], tentativasPorNumero: e.telefonesTentativas ?? {},
+      whatsappConfirmado: e.whatsappConfirmado ?? null, retornoCombinado: e.retornoCombinado ?? null }
+  } catch { return null }
+}
+
+export async function lerHistoricoLigacaoAcao(empresaId: string): Promise<HistoricoLigacao> {
   const eu = await exigir('vendedor')
   if (typeof empresaId !== 'string' || !UUID.test(empresaId)) return { ok: false }
   try {
-    const r = await lerHistorico(eu.usuarioId, empresaId)
-    return r.ok ? { ok: true, contatos: r.contatos } : { ok: false }
+    const [r, telefones] = await Promise.all([lerHistorico(eu.usuarioId, empresaId), lerTelefones(eu.usuarioId, empresaId)])
+    return r.ok ? { ok: true, contatos: r.contatos, marcacoes: r.marcacoes, telefones } : { ok: false }
   } catch { return { ok: false } }
 }
