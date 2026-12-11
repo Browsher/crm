@@ -6,18 +6,19 @@ function idDe(n: number): string {
 }
 
 // Um vendedor só para o modo ligação: a rodada dele não divide empresas com outros cenários.
+// Ids na faixa 128xx: a 127xx é da fatia 2 (dados-tentativas.ts).
 // Na prospecção, pelo Google, todas no nicho Restaurantes, nesta ordem de entrada (mais recente
 // primeiro): A (a contatar, 2 telefones), B (a contatar, sem telefone), C (a contatar),
 // D (em atendimento, nunca entra no modo).
 export const MODO_LIGACAO_EMAIL = 'modoligacaoe2e@teste.local'
 export const NICHO_MODO_LIGACAO = 'Restaurantes'
 export const MODO_LIGACAO = {
-  a: { id: idDe(12701), nome: 'Modo Ligação A' },
-  b: { id: idDe(12702), nome: 'Modo Ligação B' },
-  c: { id: idDe(12703), nome: 'Modo Ligação C' },
-  d: { id: idDe(12704), nome: 'Modo Ligação D' },
+  a: { id: idDe(12801), nome: 'Modo Ligação A' },
+  b: { id: idDe(12802), nome: 'Modo Ligação B' },
+  c: { id: idDe(12803), nome: 'Modo Ligação C' },
+  d: { id: idDe(12804), nome: 'Modo Ligação D' },
 }
-const PLANEJAMENTO = idDe(12710)
+const PLANEJAMENTO = idDe(12810)
 
 export async function prepararModoLigacao(banco: BancoDeTeste) {
   const eu = await criarUsuarioComSenha(banco, 'vendedor', 'modoligacaoe2e', 'Senha-e2e-2026', { pendente: false })
