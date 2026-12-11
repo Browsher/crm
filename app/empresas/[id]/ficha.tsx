@@ -58,8 +58,8 @@ export function ConteudoFicha({ ficha, abaInicial, origemHistorico, lateral = fa
         {empresa.grupos.length ? <ul className={styles.grupos}>{empresa.grupos.map(g => <li key={g.id}><span>{g.nome}</span><Badge variant={g.ativo ? 'success' : 'outline'}>{g.ativo ? 'Ativo' : 'Desativado'}</Badge></li>)}</ul> : <p>Nenhum grupo vinculado.</p>}
       </CardContent></Card>
     </div>} historico={<div className={lateral ? styles.detalhesLateral : undefined}><HistoricoGoogleEmpresa coletas={coletas} enderecoColeta={enderecoColeta} />{empresa.arquivo && <Card><CardHeader><CardTitle>Arquivamento e negociações</CardTitle></CardHeader><CardContent><p>Arquivada em {horario.format(new Date(empresa.arquivo.arquivadaEm))}.</p><ul>{empresa.arquivo.negociacoes.map(n => <li key={n.id}>{rotuloSituacao(n.etapa as 'primeiro_contato' | 'em_negociacao' | 'proposta_enviada')} · {n.vendedor ?? 'Autor preservado'} · {n.encerramento === 'arquivamento_legado' ? 'Encerrada por arquivamento da base antiga' : n.encerramento}{n.encerradaEm ? ` em ${horario.format(new Date(n.encerradaEm))}` : ''}</li>)}</ul></CardContent></Card>}<Card><CardHeader><CardTitle>Histórico de atendimentos</CardTitle></CardHeader><CardContent>
-      {!historico.ok ? <Alert variant="danger">Não foi possível carregar o histórico. Atualize a página para tentar novamente.</Alert> : !historico.contatos.length ? <p>Nenhum atendimento registrado.</p> :
-        <LinhaDoTempo contatos={historico.contatos} />}
+      {!historico.ok ? <Alert variant="danger">Não foi possível carregar o histórico. Atualize a página para tentar novamente.</Alert> : !historico.contatos.length && !historico.marcacoes.length ? <p>Nenhum atendimento registrado.</p> :
+        <LinhaDoTempo contatos={historico.contatos} marcacoes={historico.marcacoes} />}
     </CardContent></Card></div>} /></div>
   </>
 }

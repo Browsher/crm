@@ -77,7 +77,7 @@ export async function ConteudoFicha({ params, searchParams, interceptada = false
 
   const fundo = cliente && !interceptada ? <PaginaCarteira searchParams={Promise.resolve(doMeuDia ? {} : query)} /> : null
   return <Ficha usuarioId={eu.usuarioId} empresa={empresa} cliente={cliente} interceptada={interceptada}
-    contatos={historico.ok ? historico.contatos : []} erroHistorico={!historico.ok} voltarPara={voltarPara} rotuloVoltar={rotuloVoltar}
+    contatos={historico.ok ? historico.contatos : []} marcacoes={historico.ok ? historico.marcacoes : []} erroHistorico={!historico.ok} voltarPara={voltarPara} rotuloVoltar={rotuloVoltar}
     cadastrais={cadastrais} fundo={fundo} vendaRegistrada={query.venda === 'registrada'}
     visita={<RegistrarVisita empresaId={empresa.id} />} />
 }

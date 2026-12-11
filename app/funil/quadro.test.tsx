@@ -10,3 +10,9 @@ test('quadro mostra três etapas e cards essenciais sem busca nem telefone',()=>
   for(const texto of ['Primeiro contato','Em negociação','Proposta enviada','Aurora','São Paulo','Enviar a proposta','Retorno em 05/11/2026'])expect(html).toContain(texto)
   expect(html).not.toContain('<input');expect(html).not.toContain('Telefone');expect(html).not.toContain('Venda concluída')
 })
+
+test('retorno com hora mostra a hora no card',()=>{
+  const empresa={...detalhesSnapshot({razao_social:'Aurora'},{tipo:'cadastro',empresaId:'e'}),id:'e',versao:1,situacao:'primeiro_contato' as const,negociacaoId:'a'}
+  const html=renderToStaticMarkup(<Quadro usuarioId="teste" linhas={[{id:'a',empresaId:'e',nome:'Aurora',cidade:null,etapa:'primeiro_contato',versao:1,empresa,proximoPasso:'Ligar',retorno:'2026-11-05',retornoHora:'15:00'}]} />)
+  expect(html).toContain('Retorno em 05/11/2026 às 15:00')
+})

@@ -40,7 +40,7 @@ test.each(['disponivel', 'origem_inativa', 'pendente'])('arquivo mantém perten�
   const historia = await lerHistorico(eu, empresa)
   expect(historia.ok && historia.contatos.map(c => c.nota)).toContain('História própria')
   expect(await lerAtendimento(outro, empresa)).toEqual({ ok: false, motivo: 'sem_permissao' })
-  expect(await lerHistorico(outro, empresa)).toEqual({ ok: true, contatos: [] })
+  expect(await lerHistorico(outro, empresa)).toEqual({ ok: true, contatos: [], marcacoes: [] })
   expect((await consultar({ disponibilidade: 'sem_interesse', cnpj: String(seq).padStart(14, '0') }, outro)).total).toBe(0)
   expect(await retomarAtendimento(eu, await comando())).toMatchObject(tipo === 'disponivel' ? { ok: true } : { ok: false, motivo: 'desatualizada' })
 })

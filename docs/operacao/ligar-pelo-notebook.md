@@ -57,3 +57,24 @@ O vendedor não fica sem ligar:
 
 Depois do contato, o resultado se registra no CRM como sempre, pelo painel de
 atendimento.
+
+## Número usado, riscado e "tentar de novo"
+
+Desde a fatia 2 (spec `docs/superpowers/specs/2026-12-10-tentativas-design.md`):
+
+- **Número usado.** Clicar em **Ligar** ou **WhatsApp** no painel de
+  atendimento preenche o campo "Número usado" do formulário com aquele número e
+  o canal (`· ligação` ou `· WhatsApp`). Dá para trocar à mão ou deixar em "Não
+  informar". O histórico mostra o número em cada tentativa.
+- **Mandei mensagem no WhatsApp** é um resultado próprio. Use quando mandou
+  mensagem e ainda não teve resposta.
+- **Riscar um número.** "Marcar número" oferece "Não existe" e "É de outra
+  empresa". O número riscado vai para o fim da lista, sem Ligar, WhatsApp e
+  Copiar, e fica riscado para todos os vendedores. "Desfazer" devolve. O
+  histórico registra quem riscou e quem desfez.
+- **Tentar de novo.** "Liguei, não falei com ninguém" sem data volta sozinho no
+  Meu dia em 2 dias úteis; "Mandei mensagem" volta em 1. Se já havia um retorno
+  combinado, ele continua valendo, e o formulário avisa. Feriados ainda contam
+  como dia útil.
+- **Hora do retorno.** O próximo passo aceita hora. No Meu dia, o retorno de
+  hoje com hora já passada aparece como atrasado.

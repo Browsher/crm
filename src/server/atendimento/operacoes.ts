@@ -26,7 +26,8 @@ export function iniciarAtendimento(usuarioId: string, comando: ComandoEmpresa): 
 export function registrarContatoDireto(usuarioId: string, comando: ComandoEmpresa, entrada: EntradaContato): Promise<ResultadoAtendimento> {
   // Data segue como texto na fronteira SQL para a RPC devolver recusa de negócio,
   // inclusive quando chamada sem a validação de formulário.
-  return executar(usuarioId, comando, 'SELECT contato_registrar_direto($1,$2,$3,$4,$5,$6,$7) AS resultado', [entrada.tipo, entrada.nota, entrada.proximoPasso, entrada.proximoPassoData])
+  // Assinatura de 10 argumentos (0065): número usado, canal e hora. A de 7 fica para o código antigo no ar.
+  return executar(usuarioId, comando, 'SELECT contato_registrar_direto($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) AS resultado', [entrada.tipo, entrada.nota, entrada.proximoPasso, entrada.proximoPassoData, entrada.proximoPassoHora ?? null, entrada.telefone ?? null, entrada.canal ?? null])
 }
 export function arquivarSemInteresse(usuarioId: string, comando: ComandoEmpresa, negociacaoId: string | null): Promise<ResultadoAtendimento> {
   if (negociacaoId !== null && !UUID.test(negociacaoId)) return Promise.resolve({ ok: false, motivo: 'dados_invalidos' })
