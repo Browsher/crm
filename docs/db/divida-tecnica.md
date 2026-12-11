@@ -1534,10 +1534,8 @@ junto com unificar as telas de registro.
 - **Fatia 4, telas e nomes coerentes:** uma tela de registro e um nome por
   empresa entre as telas, a descrição da atividade no lugar de "Não informado",
   e Funil e Carteira sem resultado pré-marcado (acima).
-- **Fatia 5, modo ligação:** uma tela que mostra uma empresa por vez, sobre o
-  componente Telefones da empresa. Resolve também "Registrar e próxima" nos
-  pontos de entrada que ficaram só com "Registrar" (`AtendimentoNaLista` e
-  `busca-dialogo.tsx`).
+
+A fatia 5, modo ligação, foi feita: ver "Fatia modo ligação" abaixo.
 
 ### Verificado à mão
 
@@ -1582,6 +1580,70 @@ Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
 | Riscar "Não existe" e "É de outra empresa", depois Desfazer; o histórico mostra os dois | notebook | a fazer | |
 | Primeiro dia depois da publicação: o Meu dia traz as tentativas antigas como "Tentar de novo", a maioria atrasada | notebook | a fazer | |
 | Aviso do formulário: sem data, "volta no seu Meu dia em …"; com retorno combinado, "Seu retorno de … continua marcado." | notebook | a fazer | |
+
+## Fatia modo ligação: o que ficou de fora e verificação à mão
+
+Spec: `docs/superpowers/specs/2026-12-10-modo-ligacao-design.md`. O E2E
+(`tests/e2e/modo-ligacao.spec.ts`) prova a entrada pela Localizar com os
+filtros, Não atendeu e a próxima, a empresa sem telefone pulada sozinha, o
+aviso de Funil depois de Tem interesse, Pular, o fim da rodada com Recomeçar
+com as puladas, e que a empresa registrada não volta ao começar de novo. Ele
+não prova o que acontece fora do navegador, quando o Ligar chega ao aparelho.
+
+### O que ficou de fora
+
+- **Não atendeu no modo, depois da fatia 2:** registrar Não atendeu tira a
+  empresa de A contatar, como antes: ela fica "Em atendimento" com o
+  vendedor e não volta ao modo ligação, nem ao começar de novo com os mesmos
+  filtros. Sem data marcada, ela volta sozinha no Meu dia do vendedor como
+  "tentar de novo", 2 dias úteis depois ([0065](0065.md), "Tentar de
+  novo"). O número tocado em Ligar, WhatsApp ou Outro número vai junto no
+  contato e conta nas tentativas daquele número.
+- **"Mandei mensagem no WhatsApp" e a hora do retorno, da fatia 2, ficam fora
+  do modo** (decisão de 10/12/2026): o modo mantém os quatro resultados e o
+  retorno só com data. Quem precisar deles registra pelo painel de
+  atendimento da Localizar. Gatilho: o vendedor pedir para registrar
+  mensagem ou hora sem sair do modo.
+- **Número riscado no modo, com um só número sobrando:** os riscados aparecem
+  em Outro número, que só existe com mais de um número para ligar. Riscado o
+  principal e sobrando um, o riscado some da tela do modo; o Desfazer fica no
+  painel de atendimento da Localizar. Com todos riscados, o modo mostra os
+  riscados com Desfazer no lugar de "Sem telefone cadastrado". Gatilho: um
+  vendedor riscar por engano no modo e não achar como desfazer.
+- **Contadores do dia** ("Hoje: 14 ligações, 4 conversas", do mockup): pedem
+  leitura nova no banco e não mudam a discagem. O cabeçalho mostra o progresso
+  da rodada.
+- **Contagem de sem telefone no painel de início:** o painel diz quantas
+  empresas A contatar entram, com e sem telefone. As sem telefone só aparecem
+  contadas no progresso e no fim da rodada.
+- **"Continuar de onde parei"**, do mockup: registrar tira a empresa de A
+  contatar, então começar de novo com os mesmos filtros já continua de onde
+  parou. Só as puladas voltam.
+- **Depois de muitas puladas, cada passo relê a lista desde a página 1:** a
+  rodada não guarda o ponto da lista, porque registrar tira a empresa do filtro
+  e as páginas mudam. São uma leitura a mais a cada 20 empresas puladas, a cada
+  Registrar ou Pular. Gatilho: uma rodada com centenas de puladas ficar lenta
+  entre uma empresa e outra.
+- **A lista de bairros do painel não segue o nicho escolhido no painel:** os
+  bairros vêm da leitura da Localizar, com o nicho de lá. Trocar o nicho no
+  painel zera o bairro, mas a lista continua a do nicho da Localizar.
+- **"Registrar e próxima" do painel de atendimento, de `AtendimentoNaLista` e
+  de `busca-dialogo.tsx`:** a dívida da ligação rápida dizia que o modo
+  resolveria esses pontos de entrada. As empresas deles entram no modo pela
+  Localizar com o filtro de origem, e os painéis ficaram como estão.
+
+### Verificado à mão
+
+Rodar na prévia da Vercel com a conta de um vendedor, a partir da tela de foco
+(`/fila/ligacao`). Ligar pareado segue `docs/operacao/ligar-pelo-notebook.md`.
+
+| Verificação | Aparelho | Resultado | Data |
+|---|---|---|---|
+| Ligar pelo celular a partir da tela de foco: abre o discador com o número e o +55 | Android e iPhone | a fazer | |
+| Ligar pareado no notebook: a chamada sai pelo celular via Vincular ao Celular | notebook Windows | a fazer | |
+| Teclas 1 a 4 no notebook: marcam o resultado; dentro da nota ou do retorno, o número vai para o campo | notebook | a fazer | |
+| Tela empilhada no celular: empresa, Ligar, Como foi? e Registrar e próxima sem rolar para os lados | Android e iPhone | a fazer | |
+| Sair, os seletores do painel de início e o Número usado com 44 px de altura no celular | Android e iPhone | a fazer | |
 
 ## Assistente do Banco por categoria: pendências
 
