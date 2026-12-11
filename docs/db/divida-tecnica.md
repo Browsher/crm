@@ -1516,17 +1516,17 @@ junto com unificar as telas de registro.
 - **Fatia 2, tentativas que não se perdem:** resultado por número (não existe,
   é de outra empresa, não atende), resultado de WhatsApp ("mandei mensagem"),
   horário do retorno, "não atendeu" voltar sozinho em X dias e contador de
-  tentativas.
+  tentativas. Até ela, Não atendeu tira a empresa de A contatar e ela não
+  volta ao modo ligação (decisão de 10/12/2026): fica "Em atendimento", sem
+  retorno marcado.
 - **Fatia 3, lista com prioridade:** Prospecção aberta em "A contatar" e
   ordenada, último contato no card, Meu dia que separa atrasados e registra sem
   sair da página, Funil e Carteira por urgência, busca por telefone.
 - **Fatia 4, telas e nomes coerentes:** uma tela de registro e um nome por
   empresa entre as telas, a descrição da atividade no lugar de "Não informado",
   e Funil e Carteira sem resultado pré-marcado (acima).
-- **Fatia 5, modo ligação:** uma tela que mostra uma empresa por vez, sobre o
-  componente Telefones da empresa. Resolve também "Registrar e próxima" nos
-  pontos de entrada que ficaram só com "Registrar" (`AtendimentoNaLista` e
-  `busca-dialogo.tsx`).
+
+A fatia 5, modo ligação, foi feita: ver "Fatia modo ligação" abaixo.
 
 ### Verificado à mão
 
@@ -1540,3 +1540,48 @@ Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
 | WhatsApp no notebook: abre o aplicativo do computador ou o WhatsApp Web na conversa do número | notebook | a fazer | |
 | WhatsApp no celular: abre o aplicativo na conversa do número | Android e iPhone | a fazer | |
 | Copiar: "Copiado" aparece e o número colado sai formatado | notebook e celular | a fazer | |
+
+## Fatia modo ligação: o que ficou de fora e verificação à mão
+
+Spec: `docs/superpowers/specs/2026-12-10-modo-ligacao-design.md`. O E2E
+(`tests/e2e/modo-ligacao.spec.ts`) prova a entrada pela Localizar com os
+filtros, Não atendeu e a próxima, a empresa sem telefone pulada sozinha, o
+aviso de Funil depois de Tem interesse, Pular, o fim da rodada com Recomeçar
+com as puladas, e que a empresa registrada não volta ao começar de novo. Ele
+não prova o que acontece fora do navegador, quando o Ligar chega ao aparelho.
+
+### O que ficou de fora
+
+- **Contadores do dia** ("Hoje: 14 ligações, 4 conversas", do mockup): pedem
+  leitura nova no banco e não mudam a discagem. O cabeçalho mostra o progresso
+  da rodada.
+- **Contagem de sem telefone no painel de início:** o painel diz quantas
+  empresas A contatar entram, com e sem telefone. As sem telefone só aparecem
+  contadas no progresso e no fim da rodada.
+- **"Continuar de onde parei"**, do mockup: registrar tira a empresa de A
+  contatar, então começar de novo com os mesmos filtros já continua de onde
+  parou. Só as puladas voltam.
+- **Depois de muitas puladas, cada passo relê a lista desde a página 1:** a
+  rodada não guarda o ponto da lista, porque registrar tira a empresa do filtro
+  e as páginas mudam. São uma leitura a mais a cada 20 empresas puladas, a cada
+  Registrar ou Pular. Gatilho: uma rodada com centenas de puladas ficar lenta
+  entre uma empresa e outra.
+- **A lista de bairros do painel não segue o nicho escolhido no painel:** os
+  bairros vêm da leitura da Localizar, com o nicho de lá. Trocar o nicho no
+  painel zera o bairro, mas a lista continua a do nicho da Localizar.
+- **"Registrar e próxima" do painel de atendimento, de `AtendimentoNaLista` e
+  de `busca-dialogo.tsx`:** a dívida da ligação rápida dizia que o modo
+  resolveria esses pontos de entrada. As empresas deles entram no modo pela
+  Localizar com o filtro de origem, e os painéis ficaram como estão.
+
+### Verificado à mão
+
+Rodar na prévia da Vercel com a conta de um vendedor, a partir da tela de foco
+(`/fila/ligacao`). Ligar pareado segue `docs/operacao/ligar-pelo-notebook.md`.
+
+| Verificação | Aparelho | Resultado | Data |
+|---|---|---|---|
+| Ligar pelo celular a partir da tela de foco: abre o discador com o número e o +55 | Android e iPhone | a fazer | |
+| Ligar pareado no notebook: a chamada sai pelo celular via Vincular ao Celular | notebook Windows | a fazer | |
+| Teclas 1 a 4 no notebook: marcam o resultado; dentro da nota ou do retorno, o número vai para o campo | notebook | a fazer | |
+| Tela empilhada no celular: empresa, Ligar, Como foi? e Registrar e próxima sem rolar para os lados | Android e iPhone | a fazer | |
