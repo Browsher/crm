@@ -58,6 +58,18 @@ original; resultados e limites da nova validação ficam na seção final.
   confia em quem promove. Fica como limitação conhecida, não como falha.
 - Catálogo (`pg_proc.prosrc`, `pg_policies`) legível por qualquer papel.
   Normal no Postgres; registrado como reconhecimento possível.
+- **`exceljs` com aviso no `npm audit --omit=dev` (2026-12-11, PR #109).**
+  Avisos: `unzipper` ≤0.12.3 (alto, Zip Slip) e `archiver`/`glob` (moderado),
+  todos dentro do `exceljs@4.4.0`, que já é a última estável. O "fix" do npm
+  rebaixaria para 1.7.0. Por que o risco é baixo hoje: só
+  `src/features/empresas/servico.ts` (via `arquivo.ts`) chega nele, e nenhuma
+  rota chama esse serviço desde a #69; a leitura usa `workbook.xlsx.load`, que
+  abre o zip com JSZip; `unzipper` e `archiver` só entram no leitor e gravador
+  por streaming, que o CRM não usa. **Decidido: manter, sem `overrides`.**
+  Gatilho: reativar a importação por planilha (evento observável no `git
+  diff`) ou sair versão do `exceljs` que corrija (o `npm audit` mostra). Nesse
+  momento, decidir entre remover a importação morta junto com o `exceljs` ou
+  trocar de biblioteca.
 
 ## Gatilhos
 
@@ -78,6 +90,7 @@ Gatilho novo nasce com o tipo escrito e com o lado do erro esperado. Virou
 | "primeiro componente cliente que decide algo sozinho" (jsdom) | proxy de complexidade | nunca | **aposentado em 2026-09-09**: disparou tarde, depois do bug — ver "Fatia empresas: o estado inicial" |
 | primeiro `.tsx` em `app/` com ramo condicional no corpo do componente | evento observável | — | **novo em 2026-09-09**; a condição aparece no `git diff` |
 | precisar corrigir dado de empresa já cadastrada (sem tela de edição) | proxy de dor | tarde | **novo em 2026-09-09** |
+| reativar importação por planilha, ou `exceljs` com correção para `unzipper`/`archiver` (ver "Segurança e operação") | evento observável | — | **novo em 2026-12-11** |
 | reclamação de espera sem retorno depois de "Descartar" no aviso de alterações não salvas do Google | proxy de dor | tarde | **novo em 2026-12-02**; decisão do usuário: a guarda não foi alterada (spec do retorno de toque, item 7) |
 | 8% dos CEPs distintos de uma importação real não encontrados | medição | — | **novo em 2026-09-09**; fecha o X que a spec da `cep` deixou aberto |
 | a base de empresas voltar a vir da Receita (`empresas_no_endereco`) | evento observável | — | **novo em 2026-09-09** |
