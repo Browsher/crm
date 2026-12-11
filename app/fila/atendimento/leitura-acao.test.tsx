@@ -18,7 +18,7 @@ beforeEach(() => {
   m.banco.mockReturnValue({ empresasRecentes: m.recentes })
   m.google.mockReturnValue({ detalhe: m.detalhe })
   m.atendimento.mockResolvedValue({ ok: true, empresa, fase: 'inicial' })
-  m.historico.mockResolvedValue({ ok: true, contatos: [] })
+  m.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [] })
 })
 
 test('autoriza o vendedor antes de consultar a lista ou o atendimento', async () => {

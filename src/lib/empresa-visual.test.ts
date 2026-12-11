@@ -25,6 +25,13 @@ test('resumoEmpresa preserva telefones, contato e selo', () => {
   const r = resumoEmpresa({ ...empresaTeste, telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
   expect(r).toMatchObject({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: null })
 })
+test('resumoEmpresa preserva riscados, situação por número, contador e retorno combinado', () => {
+  const extra = { telefonesRiscados: [{ numero: '11977776666', motivo: 'nao_existe' as const, por: 'Ana', em: '2026-12-09T10:00:00Z' }],
+    telefonesTentativas: { '1133334444': { semResposta: 1, ultimaEm: '2026-12-09', falouEm: null } }, tentativas: 3, retornoCombinado: { data: '2026-12-15', hora: '15:00' } }
+  expect(resumoEmpresa({ ...empresaTeste, ...extra })).toMatchObject(extra)
+  const vazio = resumoEmpresa(empresaTeste)
+  for (const chave of ['telefonesRiscados', 'telefonesTentativas', 'tentativas', 'retornoCombinado']) expect(Object.keys(vazio)).not.toContain(chave)
+})
 test('resumoEmpresa não cria os campos de telefone quando o resumo não os trouxe', () => {
   const r = resumoEmpresa(empresaTeste)
   expect(Object.keys(r)).not.toContain('telefones')

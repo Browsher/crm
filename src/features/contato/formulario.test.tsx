@@ -100,7 +100,7 @@ test('fase de preparação do servidor habilita acompanhamento sem posse enviada
   preparar.mockResolvedValueOnce({ok:true,fase:'cliente',empresa:{versao:10,situacao:'cliente'}})
   await act(async()=>root.render(<FormularioContato empresaId="cliente" posse={false} />))
   expect(host.querySelector('input[value=acompanhamento]')).not.toBeNull()
-  expect(host.querySelectorAll('input[type=radio]')).toHaveLength(6)
+  expect(host.querySelectorAll('input[type=radio]')).toHaveLength(7)
   expect(host.querySelector('[name=posse]')).toBeNull()
   expect(host.querySelector('[name=desfecho]')).toBeNull()
   expect(host.textContent).not.toMatch(/30 dias|reserva|devolver/)

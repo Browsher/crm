@@ -58,6 +58,18 @@ original; resultados e limites da nova validação ficam na seção final.
   confia em quem promove. Fica como limitação conhecida, não como falha.
 - Catálogo (`pg_proc.prosrc`, `pg_policies`) legível por qualquer papel.
   Normal no Postgres; registrado como reconhecimento possível.
+- **`exceljs` com aviso no `npm audit --omit=dev` (2026-12-11, PR #109).**
+  Avisos: `unzipper` ≤0.12.3 (alto, Zip Slip) e `archiver`/`glob` (moderado),
+  todos dentro do `exceljs@4.4.0`, que já é a última estável. O "fix" do npm
+  rebaixaria para 1.7.0. Por que o risco é baixo hoje: só
+  `src/features/empresas/servico.ts` (via `arquivo.ts`) chega nele, e nenhuma
+  rota chama esse serviço desde a #69; a leitura usa `workbook.xlsx.load`, que
+  abre o zip com JSZip; `unzipper` e `archiver` só entram no leitor e gravador
+  por streaming, que o CRM não usa. **Decidido: manter, sem `overrides`.**
+  Gatilho: reativar a importação por planilha (evento observável no `git
+  diff`) ou sair versão do `exceljs` que corrija (o `npm audit` mostra). Nesse
+  momento, decidir entre remover a importação morta junto com o `exceljs` ou
+  trocar de biblioteca.
 
 ## Gatilhos
 
@@ -78,6 +90,7 @@ Gatilho novo nasce com o tipo escrito e com o lado do erro esperado. Virou
 | "primeiro componente cliente que decide algo sozinho" (jsdom) | proxy de complexidade | nunca | **aposentado em 2026-09-09**: disparou tarde, depois do bug — ver "Fatia empresas: o estado inicial" |
 | primeiro `.tsx` em `app/` com ramo condicional no corpo do componente | evento observável | — | **novo em 2026-09-09**; a condição aparece no `git diff` |
 | precisar corrigir dado de empresa já cadastrada (sem tela de edição) | proxy de dor | tarde | **novo em 2026-09-09** |
+| reativar importação por planilha, ou `exceljs` com correção para `unzipper`/`archiver` (ver "Segurança e operação") | evento observável | — | **novo em 2026-12-11** |
 | reclamação de espera sem retorno depois de "Descartar" no aviso de alterações não salvas do Google | proxy de dor | tarde | **novo em 2026-12-02**; decisão do usuário: a guarda não foi alterada (spec do retorno de toque, item 7) |
 | 8% dos CEPs distintos de uma importação real não encontrados | medição | — | **novo em 2026-09-09**; fecha o X que a spec da `cep` deixou aberto |
 | a base de empresas voltar a vir da Receita (`empresas_no_endereco`) | evento observável | — | **novo em 2026-09-09** |
@@ -1513,10 +1526,8 @@ junto com unificar as telas de registro.
 
 ### Fatias seguintes
 
-- **Fatia 2, tentativas que não se perdem:** resultado por número (não existe,
-  é de outra empresa, não atende), resultado de WhatsApp ("mandei mensagem"),
-  horário do retorno, "não atendeu" voltar sozinho em X dias e contador de
-  tentativas.
+- **Fatia 2, tentativas que não se perdem:** feita em 2026-12-10 (migração
+  [0065](0065.md)). Pendências em "Fatia tentativas" abaixo.
 - **Fatia 3, lista com prioridade:** Prospecção aberta em "A contatar" e
   ordenada, último contato no card, Meu dia que separa atrasados e registra sem
   sair da página, Funil e Carteira por urgência, busca por telefone.
@@ -1540,6 +1551,37 @@ Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
 | WhatsApp no notebook: abre o aplicativo do computador ou o WhatsApp Web na conversa do número | notebook | a fazer | |
 | WhatsApp no celular: abre o aplicativo na conversa do número | Android e iPhone | a fazer | |
 | Copiar: "Copiado" aparece e o número colado sai formatado | notebook e celular | a fazer | |
+
+## Fatia tentativas: pendências e verificação à mão
+
+Spec: `docs/superpowers/specs/2026-12-10-tentativas-design.md`. Migração: [0065](0065.md).
+O E2E (`tests/e2e/tentativas.spec.ts`) prova no navegador o número usado pelo
+WhatsApp, o contador, o riscado e o desfazer, o "tentar de novo" no Meu dia e a
+hora do retorno. Como na fatia 1, ele não prova o que acontece quando o link
+chega ao aparelho.
+
+### Dívidas, cada uma com seu gatilho
+
+| Dívida | Gatilho |
+|---|---|
+| O "tentar de novo" só existe no Meu dia do dono. Os painéis do gestor não mostram quem está para tentar de novo. | O gestor pedir para ver as tentativas pendentes da equipe. |
+| Dias úteis sem feriados (`dia_util_somar` e `src/lib/tentativas.ts`). Um "não atendeu" antes de um feriado volta no feriado. | Uma reclamação de empresa que voltou num feriado, ou a primeira semana com feriado nacional depois da publicação. |
+| O gestor pode marcar números pelo banco (`telefone_marcar` aceita gestor), mas nenhuma tela dele mostra a lista completa de telefones com a marcação. | O gestor precisar riscar um número de empresa que não é dele. |
+| A situação por número (`empresa_telefones_situacao`) é calculada em cada resumo, inclusive nas listas grandes. | Uma lista de resumos passar de 1 s no `EXPLAIN ANALYZE` de produção, ou a Prospecção abrir visivelmente mais devagar depois da publicação. |
+
+### Verificado à mão
+
+Rodar na prévia da Vercel com a conta de um vendedor. Ligar pareado segue
+`docs/operacao/ligar-pelo-notebook.md`.
+
+| Verificação | Aparelho | Resultado | Data |
+|---|---|---|---|
+| Ligar pelo notebook: o número usado e "· ligação" aparecem no formulário | notebook Windows | a fazer | |
+| Ligar pelo celular: o número usado aparece no formulário | Android e iPhone | a fazer | |
+| WhatsApp: "Mandei mensagem no WhatsApp" registra com o número e o canal | notebook e celular | a fazer | |
+| Riscar "Não existe" e "É de outra empresa", depois Desfazer; o histórico mostra os dois | notebook | a fazer | |
+| Primeiro dia depois da publicação: o Meu dia traz as tentativas antigas como "Tentar de novo", a maioria atrasada | notebook | a fazer | |
+| Aviso do formulário: sem data, "volta no seu Meu dia em …"; com retorno combinado, "Seu retorno de … continua marcado." | notebook | a fazer | |
 
 ## Assistente do Banco por categoria: pendências
 

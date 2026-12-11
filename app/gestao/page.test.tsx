@@ -49,3 +49,9 @@ test('falha de infraestrutura sobe para o tratamento de erro', async () => {
   mocks.ler.mockRejectedValueOnce(new Error('indisponível'))
   await expect(Gestao()).rejects.toThrow('indisponível')
 })
+test('atividade de mensagem no WhatsApp tem rótulo próprio', async () => {
+  mocks.ler.mockResolvedValue({ vendedores: [], disponiveis: 0, atividade: [{ id: 'm', vendedor: 'Ana', empresa: 'Loja', tipo: 'mensagem_enviada', em: '2026-12-10T15:00:00Z' }] })
+  const html = renderToStaticMarkup(await Gestao())
+  expect(html).toContain('Mensagem no WhatsApp')
+  expect(html).not.toContain('Contato registrado')
+})

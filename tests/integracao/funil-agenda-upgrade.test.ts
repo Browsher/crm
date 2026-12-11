@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { aplicar } from '@/src/server/db/migracoes/aplicar'
 import { lerMigracoes, PASTA_MIGRACOES } from '@/src/server/db/migracoes/arquivos'
-import { lerNegociacao } from '@/src/features/funil/consulta'
+import { lerFunil, lerNegociacao } from '@/src/features/funil/consulta'
 import { lerAgendaAtendimento } from '@/src/server/atendimento/consulta'
 import { criarBancoDeTeste, criarUsuario } from './ajuda'
 import { vincularGrupoAtivo } from './grupos-fixtures'
@@ -32,7 +32,10 @@ test('upgrade real 0049 conserva histórico de autores distintos e Funil segue a
     await banco.sql('ALTER TABLE contato ENABLE TRIGGER contato_auditoria')
     const antes = await banco.sql('SELECT * FROM contato ORDER BY id')
     expect((await aplicar(banco.urlAdmin, PASTA_MIGRACOES)).ok).toBe(true)
-    expect(await banco.sql('SELECT * FROM contato ORDER BY id')).toEqual(antes)
+    // Migrações posteriores acrescentam colunas (0065: telefone, canal, hora); as que existiam não mudam.
+    const colunas = Object.keys(antes[0] as object)
+    const depois = (await banco.sql<Record<string, unknown>>('SELECT * FROM contato ORDER BY id')).map(l => Object.fromEntries(colunas.map(k => [k, l[k]])))
+    expect(depois).toEqual(antes)
     for (const c of cenarios) {
       expect(await banco.sql('SELECT vendedor_id,agenda_contato_id FROM empresa_vinculo WHERE empresa_id=$1', [c.id])).toEqual([{ vendedor_id: a, agenda_contato_id: c.agenda }])
       expect(await lerNegociacao(a, c.negociacao)).toMatchObject({ proximoPasso: c.passo, retorno: c.passo ? '2026-01-03' : null, historico: [expect.objectContaining({ proximoPasso: 'Histórico de A' })] })
@@ -40,5 +43,10 @@ test('upgrade real 0049 conserva histórico de autores distintos e Funil segue a
       expect(agenda.ok && agenda.linhas.find(e => e.id === c.id)?.proximoPasso || null).toBe(c.passo)
       expect(await lerNegociacao(b, c.negociacao)).toBeNull()
     }
+    // 0065: a hora do retorno chega ao quadro e ao detalhe do Funil.
+    const comAgenda = cenarios.find(c => c.agenda)!
+    await banco.sql("UPDATE contato SET proximo_passo_hora='15:00' WHERE id=$1", [comAgenda.agenda])
+    expect(await lerNegociacao(a, comAgenda.negociacao)).toMatchObject({ retorno: '2026-01-03', retornoHora: '15:00' })
+    expect((await lerFunil(a)).find(l => l.id === comAgenda.negociacao)).toMatchObject({ retorno: '2026-01-03', retornoHora: '15:00' })
   } finally { await banco.derrubar(); await rm(pasta, { recursive: true, force: true }) }
 })

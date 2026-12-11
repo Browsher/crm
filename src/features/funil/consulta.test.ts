@@ -8,9 +8,9 @@ vi.mock('@/src/server/db/como-usuario', () => ({ comoUsuario: async (_id: string
 test('empresa acessível sem telefone permite atendimento, empresa inacessível retorna null', async () => {
   const id = '00000000-0000-4000-8000-000000000001'
   linhas = [{ empresa: null }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
   linhas = [{ empresa: { telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' } }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444' })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: 'Maria', whatsappConfirmado: '1133334444', telefonesRiscados: [], telefonesTentativas: {} })
   linhas = []
   expect(await lerTelefonesNegociacao(id, id)).toBeNull()
 })
@@ -20,14 +20,14 @@ test('empresa acessível sem telefone permite atendimento, empresa inacessível 
 test('sem a chave telefones no resumo, o Funil cai no telefone principal; lista vazia da 0064 continua vazia', async () => {
   const id = '00000000-0000-4000-8000-000000000001'
   linhas = [{ telefone: '1133334444', empresa: { nome: 'Aurora' } }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
   expect(ultimaSql).toMatch(/SELECT e\.telefone,/)
   linhas = [{ telefone: '1133334444', empresa: null }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
   linhas = [{ telefone: null, empresa: { nome: 'Aurora' } }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
   linhas = [{ telefone: '1133334444', empresa: { telefones: [], contatoNome: null, whatsappConfirmado: null } }]
-  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null })
+  expect(await lerTelefonesNegociacao(id, id)).toEqual({ telefones: [], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: [], telefonesTentativas: {} })
 })
 
 test('Funil enriquece em lotes de até100 e total não lê arquivo completo',async()=>{
@@ -44,7 +44,8 @@ test('Funil enriquece em lotes de até100 e total não lê arquivo completo',asy
 // ampliar a exposição no resumo. O resumo da 0064 traz telefones; o quadro e o detalhe não os repassam.
 test('quadro e detalhe do Funil não levam telefones, contato nem selo do resumo', async () => {
   const id = '00000000-0000-4000-8000-000000000001'
-  resumos.ler.mockResolvedValue({ ok: true, empresas: [{ id, versao: 3, situacao: 'primeiro_contato', negociacaoId: id, telefones: ['11977778888'], contatoNome: 'Maria', whatsappConfirmado: '11977778888' }] })
+  resumos.ler.mockResolvedValue({ ok: true, empresas: [{ id, versao: 3, situacao: 'primeiro_contato', negociacaoId: id, telefones: ['11977778888'], contatoNome: 'Maria', whatsappConfirmado: '11977778888',
+    telefonesRiscados: [{ numero: '11966665555', motivo: 'nao_existe', por: 'Ana', em: '2026-12-09T10:00:00Z' }], telefonesTentativas: { '11977778888': { semResposta: 1, ultimaEm: '2026-12-09', falouEm: null } } }] })
   linhas = [{ id, empresaId: id, nome: 'Empresa', cidade: null, etapa: 'primeiro_contato', versao: 3 }]
   const [cartao] = await lerFunil('eu')
   linhas = [{ detalhe: { id, empresaId: id, nome: 'Empresa', etapa: 'primeiro_contato', historico: [] } }]
@@ -54,5 +55,17 @@ test('quadro e detalhe do Funil não levam telefones, contato nem selo do resumo
     expect(JSON.stringify(empresa)).not.toContain('11977778888')
     expect(empresa).not.toHaveProperty('contatoNome')
     expect(empresa).not.toHaveProperty('whatsappConfirmado')
+    expect(empresa).not.toHaveProperty('telefonesRiscados')
+    expect(empresa).not.toHaveProperty('telefonesTentativas')
   }
+})
+
+test('telefones da negociação trazem riscados e situação por número, com vazio quando o resumo é antigo', async () => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const riscados = [{ numero: '11966665555', motivo: 'outra_empresa', por: null, em: '2026-12-09T10:00:00Z' }]
+  const situacao = { '1133334444': { semResposta: 2, ultimaEm: '2026-12-09', falouEm: null } }
+  linhas = [{ empresa: { telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null, telefonesRiscados: riscados, telefonesTentativas: situacao } }]
+  expect(await lerTelefonesNegociacao(id, id)).toMatchObject({ telefonesRiscados: riscados, telefonesTentativas: situacao })
+  linhas = [{ empresa: { telefones: ['1133334444'], contatoNome: null, whatsappConfirmado: null } }]
+  expect(await lerTelefonesNegociacao(id, id)).toMatchObject({ telefonesRiscados: [], telefonesTentativas: {} })
 })

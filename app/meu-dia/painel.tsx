@@ -6,6 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { EmpresaComigo } from '@/src/lib/agenda-atendimento'
 import type { NegociacaoResumo } from '@/src/features/funil/consulta'
 import { nomeEmpresa } from '@/src/lib/empresa-apresentacao'
+import { dataHoraCurta } from '@/src/lib/tentativas'
+import { textoPasso } from './passo'
 import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
 import { EstadoVazio } from '@/src/components/crm/estado-vazio'
 import { DadosEmpresaPainel } from '@/src/components/crm/empresa-dialogo'
@@ -36,6 +38,7 @@ function cortarNota(nota: string): string {
   return nota.length <= 80 ? nota : `${nota.slice(0, 79).trimEnd()}…`
 }
 const ROTULO_RETORNO = { atrasado: 'Atrasado', hoje: 'Hoje', futuro: 'Próximo' }
+
 
 export function PainelMeuDia(props: Props) {
   return <PainelDoUsuario key={props.usuarioId} {...props} />
@@ -168,10 +171,10 @@ function PainelDoUsuario({ usuarioId, linhas, agenda, filtros }: Props) {
         <ul className={styles.colunaLista} data-testid="lista-meu-dia">
           {linhasEfetivas.map(empresa => <li key={empresa.id} className={styles.item} data-retorno={empresa.situacaoRetorno} data-selecionada={painel?.empresaId === empresa.id}>
             <div className={styles.identidade}><div><strong title={nomeEmpresa(empresa)}>{nomeEmpresa(empresa)}</strong><small>{empresa.endereco ? empresa.endereco.localidade + '/' + empresa.endereco.uf : empresa.empresa?.cidade ?? 'Localização não informada'}</small></div>
-              <span className={styles.itemEstado}>{ROTULO_RETORNO[empresa.situacaoRetorno]}</span></div>
+              <span className={styles.estados}>{empresa.origemRetorno === 'tentar_de_novo' && <span className={styles.itemEstado}>Tentar de novo</span>}<span className={styles.itemEstado}>{ROTULO_RETORNO[empresa.situacaoRetorno]}</span></span></div>
             <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
             <p className={styles.ultimaNota}>{empresa.ultimoContato?.nota ? `${dataCurta(empresa.ultimoContato.criadoEm)}: ${cortarNota(empresa.ultimoContato.nota)}` : ''}</p>
-            <div className={styles.tarefa}><p title={empresa.proximoPasso ?? undefined}>{empresa.proximoPasso ?? 'Sem próximo passo combinado'}</p>{empresa.proximoPassoData && <time dateTime={empresa.proximoPassoData}>{empresa.proximoPassoData.split('-').reverse().join('/')}</time>}</div>
+            <div className={styles.tarefa}><p title={empresa.proximoPasso ?? undefined}>{textoPasso(empresa)}</p>{empresa.proximoPassoData && <time dateTime={empresa.proximoPassoData}>{dataHoraCurta(empresa.proximoPassoData, empresa.proximoPassoHora ?? null)}</time>}</div>
             <div className={styles.acoesCard}>
               <Button variant="outline" onClick={evento => trocar({ tipo: 'dados', empresaId: empresa.id, anterior: { painel: null, gatilho: evento.currentTarget } }, evento.currentTarget)}>Dados da empresa</Button>
               <Button variant="outline" onClick={evento => trocar({ tipo: 'retorno', empresaId: empresa.id, aba: 'passo' }, evento.currentTarget)}>Abrir retorno</Button>

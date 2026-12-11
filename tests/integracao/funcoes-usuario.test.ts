@@ -208,7 +208,8 @@ describe('lista fechada', () => {
 
   test('as listas são uma: constante = toda definidora concedida a app_usuario, em qualquer schema', async () => {
     const r = await banco.sql<{ nome: string }>(`
-      SELECT n.nspname || '.' || p.proname AS nome
+      -- Por nome: a lista é de nomes, e contato_registrar_direto tem duas assinaturas de propósito (0065).
+      SELECT DISTINCT n.nspname || '.' || p.proname AS nome
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
       WHERE n.nspname NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
         AND p.prosecdef AND has_function_privilege('app_usuario', p.oid, 'EXECUTE')
