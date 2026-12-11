@@ -93,7 +93,8 @@ test('Continuar atendimento abre uma lateral com guarda e preserva a consulta pe
  const dados=painel.getByRole('button',{name:'Dados da empresa',exact:true})
  await dados.click()
  await painel.getByRole('button',{name:'Contato e localização',exact:true}).click()
- await expect(painel.getByText('(11) 99999-0602',{exact:true}).first()).toBeVisible()
+ // O formulário escondido também tem o número, na opção do "Número usado": procura o dado cadastral.
+ await expect(painel.getByRole('definition').filter({hasText:'(11) 99999-0602'}).first()).toBeVisible()
  await expect(page.getByRole('dialog')).toHaveCount(1)
  await painel.getByRole('button',{name:'Voltar',exact:true}).click()
  await painel.getByRole('button',{name:'Voltar',exact:true}).click()

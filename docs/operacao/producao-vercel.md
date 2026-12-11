@@ -432,3 +432,29 @@ era a main `f1cd748` (`dpl_CEm1ka37rRyy56iGUeQzrRSQhN8a`).
   retornou 200, e `/meu-dia`, `/gestao` e `/fila/localizar` sem sessão
   retornaram 307 para login. Não se criou sessão online.
 - Variáveis, Google, workflow e planilha não foram alterados.
+
+## Main a222bc4 publicada em 10/12/2026
+
+A main `a222bc4` (PR #111, fatia 2: tentativas que não se perdem) foi publicada
+no deployment `dpl_GdtqqxSZ4XyqCdFdTABaxN18MoYc`, READY, e promovida para o
+endereço estável [CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A
+produção anterior era a main `59779bf` (`dpl_FicnvDFzEgXaRpXi5dwzZNxqNvex`).
+
+- **Banco antes do código:** `ALVO=railway npm run db:pendentes` mostrou 65
+  aplicadas e só `0065_tentativas.sql` pendente; `db:aplicar` aplicou a 0065
+  com invariantes ok; a conferência seguinte deu 66 aplicadas e nada pendente.
+  Destino conferido sem imprimir senha: `ballast.proxy.rlwy.net:38667/crm_ch`.
+  A 0065 entrou antes do merge: o código anterior segue funcionando com ela
+  (a assinatura de 7 argumentos de `contato_registrar_direto` continua).
+- **Fonte:** cópia limpa da main em worktree separada. O `.env.local` que o
+  `vercel link` baixou foi apagado e a mudança que ele fez no `.gitignore` foi
+  desfeita antes do envio.
+- **CI:** a `catraca` do #111 passou no último commit da branch, que é a árvore
+  squash publicada.
+- **Online:** o endereço estável aponta para o novo deployment; `/login`
+  retornou 200, e `/meu-dia`, `/gestao`, `/fila/localizar` e `/funil` sem
+  sessão retornaram 307 para login. Não se criou sessão online.
+- **Primeiro dia:** o Meu dia de cada vendedor traz de uma vez as empresas cuja
+  última tentativa foi "não atendeu" e que estavam sem retorno, a maioria
+  atrasada (ver `docs/db/0065.md`, "Tentar de novo").
+- Variáveis, Google, workflow e planilha não foram alterados.

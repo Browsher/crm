@@ -14,6 +14,7 @@ import { contatoPendente, descartarRascunhoContato, rascunhoAlterado, rascunhoIn
 import type { NegociacaoDetalhe, TelefonesNegociacao } from '@/src/features/funil/consulta'
 import { proximaEtapa } from '@/src/lib/comercial'
 import { TelefonesEmpresa } from '@/src/components/crm/telefones-empresa'
+import { desmarcarTelefoneAcao, marcarTelefoneAcao } from '@/src/features/telefones/acao'
 import { dataCivilSaoPaulo } from '@/src/lib/agenda-periodos'
 import { HistoricoComercial } from '@/src/components/crm/historico-comercial'
 import { filtrarEventosHistorico, type FiltroHistoricoComercial, type EventoHistoricoComercial } from '@/src/lib/historico-comercial'
@@ -340,6 +341,12 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
       if (vivo.current) informarPendente(false)
     }
   }
+  // Depois de marcar ou desfazer, relê a lista: os números mudam de lugar e a situação muda.
+  async function recarregarTelefones(r: { ok: boolean }) {
+    if (!r.ok) return false
+    try { const t = await telefonesAcao(id); if (vivo.current && t) setTelefone(t) } catch { /* A marcação já valeu; a lista atualiza na próxima abertura. */ }
+    return true
+  }
   async function atender(){
     if (detalhe?.empresa?.situacao === 'indisponivel') return
     const pedido=++pedidoTelefone.current
@@ -421,7 +428,7 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
           <Button ref={registrarAtendimento} disabled={novasOperacoesBloqueadas} onClick={() => void atender()}>Registrar atendimento</Button>
           <dl className={styles.dados}>
             <div><dt>Próximo passo</dt><dd>{detalhe.proximoPasso ?? 'Sem próximo passo combinado'}</dd></div>
-            <div><dt>Retorno</dt><dd>{detalhe.retorno ? <time dateTime={detalhe.retorno}>{dataCurta(detalhe.retorno)}</time> : 'Sem retorno agendado'}</dd></div>
+            <div><dt>Retorno</dt><dd>{detalhe.retorno ? <time dateTime={detalhe.retorno}>{dataCurta(detalhe.retorno)}{detalhe.retornoHora ? ` às ${detalhe.retornoHora}` : ''}</time> : 'Sem retorno agendado'}</dd></div>
           </dl>
           {etapaSeguinte && <Button variant="outline" disabled={acoesBloqueadas} onClick={() => void executar(etapaAcao, { etapa: etapaSeguinte, anterior: detalhe.etapa }, 'Etapa atualizada.')}>
             Avançar para {ROTULOS_ETAPA[etapaSeguinte]}
@@ -433,8 +440,11 @@ export function PainelNegociacao({ id, usuarioId, fechar, fecharRef, aoPedirArqu
           {buscandoTelefone && <EstadoPainelCrm tipo="carregando" titulo="Carregando telefone" descricao="Aguarde para registrar o atendimento." />}
           {erroTelefone && <EstadoPainelCrm tipo="erro" titulo="Não foi possível carregar o telefone" descricao={erro} />}
           {telefone !== null && <>
-            <TelefonesEmpresa variante="completa" telefones={telefone.telefones} contatoNome={telefone.contatoNome} whatsappConfirmado={telefone.whatsappConfirmado} />
+            <TelefonesEmpresa variante="completa" telefones={telefone.telefones} contatoNome={telefone.contatoNome} whatsappConfirmado={telefone.whatsappConfirmado}
+              riscados={telefone.telefonesRiscados} tentativasPorNumero={telefone.telefonesTentativas}
+              marcacao={{ marcar: async (t, motivo) => recarregarTelefones(await marcarTelefoneAcao(detalhe.empresaId, t, motivo)), desmarcar: async t => recarregarTelefones(await desmarcarTelefoneAcao(detalhe.empresaId, t)) }} />
             <FormularioContato empresaId={detalhe.empresaId} posse visual="fila" rascunho={rascunho} onDraftChange={setRascunho} onPendingChange={informarPendente}
+              telefones={telefone.telefones}
               destinoAcoes={modo === 'atendimento' && !venda.comando ? destinoAcoes : null} bloqueado={bloqueada || venda.bloqueada || fechandoVenda}
               rotuloSalvar="Salvar atendimento" onCancel={() => pedir(origemTarefa)} onSaved={() => concluir('Atendimento registrado.')} />
           </>}

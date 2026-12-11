@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
-import { Banknote, FileText, Phone } from 'lucide-react'
+import { Banknote, FileText, Phone, PhoneOff } from 'lucide-react'
 import { filtrarEventosHistorico, type EventoHistoricoComercial, type FiltroHistoricoComercial } from '@/src/lib/historico-comercial'
 import { Button } from '@/src/components/ui/button'
 import { ResumoVenda } from './resumo-venda'
@@ -85,8 +85,8 @@ function ListaHistorico({ eventos, rotulo, mostrarEmpresa, controleFiltro, contr
       {visiveis.map(evento => {
         const chave = identidade(evento)
         const instante = new Date(evento.criadoEm)
-        const Icone = evento.natureza === 'venda' ? Banknote : evento.natureza === 'atividade_sem_ligacao' ? FileText : Phone
-        const tipo = evento.natureza === 'venda' ? 'Venda' : evento.natureza === 'atividade_sem_ligacao' ? 'Atividade' : 'Atendimento'
+        const Icone = evento.natureza === 'venda' ? Banknote : evento.natureza === 'atividade_sem_ligacao' ? FileText : evento.natureza === 'marcacao_telefone' ? PhoneOff : Phone
+        const tipo = evento.natureza === 'venda' ? 'Venda' : evento.natureza === 'atividade_sem_ligacao' ? 'Atividade' : evento.natureza === 'marcacao_telefone' ? 'Número' : 'Atendimento'
         return <li key={chave} className={styles.registro}>
           <span className={evento.natureza === 'venda' ? styles.iconeVenda : styles.icone}><Icone size={14} aria-hidden="true" /></span>
           <details className={styles.evento} open={expandidos.has(chave)} onToggle={e => definirExpansao(chave, e.currentTarget.open)}>
@@ -110,7 +110,7 @@ function ListaHistorico({ eventos, rotulo, mostrarEmpresa, controleFiltro, contr
                 {evento.proximoPasso ? <>
                   <div><dt>Próximo passo registrado</dt><dd>{evento.proximoPasso.descricao}</dd></div>
                   <div><dt>Data do retorno registrado</dt><dd>{evento.proximoPasso.data
-                    ? <time dateTime={evento.proximoPasso.data}>{evento.proximoPasso.data.split('-').reverse().join('/')}</time>
+                    ? <time dateTime={evento.proximoPasso.data}>{evento.proximoPasso.data.split('-').reverse().join('/')}{evento.proximoPasso.hora ? ` às ${evento.proximoPasso.hora}` : ''}</time>
                     : 'Data não informada'}</dd></div>
                 </> : null}
               </dl> : null}

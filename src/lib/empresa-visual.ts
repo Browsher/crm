@@ -1,5 +1,6 @@
 import type { DetalhesBanco } from './banco-empresas'
 import { formatarCnpj } from './empresa-apresentacao'
+import type { TelefoneRiscado, TentativasNumero } from './telefone'
 
 export type SituacaoEmpresa = 'a_contatar' | 'atendimento' | 'primeiro_contato' | 'em_negociacao' | 'proposta_enviada' | 'cliente' | 'sem_interesse' | 'indisponivel' | 'arquivada'
 export type ReferenciaEmpresa = { tipo: 'cadastro'; empresaId: string } | { tipo: 'busca'; buscaId: string; cnpj: string }
@@ -10,6 +11,9 @@ export type ResumoEmpresa = {
   motivoIndisponibilidade?: 'pendente' | 'origem_inativa' | 'responsavel_inativo' | 'outro_responsavel' | 'arquivada' | null
   // Vêm de empresa_resumos_base (0064). Ausentes, o card não mostra telefones.
   telefones?: string[]; contatoNome?: string | null; whatsappConfirmado?: string | null
+  // 0065: telefones já vem sem os riscados; tentativas é null para quem não vê a empresa.
+  telefonesRiscados?: TelefoneRiscado[]; telefonesTentativas?: Record<string, TentativasNumero>
+  tentativas?: number | null; retornoCombinado?: { data: string; hora: string | null } | null
 }
 export type ResumoEmpresaGestor = ResumoEmpresa & { responsavel: { id: string; nome: string; ativo: boolean } | null }
 export type DetalhesEmpresa = ResumoEmpresa & {
@@ -38,6 +42,10 @@ export function resumoEmpresa(e: ResumoEmpresa): ResumoEmpresa {
   if (e.telefones !== undefined) r.telefones = e.telefones
   if (e.contatoNome !== undefined) r.contatoNome = e.contatoNome
   if (e.whatsappConfirmado !== undefined) r.whatsappConfirmado = e.whatsappConfirmado
+  if (e.telefonesRiscados !== undefined) r.telefonesRiscados = e.telefonesRiscados
+  if (e.telefonesTentativas !== undefined) r.telefonesTentativas = e.telefonesTentativas
+  if (e.tentativas !== undefined) r.tentativas = e.tentativas
+  if (e.retornoCombinado !== undefined) r.retornoCombinado = e.retornoCombinado
   return r
 }
 export { formatarCnpj }

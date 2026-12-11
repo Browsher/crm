@@ -26,7 +26,7 @@ function resposta(nome: string, contatoNome: string, historico = false): Awaited
       telefone: null, email: null, cnae: null, cep: null, logradouro: null, bairro: null, cidade: null, uf: null,
       responsavel: null, responsavelAtivo: null, situacao: 'a_contatar', proximoPasso: null, retorno: null, grupos: [],
     },
-    cadastrais: null, socios: [], historico: { ok: true, contatos: [] },
+    cadastrais: null, socios: [], historico: { ok: true, contatos: [], marcacoes: [] },
     coletas: historico ? [{ pedidoId: '22222222-2222-4222-8222-222222222222', dia: '2026-11-10', vendedor: 'Ana', nicho: 'Iluminação', situacao: 'entregue' }] : [],
   } }
 }
