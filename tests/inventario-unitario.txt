@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3088
+# Total: 3096
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -448,6 +448,14 @@ app/fila/ligacao/page.test.tsx :: rótulo da rodada com {"nicho":"Restaurantes"}
 app/fila/ligacao/page.test.tsx :: rótulo da rodada com {}
 app/fila/ligacao/page.test.tsx :: vendedor é exigido
 app/fila/localizar/atendimento/redirecionar.dom.test.tsx :: espera retirar a entrada duplicada antes de substituir pela rota canônica
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: abre com os filtros da Localizar e o total de A contatar
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: com zero empresas o botão fica desativado
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: desmarcar Pular empresas sem telefone muda a URL para semTelefone=incluir
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: falha de rede mostra erro e mantém o botão desativado
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: mostra os outros filtros e Limpar estes filtros os tira da URL
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: mudar nicho consulta de novo e zera o bairro
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: resposta lenta de uma consulta antiga não sobrescreve a mais nova
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: sem outros filtros, não mostra o bloco Também filtrando por
 app/fila/localizar/navegacao.test.tsx :: aposenta grupo e escolha de lista mantendo refinamento e paginação
 app/fila/localizar/navegacao.test.tsx :: ida e volta do arquivo conservam situação e todos os refinamentos
 app/fila/localizar/navegacao.test.tsx :: JSON inválido, filtro alheio e destino externo não se propagam
