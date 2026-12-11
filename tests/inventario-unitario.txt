@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3036
+# Total: 3103
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -213,6 +213,8 @@ app/fila/atendimento/leitura-acao.test.tsx :: Últimas buscas autoriza só a emp
 app/fila/atendimento/na-lista.dom.test.tsx :: continuar abre uma lateral sem navegar e fechar devolve o foco ao mesmo card
 app/fila/atendimento/na-lista.dom.test.tsx :: enquanto confirma o início, outro card não abre painel e repetir leitura não inicia de novo
 app/fila/atendimento/na-lista.dom.test.tsx :: fechar durante a leitura descarta a resposta antiga
+app/fila/atendimento/na-lista.dom.test.tsx :: marcar um número relê o painel aberto pela lista
+app/fila/atendimento/na-lista.dom.test.tsx :: o painel mostra o contador de tentativas ao lado do nome
 app/fila/atendimento/na-lista.dom.test.tsx :: reload com anotação ainda não enviada reabre o rascunho sem retirar a entrada
 app/fila/atendimento/na-lista.dom.test.tsx :: reload da entrada de edição reabre o painel e oferece confirmação com a chave preservada
 app/fila/atendimento/na-lista.dom.test.tsx :: resposta de início na aba oculta atualiza o cartão sem abrir o painel
@@ -224,6 +226,21 @@ app/fila/atendimento/page.test.tsx :: ID de outro vendedor não renderiza formul
 app/fila/buscar/acesso.test.tsx :: consulta exige o papel correto antes de processar entradas
 app/fila/buscar/acesso.test.tsx :: importação exige o papel correto antes de processar entradas
 app/fila/buscar/acesso.test.tsx :: limites exige o papel correto antes de processar entradas
+app/fila/buscar/assistente-categorias.dom.test.tsx :: a busca de categoria acha a categoria pelo nome de um produto dela
+app/fila/buscar/assistente-categorias.dom.test.tsx :: a revisão do perfil não oferece contato
+app/fila/buscar/assistente-categorias.dom.test.tsx :: Aplicar avisa quando os CNAEs do rascunho serão substituídos
+app/fila/buscar/assistente-categorias.dom.test.tsx :: categoria com um tipo só já vem com ele marcado
+app/fila/buscar/assistente-categorias.dom.test.tsx :: com sugestão escolhida, Aplicar usa a sugestão inteira e leva contato e quantidade
+app/fila/buscar/assistente-categorias.dom.test.tsx :: escolher categoria e tipo mostra os CNAEs do tipo sem chamar a IA
+app/fila/buscar/assistente-categorias.dom.test.tsx :: Gerar sugestões só existe dentro de Refinar e manda categoria, tipo, especialidade e detalhes
+app/fila/buscar/assistente-categorias.dom.test.tsx :: quantidade fora do limite do dia impede gerar
+app/fila/buscar/assistente-categorias.dom.test.tsx :: recolher Refinar depois de gerar não perde contato e quantidade ao aplicar
+app/fila/buscar/assistente-categorias.dom.test.tsx :: Refinar mostra Você define com contato e quantidade do formulário
+app/fila/buscar/assistente-categorias.dom.test.tsx :: sem nenhuma caixa marcada, Aplicar fica indisponível
+app/fila/buscar/assistente-categorias.dom.test.tsx :: sem tipo, Gerar sugestões fica indisponível com a orientação
+app/fila/buscar/assistente-categorias.dom.test.tsx :: só o primeiro CNAE vem marcado e Aplicar grava os marcados em cnaes
+app/fila/buscar/assistente-categorias.dom.test.tsx :: trocar categoria ou tipo descarta as sugestões
+app/fila/buscar/assistente-categorias.dom.test.tsx :: trocar o tipo volta a marcar só o primeiro CNAE do novo tipo
 app/fila/buscar/atendimento-historico.dom.test.tsx :: a_contatar abre o mesmo editor e recupera o resultado atualizado, a posição e a ação atual
 app/fila/buscar/atendimento-historico.dom.test.tsx :: atendimento abre o mesmo editor e recupera o resultado atualizado, a posição e a ação atual
 app/fila/buscar/atendimento-historico.dom.test.tsx :: contato confirmado na mesma lateral atualiza a linha do tempo e mantém o recibo
@@ -265,6 +282,7 @@ app/fila/buscar/resultados.test.tsx :: empresa sem telefone continua visível e 
 app/fila/buscar/resultados.test.tsx :: lista já criada mostra inclusão automática e não pede seleção manual
 app/fila/buscar/resultados.test.tsx :: pausa impede selecionar resultado mesmo quando há telefone válido
 app/fila/buscar/sugestoes-ia.test.tsx :: a alternativa automática fica nos prioritários e respeita pedidos de refinamento em texto
+app/fila/buscar/sugestoes-ia.test.tsx :: a especialidade não remove CNAE prioritário da categoria
 app/fila/buscar/sugestoes-ia.test.tsx :: aceita expansão selecionada como atividade principal e limita a escolha ao mesmo SKU
 app/fila/buscar/sugestoes-ia.test.tsx :: alternativas de títulos diferentes com os mesmos filtros confirmados aparecem uma vez
 app/fila/buscar/sugestoes-ia.test.tsx :: aproveita o CNAE válido mesmo quando a mesma resposta contém uma região, um filtro e outro público inválidos
@@ -272,12 +290,15 @@ app/fila/buscar/sugestoes-ia.test.tsx :: Banco fica desativado mesmo quando o as
 app/fila/buscar/sugestoes-ia.test.tsx :: Banco fica desativado quando a chave Claude ainda não foi configurada
 app/fila/buscar/sugestoes-ia.test.tsx :: Banco ignora restrições de nome e CNAE secundário quando o vendedor não pede
 app/fila/buscar/sugestoes-ia.test.tsx :: Banco preserva a localização se a UF sugerida conflita com a UF explícita
+app/fila/buscar/sugestoes-ia.test.tsx :: categoria e tipo mandam ao Claude os produtos e só os CNAEs daquele tipo
+app/fila/buscar/sugestoes-ia.test.tsx :: categoria inexistente é recusada sem chamar o Claude
 app/fila/buscar/sugestoes-ia.test.tsx :: CNAEs de iluminação e instalação funcionam com a rede do IBGE indisponível
 app/fila/buscar/sugestoes-ia.test.tsx :: confirma apenas CNAEs oficiais sem depender da API do IBGE ou consultar empresas
+app/fila/buscar/sugestoes-ia.test.tsx :: contato devolvido pelo Claude não chega à sugestão
 app/fila/buscar/sugestoes-ia.test.tsx :: dá ao Claude tempo adicional para a primeira geração com o esquema estruturado
 app/fila/buscar/sugestoes-ia.test.tsx :: descarta capital, seleção automática e filtros inválidos sem perder perfil válido nem CNAEs
 app/fila/buscar/sugestoes-ia.test.tsx :: descrição livre respeita o público explícito e não transforma exclusão em CNAE candidato
-app/fila/buscar/sugestoes-ia.test.tsx :: devolve filtros opcionais de perfil com o motivo comercial de cada um
+app/fila/buscar/sugestoes-ia.test.tsx :: devolve filtros opcionais de perfil com o motivo, descartando o contato sugerido pelo Claude
 app/fila/buscar/sugestoes-ia.test.tsx :: diferencia uma resposta cortada do Claude de um erro de rede
 app/fila/buscar/sugestoes-ia.test.tsx :: envia somente os públicos prioritários por padrão e rejeita um CNAE de expansão devolvido pela IA
 app/fila/buscar/sugestoes-ia.test.tsx :: limita os CNAEs a cada perfil do SKU, exibe o escopo e envia somente a ficha escolhida
@@ -302,6 +323,8 @@ app/fila/buscar/sugestoes-ia.test.tsx :: rejeita CNAE oficial sem relação com 
 app/fila/buscar/sugestoes-ia.test.tsx :: rejeita seleção inválida ou sem CNAE pertinente antes de consumir crédito
 app/fila/buscar/sugestoes-ia.test.tsx :: respeita uma janela de rate limit curta e limita a repetição a uma tentativa
 app/fila/buscar/sugestoes-ia.test.tsx :: restringe palavras empresariais ao trecho em que o vendedor pede o filtro de nome
+app/fila/buscar/sugestoes-ia.test.tsx :: sem resposta do Claude, a reserva do catálogo usa os CNAEs do tipo escolhido
+app/fila/buscar/sugestoes-ia.test.tsx :: tipo sem CNAE na categoria é recusado sem chamar o Claude
 app/fila/buscar/sugestoes-ia.test.tsx :: usa somente o CNAE verificado do público complementar escolhido quando a resposta está ilegível
 app/fila/carregamento.test.tsx :: Banco de empresas mostra carregamento imediato
 app/fila/carregamento.test.tsx :: Buscas no Google mostra carregamento imediato
@@ -534,6 +557,7 @@ app/funil/modal.dom.test.tsx :: modal aberto por negociação recupera recompra 
 app/funil/modal.dom.test.tsx :: modal oferece apenas próximo avanço e última etapa não tem select nem avanço
 app/funil/modal.dom.test.tsx :: negociação começa no menu sem abas ou Resumo e só prepara atendimento após tarefa explícita
 app/funil/modal.dom.test.tsx :: negociação mantém dados cadastrais no painel da empresa e abre sem modal
+app/funil/modal.dom.test.tsx :: no Funil, Ligar não preenche o Número usado (spec §2: sem preenchimento automático)
 app/funil/modal.dom.test.tsx :: nova edição enquanto a sentinela sai continua protegida no próximo Voltar
 app/funil/modal.dom.test.tsx :: perda de posse bloqueia escrita mas preserva rascunho para copiar
 app/funil/modal.dom.test.tsx :: preparação real captura versão só ao abrir Atendimento e preserva snapshot em outra aba
@@ -607,6 +631,7 @@ app/funil/quadro.dom.test.tsx :: troca de usuário não recupera o card nem o co
 app/funil/quadro.dom.test.tsx :: um vendedor não vê nem reenvia o comando de devolução de outro
 app/funil/quadro.dom.test.tsx :: ver empresa mostra dados; ação comum e deep-link abrem negociação operacional
 app/funil/quadro.test.tsx :: quadro mostra três etapas e cards essenciais sem busca nem telefone
+app/funil/quadro.test.tsx :: retorno com hora mostra a hora no card
 app/funil/use-envio-arquivo.dom.test.tsx :: comando inválido bloqueia nova intenção sem trocar a chave
 app/funil/use-envio-arquivo.dom.test.tsx :: duas instâncias compartilham trava e não sobrepõem a intenção anterior
 app/funil/use-envio-arquivo.dom.test.tsx :: persiste comando completo antes do envio e reutiliza a chave na recuperação pelo outro consumidor
@@ -696,6 +721,7 @@ app/meu-dia/painel.dom.test.tsx :: replay pendente protege Voltar em dados-retor
 app/meu-dia/painel.dom.test.tsx :: replay pendente protege Voltar em retorno/historico e libera a mesma seleção depois
 app/meu-dia/painel.dom.test.tsx :: resposta de histórico após remover e reabrir outra empresa não muda seleção
 app/meu-dia/painel.dom.test.tsx :: submit de filtro com venda suja pede descarte e permite continuar editando
+app/meu-dia/painel.dom.test.tsx :: tentar de novo: rótulo, última tentativa no lugar do passo e data com hora
 app/meu-dia/painel.dom.test.tsx :: venda confirmada fecha seleção após a sentinela sem abrir o próximo card
 app/meu-dia/painel.test.tsx :: a linha mostra o telefone principal e a última nota em uma linha, com data dd/mm e corte em 80
 app/meu-dia/painel.test.tsx :: agenda vazia e busca sem resultado dizem coisas diferentes
@@ -859,6 +885,7 @@ src/components/crm/card-empresa.dom.test.tsx :: callbacks recebem referência, g
 src/components/crm/card-empresa.dom.test.tsx :: card da busca salva e card indisponível ou arquivado não mostram telefones
 src/components/crm/card-empresa.dom.test.tsx :: card de cadastro mostra o telefone principal e não mostra Atividade
 src/components/crm/card-empresa.dom.test.tsx :: composição informativa não renderiza comandos mesmo com versão recebida; responsável é metadado
+src/components/crm/card-empresa.dom.test.tsx :: contador de tentativas aparece com 1 ou mais e some com 0 ou ausente
 src/components/crm/confirmacao-painel.dom.test.tsx :: confirmação compõe o diálogo do dono e conserva seus callbacks
 src/components/crm/criterios-banco.test.tsx :: histórico anterior mantém a descrição de uma lista e onde pesquisar
 src/components/crm/criterios-banco.test.tsx :: histórico mostra listas e exclusões de cada regime sem misturar datas
@@ -936,14 +963,23 @@ src/components/crm/shell.test.tsx :: grupos tem somente um item ativo na navega�
 src/components/crm/shell.test.tsx :: meu dia ativa seu próprio menu e aparece para o vendedor
 src/components/crm/shell.test.tsx :: usuários ativa seu menu e oferece tema próprio ao gestor
 src/components/crm/shell.test.tsx :: WhatsApp é exclusivo do menu do gestor
+src/components/crm/telefones-empresa.dom.test.tsx :: a situação usa a data civil que o banco manda, sem voltar um dia
+src/components/crm/telefones-empresa.dom.test.tsx :: Cancelar fecha os motivos sem marcar
 src/components/crm/telefones-empresa.dom.test.tsx :: compacta com dois números diz "mais 1 número"
+src/components/crm/telefones-empresa.dom.test.tsx :: compacta ignora riscados, situação e marcação
 src/components/crm/telefones-empresa.dom.test.tsx :: compacta mostra o principal e "mais 2 números", que abre a lista no card
+src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra a situação de cada número
 src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra todos com Ligar, WhatsApp e Copiar, contato e selo
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar escreve o texto formatado e anuncia "Copiado" por 2 s
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar sem permissão mostra a alternativa manual
+src/components/crm/telefones-empresa.dom.test.tsx :: Ligar e WhatsApp avisam qual número foi usado, sem impedir o link
 src/components/crm/telefones-empresa.dom.test.tsx :: lista vazia ou só inválidos mostra "Sem telefone cadastrado"
+src/components/crm/telefones-empresa.dom.test.tsx :: Marcar número abre os motivos na linha e Não existe chama marcar
 src/components/crm/telefones-empresa.dom.test.tsx :: mesmo número com máscaras diferentes aparece uma vez, e todas as ações usam o tamanho de 44 px
 src/components/crm/telefones-empresa.dom.test.tsx :: o selo ✓WA é uma imagem com o nome acessível "WhatsApp confirmado"
+src/components/crm/telefones-empresa.dom.test.tsx :: riscado sem autor aparece como sistema
+src/components/crm/telefones-empresa.dom.test.tsx :: riscados vêm por último, riscados, sem Ligar, com motivo, autor e Desfazer
+src/components/crm/telefones-empresa.dom.test.tsx :: sem marcacao não há botão de marcar nem Desfazer
 src/components/crm/telefones-empresa.dom.test.tsx :: sem número válido, o contato aparece acima de "Sem telefone cadastrado"
 src/components/crm/tema.dom.test.tsx :: tema escolhido na Gestão acompanha a galeria e volta à Gestão
 src/components/crm/tema.dom.test.tsx :: tema explícito prevalece e Sistema volta a acompanhar a preferência do dispositivo
@@ -1210,6 +1246,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-11-12-assistente-ia-perfil-empresa-banco.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-02-retorno-de-toque.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-09-ligacao-rapida.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-categorias-assistente-banco.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-tentativas.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-conexao-sem-heranca-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-fundacao-banco-design.md não tem caractere de controle literal
@@ -1279,6 +1316,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-11-13-mascote-ia-banco-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-02-retorno-de-toque-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-07-ligacao-rapida-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-categorias-assistente-banco-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-tentativas-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle existe documento para varrer, senão esta catraca não vigia nada
 src/docs.test.ts :: documentos sem caractere de controle NOTICE-componentes-ui.md não tem caractere de controle literal
@@ -1401,12 +1439,19 @@ src/features/contato/formulario-rodape.dom.test.tsx :: ações de recuperação 
 src/features/contato/formulario-rodape.dom.test.tsx :: ações externas continuam no formulário certo e preservam editor e envio ao ocultar o destino
 src/features/contato/formulario-rodape.dom.test.tsx :: sem destinoAcoes mantém rodapé legado e associação nativa de submit
 src/features/contato/formulario.dom.test.tsx :: a dica acompanha os botões no destino externo
+src/features/contato/formulario.dom.test.tsx :: com o formulário escondido (empresa a contatar), clicar em Ligar não cria rascunho
 src/features/contato/formulario.dom.test.tsx :: com rotuloSeguir, Registrar e próxima nasce desativado com a mesma dica e envia seguir
 src/features/contato/formulario.dom.test.tsx :: envio forçado sem resultado escolhido não chega ao servidor
 src/features/contato/formulario.dom.test.tsx :: falha ao registrar por Registrar e próxima não avança e mantém o rascunho
+src/features/contato/formulario.dom.test.tsx :: hora fica desabilitada sem data e some quando a data é apagada
+src/features/contato/formulario.dom.test.tsx :: Mandei mensagem no WhatsApp vem depois de Liguei, não falei e põe o canal WhatsApp
+src/features/contato/formulario.dom.test.tsx :: Número usado só aparece com telefones e numeroEscolhido o preenche com o canal
+src/features/contato/formulario.dom.test.tsx :: o envio leva número, canal e hora
 src/features/contato/formulario.dom.test.tsx :: Prospecção abre sem resultado marcado e Registrar espera a escolha
 src/features/contato/formulario.dom.test.tsx :: rascunho sem escolha restaurado da sessão não vira erro, e o antigo com Não liguei mantém a escolha
 src/features/contato/formulario.dom.test.tsx :: Registrar continua enviando sem seguir, e sem rotuloSeguir não há segundo botão
+src/features/contato/formulario.dom.test.tsx :: sair de Mandei mensagem devolve o canal do último clique, ou nenhum
+src/features/contato/formulario.dom.test.tsx :: sem data, avisa quando volta sozinho ou que o retorno combinado continua
 src/features/contato/formulario.dom.test.tsx :: tipo inicial explícito continua marcado
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta false)
 src/features/contato/formulario.test.tsx :: arquivo após resposta perdida mantém confirmação do mesmo comando (rota direta true)
@@ -1427,6 +1472,11 @@ src/features/contato/formulario.test.tsx :: rodapé contextual bloqueia Cancelar
 src/features/contato/formulario.test.tsx :: rodapé contextual salva atendimento e Cancelar delega à guarda sem limpar o rascunho
 src/features/contato/formulario.test.tsx :: sucesso confirmado conserva confirmação se falhar callback
 src/features/contato/formulario.test.tsx :: sucesso confirmado conserva confirmação se falhar storage
+src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo com tentativas contato com número mostra o número no título
+src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo com tentativas contatos e marcações saem juntos, do mais recente para o mais antigo
+src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo com tentativas marcação aparece com o número, o motivo e o autor
+src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo com tentativas outro motivo e desfazer têm o próprio texto
+src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo com tentativas próximo passo com hora mostra a data e a hora
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo contato sem autor nao quebra o render
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo lista vazia diz que ninguem ligou ainda, e nao fica em branco
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo mostra o proximo passo combinado quando ha
@@ -1435,11 +1485,16 @@ src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo não liguei conserv
 src/features/contato/linha-do-tempo.test.tsx :: LinhaDoTempo tipo desconhecido cai no proprio texto, sem quebrar
 src/features/contato/mensagens.test.ts :: conflito explica preservação do rascunho e nunca promete devolução ou expiração
 src/features/contato/rascunho.test.ts :: baseline de acompanhamento intocado e editado/revertido
+src/features/contato/rascunho.test.ts :: envio salvo antes desta fatia volta igual quando o valor é o mesmo
 src/features/contato/rascunho.test.ts :: envio sem resultado escolhido não é preparado
+src/features/contato/rascunho.test.ts :: hora sem data vira vazio e mensagem enviada leva canal whatsapp
 src/features/contato/rascunho.test.ts :: qualquer campo ou escolha diferente identifica anotações a preservar
+src/features/contato/rascunho.test.ts :: rascunho antigo, sem os três campos, é lido com vazio; tipo errado é erro
 src/features/contato/rascunho.test.ts :: rascunho com posse continua em acompanhamento
 src/features/contato/rascunho.test.ts :: rascunho inicial da Prospecção não tem tipo
+src/features/contato/rascunho.test.ts :: rascunho inicial tem número, canal e hora vazios
 src/features/contato/rascunho.test.ts :: rascunhoAlterado compara com o ponto de partida sem escolha
+src/features/contato/rascunho.test.ts :: rascunhoAlterado ignora campos novos ausentes
 src/features/contato/rascunho.test.ts :: sessão com tipo vazio e sessão antiga com nao_liguei são lidas sem erro
 src/features/contato/regras.test.ts :: validarContatoDireto aceita número, canal e hora válidos
 src/features/contato/regras.test.ts :: validarContatoDireto acompanhamento requer fase comercial e próximo passo, não liguei preserva atividade honesta
@@ -1944,6 +1999,7 @@ src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia cap
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"10.5"})
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"10000000000000"})
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco bloqueia capital inválido ou acima de um máximo preservado ({"capitalMinimo":"60000"})
+src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco contato vindo da sugestão não muda o contato do formulário
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco preserva a escrita de um valor inteiro existente com duas casas decimais
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco preserva períodos de exclusão quando a sugestão mantém as mesmas exclusões
 src/lib/assistente-ia-banco.test.ts :: perfil de comprador no Banco somente MEI substitui portes e datas de exclusão após seleção explícita
@@ -1981,6 +2037,15 @@ src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecçã
 src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção reconhece um produto inequívoco em "Vendo garrafa para cachorro de acrílico"
 src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção restringe o cabo aos públicos e à especialidade de acessórios de instalação
 src/lib/assistente-ia-catalogo.test.ts :: catálogo do assistente de prospecção usa exclusivamente CNAEs do IBGE e especialidades do SKU em cada público
+src/lib/assistente-ia-categorias-banco.test.ts :: a categoria junta nome, ficha e especialidades de todos os produtos
+src/lib/assistente-ia-categorias-banco.test.ts :: as 20 categorias cobrem os 40 SKUs, cada SKU uma vez, nenhuma vazia
+src/lib/assistente-ia-categorias-banco.test.ts :: bomba de ar e organizador ficam em categorias separadas, com lojas e distribuidores
+src/lib/assistente-ia-categorias-banco.test.ts :: câmeras: tipos, contagem de produtos e prioritários antes no empate
+src/lib/assistente-ia-categorias-banco.test.ts :: o tipo sai da divisão do CNAE, com atacado na descrição valendo distribuidor
+src/lib/assistente-ia-categorias-banco.test.ts :: pet ordena pelo número de produtos e nenhum tipo passa do teto
+src/lib/assistente-ia-categorias-banco.test.ts :: projetores mostram Lojas de games na lista de Lojas
+src/lib/assistente-ia-categorias-banco.test.ts :: SKUs da mesma categoria têm os mesmos CNAEs prioritários
+src/lib/assistente-ia-categorias-banco.test.ts :: todo par de SKUs da mesma categoria divide pelo menos 2/3 dos CNAEs
 src/lib/assistente-ia-cnaes-banco.test.ts :: Games nos projetores depende de escolha explícita e a justificativa acompanha o SKU
 src/lib/assistente-ia-cnaes-banco.test.ts :: mantém compradores de segurança, instalação e monitoramento em públicos separados
 src/lib/assistente-ia-cnaes-banco.test.ts :: os 40 SKUs têm CNAEs prioritários e expansão com códigos do IBGE
@@ -2468,6 +2533,8 @@ src/server/backup/pacote.test.ts :: selecionarExpirados recusa quantidade de ret
 src/server/backup/pacote.test.ts :: selecionarExpirados seleciona os antigos por data sem modificar a lista recebida
 src/server/backup/windows.test.ts :: preparo do backup Windows gera chave recuperável, protege operacionalmente e não sobrescreve preparo
 src/server/backup/windows.test.ts :: preparo do backup Windows recusa estado fora de LOCALAPPDATA antes de gerar chave
+src/server/busca-empresas/categorias-banco.test.ts :: a visão traz a descrição oficial de cada CNAE
+src/server/busca-empresas/categorias-banco.test.ts :: o Google recusa entrada por categoria
 src/server/casa-dados/cliente.test.ts :: bloqueio do fornecedor, CNPJ inválido e quantidade além da solicitada são recusados
 src/server/casa-dados/cliente.test.ts :: chave ausente ou com quebra de linha e filtros incompatíveis não fazem HTTP
 src/server/casa-dados/cliente.test.ts :: classifica HTTP 401 sem retry
