@@ -708,3 +708,17 @@ test('Outro número só aponta aria-controls para a lista quando ela existe', as
   expect(outro.getAttribute('aria-expanded')).toBe('true')
   expect(document.getElementById(outro.getAttribute('aria-controls')!)).not.toBeNull()
 })
+
+test('com todos os números riscados, o modo mostra os riscados com Desfazer', async () => {
+  paginas({ 1: [empresa('a', { telefones: ['31988887777'] })] }, 1)
+  m.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [], telefones: { ...TELEFONES_AGORA, lista: [],
+    riscados: [{ numero: '31988887777', motivo: 'nao_existe', por: 'Ana', em: '2026-12-09T12:00:00Z' }] } })
+  m.desmarcar.mockResolvedValue({ ok: true, alterada: true })
+  await montar()
+  expect(host.querySelector('a[href^="tel:"]')).toBeNull()
+  expect(host.textContent).toContain('Sem telefone cadastrado')
+  expect(host.textContent).toContain('Não existe · Ana')
+  await clicar(host.querySelector<HTMLButtonElement>('button[aria-label="Desfazer marcação de (31) 98888-7777"]')!)
+  expect(m.desmarcar).toHaveBeenCalledWith('a', '31988887777')
+  expect(m.historico).toHaveBeenCalledTimes(2)
+})
