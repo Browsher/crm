@@ -90,9 +90,9 @@ test('Carteira exibe cards responsivos e conserva lista, filtros, rolagem e foco
   const clientes = page.getByRole('region', { name: 'Clientes', exact: true })
   await expect(clientes.getByRole('article').first()).toHaveAccessibleName('Carteira Visual Aurora')
   await expect(clientes.getByRole('article').last()).toHaveAccessibleName('Carteira Visual Boreal')
-  // Os únicos botões dos cards são o Copiar dos telefones; o resto é link (Ver cliente, Ligar, WhatsApp).
-  await expect(clientes.getByRole('button')).toHaveCount(2)
-  await expect(clientes.getByRole('button', { name: /^Copiar \(/ })).toHaveCount(2)
+  // Os cards não têm botão: Ver cliente, Ligar e WhatsApp são links.
+  await expect(clientes.getByRole('button')).toHaveCount(0)
+  await expect(clientes.getByRole('link', { name: /^Ligar para \(/ })).toHaveCount(2)
   await conferirTamanhos(page, testInfo, 'cards')
 
   await page.getByLabel('Nome', { exact: true }).fill('Aurora')
