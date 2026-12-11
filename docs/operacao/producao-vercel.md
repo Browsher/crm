@@ -458,3 +458,22 @@ produção anterior era a main `59779bf` (`dpl_FicnvDFzEgXaRpXi5dwzZNxqNvex`).
   última tentativa foi "não atendeu" e que estavam sem retorno, a maioria
   atrasada (ver `docs/db/0065.md`, "Tentar de novo").
 - Variáveis, Google, workflow e planilha não foram alterados.
+
+## Main 1d3d301 publicada em 11/12/2026
+
+A main `1d3d301` (PR #108, Next 16.4.1 → 16.4.6, fora da faixa vulnerável
+16.0.0 a 16.4.4) foi publicada no deployment `dpl_CHAavcHo6koEj83Ef5x6ppTwYgUT`,
+READY, e promovida para o endereço estável
+[CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A produção anterior
+era a main `a222bc4` (`dpl_GdtqqxSZ4XyqCdFdTABaxN18MoYc`).
+
+- **Banco:** nenhuma migração nesta publicação; a 0065 já estava aplicada.
+- **Fonte:** cópia limpa da main em worktree separada. O `.env.local` que o
+  `vercel link` baixou foi apagado e a mudança que ele fez no `.gitignore` foi
+  desfeita antes do envio.
+- **CI:** a `catraca` do #108 passou depois de a branch ser atualizada com a
+  main que já trazia a fatia 2 (#111 e #112).
+- **Online:** o endereço estável aponta para o novo deployment; `/login`
+  retornou 200, e `/meu-dia`, `/gestao`, `/fila/localizar` e `/funil` sem
+  sessão retornaram 307 para login. Não se criou sessão online.
+- Variáveis, Google, workflow e planilha não foram alterados.
