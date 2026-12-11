@@ -477,3 +477,56 @@ era a main `a222bc4` (`dpl_GdtqqxSZ4XyqCdFdTABaxN18MoYc`).
   retornou 200, e `/meu-dia`, `/gestao`, `/fila/localizar` e `/funil` sem
   sessão retornaram 307 para login. Não se criou sessão online.
 - Variáveis, Google, workflow e planilha não foram alterados.
+
+## Main 24c33fa publicada em 11/12/2026
+
+A main `24c33fa` (PRs #109, #114, #105 e #113, além dos registros #115 e #107)
+foi publicada no deployment `dpl_GMaEocRUjafKvxJ3iFwAkqgPy5ER`, READY, e
+promovida para o endereço estável
+[CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A produção anterior
+era a main `1d3d301` (`dpl_CHAavcHo6koEj83Ef5x6ppTwYgUT`).
+
+- **O que entrou:** modo ligação, uma empresa por vez da prospecção pessoal
+  (#113, rota nova `/fila/ligacao`); telefones com ícones de Ligar e WhatsApp,
+  sem Copiar, e dois números à vista no card (#105); cross-spawn 7.1.2 e
+  zod 4.6.6 pelo npm audit (#109); minimatch e typescript-eslint, só no
+  lockfile (#114).
+- **Banco:** nenhuma migração nesta publicação; nenhum arquivo novo em
+  `db/migracoes` desde `1d3d301`.
+- **Fonte:** cópia limpa da main em worktree separada. O `.env.local` que o
+  `vercel link` baixou foi apagado e a mudança que ele fez no `.gitignore` foi
+  desfeita antes do envio. Preparado com `--prod --skip-domain`, conferido e
+  então promovido.
+- **CI:** cada PR passou na `catraca` depois de atualizado com a main, um por
+  vez; a do #113 já rodou com o #105 dentro, e a árvore publicada é idêntica à
+  do último commit do #113. A CI da main em `24c33fa` falhou na primeira
+  tentativa num teste de navegador instável ("tarefa 9: toque em 1280px", em
+  `tests/e2e/redesign-crm.spec.ts`, por tempo esgotado) e passou ao rodar de
+  novo, com o mesmo código.
+- **Online:** antes da promoção, o deployment novo respondeu `/login` 200 e
+  `/fila/ligacao` 307 para login. Depois, o endereço estável aponta para o novo
+  deployment; `/login` retornou 200, e `/meu-dia`, `/gestao`,
+  `/fila/localizar`, `/fila/ligacao` e `/funil` sem sessão retornaram 307 para
+  login. Não se criou sessão online.
+- Variáveis, Google, workflow e planilha não foram alterados.
+
+## Main cb1eea0 publicada em 11/12/2026
+
+A main `cb1eea0` (PR #117: o Meu dia volta aos telefones com Ligar, WhatsApp e
+Copiar escritos, um número à vista e os outros em "mais N") foi publicada no
+deployment `dpl_7pCuHnwJXrMR2eeFuW8WB9usduos`, READY, e promovida para o
+endereço estável [CRM Prospecção](https://crm-prospeccao-bice.vercel.app). A
+produção anterior era a main `24c33fa` (`dpl_GMaEocRUjafKvxJ3iFwAkqgPy5ER`).
+
+- **Banco:** nenhuma migração nesta publicação.
+- **Fonte:** a mesma cópia limpa em worktree separada da publicação anterior,
+  posta em `cb1eea0`; sem `.env.local` e sem mudança no `.gitignore`.
+  Preparado com `--prod --skip-domain`, conferido e então promovido.
+- **CI:** a `catraca` do #117 passou com a branch em dia com a main; a árvore
+  publicada é idêntica à do último commit do #117.
+- **Online:** antes da promoção, o deployment novo respondeu `/login` 200 e
+  `/meu-dia` e `/fila/ligacao` 307 para login. Depois, o endereço estável aponta
+  para o novo deployment; `/login` retornou 200, e `/meu-dia`, `/gestao`,
+  `/fila/localizar`, `/fila/ligacao` e `/funil` sem sessão retornaram 307 para
+  login. Não se criou sessão online.
+- Variáveis, Google, workflow e planilha não foram alterados.
