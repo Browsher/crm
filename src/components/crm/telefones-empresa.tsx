@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
+import { MessageCircle, Phone } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import type { CanalContato } from '@/src/lib/atendimento'
 import { linkTelefone, MOTIVO_RISCO, type LinkTelefone, type MotivoRisco, type TelefoneRiscado, type TentativasNumero } from '@/src/lib/telefone'
@@ -18,7 +19,8 @@ type Props = {
   marcacao?: { marcar: (telefone: string, motivo: MotivoRisco) => Promise<boolean>; desmarcar: (telefone: string) => Promise<boolean> }
 }
 
-const AVISO_FALHA = 'Não foi possível copiar. Selecione o número e copie manualmente.'
+// No card, até dois números ficam à vista; do terceiro em diante, atrás de "mais N".
+const VISIVEIS_NA_COMPACTA = 2
 const AVISO_MARCACAO = 'Não foi possível marcar o número. Tente novamente.'
 const MOTIVOS = Object.keys(MOTIVO_RISCO) as MotivoRisco[]
 const diaMes = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
@@ -37,8 +39,6 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
   const [aviso, setAviso] = useState('')
   const [escolhendo, setEscolhendo] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
-  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
-  useEffect(() => () => { if (temporizador.current) clearTimeout(temporizador.current) }, [])
 
   const compacta = variante === 'compacta'
   const numeros = telefones.map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
@@ -59,18 +59,6 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
     else setAviso(AVISO_MARCACAO)
   }
 
-  async function copiar(texto: string) {
-    if (temporizador.current) clearTimeout(temporizador.current)
-    temporizador.current = null
-    try {
-      await navigator.clipboard.writeText(texto)
-      setAviso('Copiado')
-      temporizador.current = setTimeout(() => setAviso(''), 2000)
-    } catch {
-      setAviso(AVISO_FALHA)
-    }
-  }
-
   const linhasRiscadas = listaRiscados.map(({ r, link }) => <li key={'riscado:' + link.digitos} className={styles.riscado}>
     <span className={styles.numero}><s>{link.texto}</s></span>
     <span className={styles.situacao}>{`${MOTIVO_RISCO[r.motivo]} · ${r.por ?? 'sistema'} · ${dia(r.em)}`}</span>
@@ -87,8 +75,8 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
   </div>
 
   const confirmado = whatsappConfirmado ? linkTelefone(whatsappConfirmado)?.digitos : undefined
-  const visiveis = compacta && !aberta ? numeros.slice(0, 1) : numeros
-  const restantes = numeros.length - 1
+  const visiveis = compacta && !aberta ? numeros.slice(0, VISIVEIS_NA_COMPACTA) : numeros
+  const restantes = numeros.length - VISIVEIS_NA_COMPACTA
 
   return <div className={styles.raiz}>
     {contato}
@@ -103,12 +91,13 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
           </span>
           <span className={styles.acoes}>
             <Button asChild variant="outline" size="lg" className={styles.acao}>
-              <a href={n.tel} aria-label={`Ligar para ${n.texto}`} onClick={() => aoUsar?.(n.digitos, 'ligacao')}>Ligar</a>
+              <a href={n.tel} aria-label={`Ligar para ${n.texto}`} title="Ligar" onClick={() => aoUsar?.(n.digitos, 'ligacao')}><Phone aria-hidden="true" /></a>
             </Button>
             <Button asChild variant="outline" size="lg" className={styles.acao}>
-              <a href={n.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp para ${n.texto}`} onClick={() => aoUsar?.(n.digitos, 'whatsapp')}>WhatsApp</a>
+              <a href={n.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp para ${n.texto}`} title="WhatsApp" onClick={() => aoUsar?.(n.digitos, 'whatsapp')}>
+                <MessageCircle aria-hidden="true" />
+              </a>
             </Button>
-            <Button type="button" variant="outline" size="lg" className={styles.acao} aria-label={`Copiar ${n.texto}`} onClick={() => copiar(n.texto)}>Copiar</Button>
             {marcar && escolhendo !== n.digitos && <Button type="button" variant="ghost" size="lg" aria-label={`Marcar número ${n.texto}`} disabled={ocupada}
               onClick={() => { setAviso(''); setEscolhendo(n.digitos) }}>Marcar número</Button>}
           </span>

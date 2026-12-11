@@ -77,7 +77,7 @@ test('seção Telefones da empresa mostra as variantes completa, compacta e o va
   expect(secao.querySelector('h2')?.textContent).toBe('Telefones da empresa')
   expect(secao.querySelector('a[href="tel:+551133334444"]')).not.toBeNull()
   expect(secao.querySelectorAll('[aria-label="WhatsApp confirmado"]')).toHaveLength(2)
-  expect([...secao.querySelectorAll('button')].some((b) => b.textContent === 'mais 2 números')).toBe(true)
+  expect([...secao.querySelectorAll('button')].some((b) => b.textContent === 'mais 1 número')).toBe(true)
   expect(secao.textContent).toContain('Sem telefone cadastrado')
 })
 

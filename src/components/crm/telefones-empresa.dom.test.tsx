@@ -9,8 +9,6 @@ let host: HTMLDivElement
 afterEach(async () => {
   if (root) await act(async () => root.unmount())
   host?.remove()
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
 })
 async function montar(props: Parameters<typeof TelefonesEmpresa>[0]) {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
@@ -19,29 +17,41 @@ async function montar(props: Parameters<typeof TelefonesEmpresa>[0]) {
 const tres = ['1133334444', '11988887777', '1144445555']
 const status = () => host.querySelector('[role=status]')!
 
-test('completa mostra todos com Ligar, WhatsApp e Copiar, contato e selo', async () => {
+test('completa mostra todos com ícones de Ligar e WhatsApp, contato e selo, sem Copiar', async () => {
   await montar({ telefones: tres, contatoNome: 'Maria', whatsappConfirmado: '11988887777', variante: 'completa' })
   expect(host.textContent).toContain('(11) 3333-4444')
   expect(host.textContent).toContain('(11) 98888-7777')
   expect(host.textContent).toContain('(11) 4444-5555')
-  expect(host.querySelector('a[href="tel:+551133334444"]')?.getAttribute('aria-label')).toBe('Ligar para (11) 3333-4444')
+  const ligar = host.querySelector('a[href="tel:+551133334444"]')!
+  expect(ligar.getAttribute('aria-label')).toBe('Ligar para (11) 3333-4444')
+  expect(ligar.getAttribute('title')).toBe('Ligar')
+  expect(ligar.textContent).toBe('')
+  expect(ligar.querySelector('svg')).not.toBeNull()
   const wa = host.querySelector('a[href="https://wa.me/5511988887777"]')!
   expect(wa.getAttribute('target')).toBe('_blank')
   expect(wa.getAttribute('rel')).toBe('noopener noreferrer')
   expect(wa.getAttribute('aria-label')).toBe('WhatsApp para (11) 98888-7777')
-  expect([...host.querySelectorAll('button')].filter(b => b.textContent === 'Copiar')).toHaveLength(3)
-  expect(host.querySelector('button[aria-label="Copiar (11) 3333-4444"]')).not.toBeNull()
+  expect(wa.getAttribute('title')).toBe('WhatsApp')
+  expect(wa.textContent).toBe('')
+  expect(wa.querySelector('svg')).not.toBeNull()
+  expect(host.querySelectorAll('button')).toHaveLength(0)
+  expect(host.textContent).not.toContain('Copiar')
   expect(host.textContent).toContain('Contato: Maria')
   const selos = host.querySelectorAll('[aria-label="WhatsApp confirmado"]')
   expect(selos).toHaveLength(1)
   expect(selos[0].closest('li')?.textContent).toContain('(11) 98888-7777')
-  expect(host.querySelectorAll('[role=status]')).toHaveLength(1)
 })
 
-test('compacta mostra o principal e "mais 2 números", que abre a lista no card', async () => {
+test('compacta com dois números mostra os dois, sem botão de abrir', async () => {
+  await montar({ telefones: tres.slice(0, 2), variante: 'compacta' })
+  expect(host.querySelectorAll('li')).toHaveLength(2)
+  expect(host.querySelectorAll('button')).toHaveLength(0)
+})
+
+test('compacta com três mostra dois e "mais 1 número", que abre a lista no card', async () => {
   await montar({ telefones: tres, variante: 'compacta' })
-  expect(host.querySelectorAll('li')).toHaveLength(1)
-  const mais = [...host.querySelectorAll('button')].find(b => b.textContent === 'mais 2 números')!
+  expect(host.querySelectorAll('li')).toHaveLength(2)
+  const mais = [...host.querySelectorAll('button')].find(b => b.textContent === 'mais 1 número')!
   expect(mais.getAttribute('aria-expanded')).toBe('false')
   const alvo = mais.getAttribute('aria-controls')!
   await act(async () => mais.click())
@@ -50,9 +60,10 @@ test('compacta mostra o principal e "mais 2 números", que abre a lista no card'
   expect(document.getElementById(alvo)?.querySelectorAll('li')).toHaveLength(3)
 })
 
-test('compacta com dois números diz "mais 1 número"', async () => {
-  await montar({ telefones: tres.slice(0, 2), variante: 'compacta' })
-  expect([...host.querySelectorAll('button')].some(b => b.textContent === 'mais 1 número')).toBe(true)
+test('dois números iguais aparecem uma vez só', async () => {
+  await montar({ telefones: ['11988887777', '(11) 98888-7777'], variante: 'compacta' })
+  expect(host.querySelectorAll('li')).toHaveLength(1)
+  expect(host.querySelectorAll('button')).toHaveLength(0)
 })
 
 test('lista vazia ou só inválidos mostra "Sem telefone cadastrado"', async () => {
@@ -78,30 +89,10 @@ test('o selo ✓WA é uma imagem com o nome acessível "WhatsApp confirmado"', a
   expect(selo.textContent).toBe('✓WA')
 })
 
-test('Copiar escreve o texto formatado e anuncia "Copiado" por 2 s', async () => {
-  vi.useFakeTimers()
-  const escrever = vi.fn().mockResolvedValue(undefined)
-  vi.stubGlobal('navigator', { clipboard: { writeText: escrever } })
-  await montar({ telefones: ['1133334444'], variante: 'completa' })
-  expect(status().textContent).toBe('')
-  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Copiar (11) 3333-4444"]')!.click())
-  expect(escrever).toHaveBeenCalledWith('(11) 3333-4444')
-  expect(status().textContent).toBe('Copiado')
-  await act(async () => { vi.advanceTimersByTime(2000) })
-  expect(status().textContent).toBe('')
-})
-
-test('Copiar sem permissão mostra a alternativa manual', async () => {
-  vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('negado')) } })
-  await montar({ telefones: ['1133334444'], variante: 'completa' })
-  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Copiar (11) 3333-4444"]')!.click())
-  expect(status().textContent).toBe('Não foi possível copiar. Selecione o número e copie manualmente.')
-})
-
 test('mesmo número com máscaras diferentes aparece uma vez, e todas as ações usam o tamanho de 44 px', async () => {
   await montar({ telefones: ['1133334444', '(11) 3333-4444', '+55 11 3333-4444', '11988887777', '1144445555'], variante: 'compacta' })
-  expect(host.querySelectorAll('li')).toHaveLength(1)
-  expect([...host.querySelectorAll('button')].some(b => b.textContent === 'mais 2 números')).toBe(true)
+  expect(host.querySelectorAll('li')).toHaveLength(2)
+  expect([...host.querySelectorAll('button')].some(b => b.textContent === 'mais 1 número')).toBe(true)
   for (const el of host.querySelectorAll('a, button')) expect(el.getAttribute('data-size')).toBe('lg')
 })
 
@@ -165,7 +156,7 @@ test('Marcar número abre os motivos na linha e Não existe chama marcar', async
   expect([...linha.querySelectorAll('button')].map(b => b.textContent)).toEqual(expect.arrayContaining(['Não existe', 'É de outra empresa', 'Cancelar']))
   await act(async () => [...linha.querySelectorAll('button')].find(b => b.textContent === 'Não existe')!.click())
   expect(marcar).toHaveBeenCalledWith('11977776666', 'nao_existe')
-  // Ocupados: os botões da marcação. Copiar continua útil enquanto espera.
+  // Ocupados: os botões da marcação. Ligar e WhatsApp continuam úteis enquanto espera.
   expect([...linha.querySelectorAll('[role=group] button')].every(b => (b as HTMLButtonElement).disabled)).toBe(true)
   await act(async () => responder(false))
   expect(status().textContent).toBe('Não foi possível marcar o número. Tente novamente.')
