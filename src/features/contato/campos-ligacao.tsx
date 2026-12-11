@@ -83,7 +83,11 @@ export function CamposLigacao({ atual, alterar, congelado, idBase }: Props) {
   const quandoId = idBase + '-quando'
   return <>
     <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium">Como foi?</legend>
+      {/* As teclas só valem com teclado físico: no celular a dica some, como os números ao lado de cada resultado. */}
+      <legend className="mb-2 flex w-full flex-wrap items-baseline justify-between gap-x-4 text-sm font-medium">
+        <span>Como foi?</span>
+        <span className="hidden text-[13px] font-normal text-muted-foreground md:inline">Atalhos do teclado: 1 a 4</span>
+      </legend>
       <div className="grid grid-cols-2 gap-2">
         {RESULTADOS.map((r, i) => <label key={r.tipo} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-border px-3 py-3 transition-transform active:scale-[.97] has-[:checked]:border-primary has-[:checked]:bg-accent has-[:disabled]:cursor-not-allowed">
           <Choice type="radio" name="tipo" value={r.tipo} className="mt-0.5" disabled={congelado} checked={atual.tipo === r.tipo} onChange={() => escolher(r.tipo)} />

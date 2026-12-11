@@ -94,7 +94,7 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, marcacoes, telefo
               <Button asChild size="lg" className={styles.ligar}><a href={principal.tel} onClick={() => aoUsar(principal.digitos, 'ligacao')}>Ligar</a></Button>
               <div className={styles.acoesMenores}>
                 <Button asChild variant="outline" size="lg"><a href={principal.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => aoUsar(principal.digitos, 'whatsapp')}>WhatsApp</a></Button>
-                {numeros.length > 1 && <Button type="button" variant="outline" size="lg" aria-expanded={outrosAbertos} aria-controls={ids + '-outros'} onClick={() => setOutrosAbertos(!outrosAbertos)}>Outro número ({numeros.length - 1})</Button>}
+                {numeros.length > 1 && <Button type="button" variant="outline" size="lg" aria-expanded={outrosAbertos} aria-controls={outrosAbertos ? ids + '-outros' : undefined} onClick={() => setOutrosAbertos(!outrosAbertos)}>Outro número ({numeros.length - 1})</Button>}
                 {verFicha}
               </div>
               {outrosAbertos && <div id={ids + '-outros'} className={styles.outros}>
@@ -111,7 +111,6 @@ export function EmpresaFoco({ empresa, focarTitulo, historico, marcacoes, telefo
             </>}
         </div>
         <div className={styles.registro}>
-          <p className={styles.dicaTeclas}>Atalhos do teclado: 1 a 4</p>
           {formulario}
           <Button type="button" variant="ghost" size="lg" className={styles.pular} disabled={pularBloqueado}
             aria-describedby={pularBloqueado ? idMotivoBloqueio : undefined} onClick={aoPular}>Pular esta empresa</Button>

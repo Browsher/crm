@@ -1591,6 +1591,12 @@ não prova o que acontece fora do navegador, quando o Ligar chega ao aparelho.
   retorno só com data. Quem precisar deles registra pelo painel de
   atendimento da Localizar. Gatilho: o vendedor pedir para registrar
   mensagem ou hora sem sair do modo.
+- **Número riscado no modo, com um só número sobrando:** os riscados aparecem
+  em Outro número, que só existe com mais de um número para ligar. Riscado o
+  principal e sobrando um, o riscado some da tela do modo; o Desfazer fica no
+  painel de atendimento da Localizar. Com todos riscados, o modo mostra os
+  riscados com Desfazer no lugar de "Sem telefone cadastrado". Gatilho: um
+  vendedor riscar por engano no modo e não achar como desfazer.
 - **Contadores do dia** ("Hoje: 14 ligações, 4 conversas", do mockup): pedem
   leitura nova no banco e não mudam a discagem. O cabeçalho mostra o progresso
   da rodada.

@@ -697,3 +697,14 @@ test('Começar pelo painel mantém a rodada cuja empresa da vez tem envio sem re
   expect(nomeDaVez()).toBe('Empresa C')
   expect(botao('Confirmar envio anterior')).toBeTruthy()
 })
+
+test('Outro número só aponta aria-controls para a lista quando ela existe', async () => {
+  paginas({ 1: [empresa('a', { telefones: ['31988887777', '3133334444'] })] }, 1)
+  await montar()
+  const outro = botao('Outro número (1)')!
+  expect(outro.getAttribute('aria-expanded')).toBe('false')
+  expect(outro.hasAttribute('aria-controls')).toBe(false)
+  await clicar(outro)
+  expect(outro.getAttribute('aria-expanded')).toBe('true')
+  expect(document.getElementById(outro.getAttribute('aria-controls')!)).not.toBeNull()
+})

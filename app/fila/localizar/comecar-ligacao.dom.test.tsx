@@ -30,7 +30,7 @@ async function abrir() {
   await act(async () => botao('Modo ligação')!.click())
 }
 function href(): URL {
-  const a = [...document.body.querySelectorAll('a')].find(l => /^Começar \d+ ligações$/.test(l.textContent ?? ''))
+  const a = [...document.body.querySelectorAll('a')].find(l => /^Começar \d+ ligaç(ão|ões)$/.test(l.textContent ?? ''))
   return new URL(a!.getAttribute('href')!, 'http://localhost')
 }
 async function trocar(select: HTMLSelectElement, valor: string) {
@@ -143,4 +143,30 @@ test('resposta lenta de uma consulta antiga não sobrescreve a mais nova', async
   await act(async () => pendentes[0]({ ok: true, empresas: [], total: 99 }))
   expect(document.body.textContent).toContain('3 empresas para ligar')
   expect(document.body.textContent).not.toContain('99')
+})
+
+test('com uma empresa só, o texto e o botão ficam no singular', async () => {
+  respondeTotal(1)
+  await montar({ nicho: 'Restaurantes' })
+  await abrir()
+  expect(document.body.textContent).toContain('1 empresa para ligar, as mais recentes primeiro.')
+  expect(document.body.textContent).not.toContain('1 empresas')
+  expect(botao('Começar 1 ligação')!.tagName).toBe('A')
+  expect(href().pathname).toBe('/fila/ligacao')
+})
+
+test('Também filtrando por mostra os filtros como a Localizar, sem códigos', async () => {
+  respondeTotal(5)
+  await montar({ porte: 'ME', aberturaDe: '2015-03-02', aberturaAte: '2020-12-31', uf: 'MG' })
+  await abrir()
+  const itens = [...document.body.querySelectorAll('li')].map(li => li.textContent)
+  expect(itens).toContain('Porte: Microempresa (ME)')
+  expect(itens).toContain('Abertura a partir de: 02/03/2015')
+  expect(itens).toContain('Abertura até: 31/12/2020')
+  expect(itens).toContain('Estado: MG')
+  await act(async () => root.unmount())
+  root = createRoot(host)
+  await montar({ porte: 'sem' })
+  await abrir()
+  expect([...document.body.querySelectorAll('li')].map(li => li.textContent)).toContain('Porte: Sem informação')
 })

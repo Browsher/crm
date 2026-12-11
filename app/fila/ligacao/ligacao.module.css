@@ -34,9 +34,7 @@
 .outros { padding-top: 4px; }
 .semTelefone { margin: 0; font-size: 18px; font-weight: 600; }
 
-.registro { position: relative; display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
-/* Ao lado do "Como foi?", que é a primeira linha do formulário. */
-.dicaTeclas { position: absolute; top: 16px; right: 0; margin: 0; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
+.registro { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
 .pular { justify-self: start; }
 .motivoBloqueio { margin: 0; font-size: 14px; color: var(--muted-foreground); }
 
@@ -55,7 +53,7 @@
 .contagens dd { margin: 0; font-size: 24px; line-height: 32px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .acoesFim { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Celular: o quadro Sobre a empresa desce, os resultados já ficam em duas colunas e as teclas somem. */
+/* Celular: o quadro Sobre a empresa desce e os resultados já ficam em duas colunas. */
 @media (max-width: 767px) {
   .cabecalho { padding: 10px 12px; gap: 8px 12px; }
   .titulo h1 { font-size: 18px; line-height: 24px; }
@@ -65,5 +63,4 @@
   .numero { font-size: 30px; line-height: 38px; }
   .ligar { justify-self: stretch; }
   .acoesMenores > * { flex: 1 1 auto; }
-  .dicaTeclas { display: none; }
 }

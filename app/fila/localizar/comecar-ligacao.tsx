@@ -18,6 +18,14 @@ const OUTROS: Array<[keyof FiltrosPessoais, string]> = [
   ['cep', 'CEP'], ['porte', 'Porte'], ['aberturaDe', 'Abertura a partir de'], ['aberturaAte', 'Abertura até'],
 ]
 
+// Os mesmos rótulos que o Porte da Localizar mostra (pessoal.tsx).
+const PORTES: Record<string, string> = { MEI: 'MEI', ME: 'Microempresa (ME)', EPP: 'Pequeno porte (EPP)', DEMAIS: 'Demais portes', sem: 'Sem informação' }
+function valorLegivel(campo: keyof FiltrosPessoais, valor: string): string {
+  if (campo === 'porte') return PORTES[valor] ?? valor
+  if ((campo === 'aberturaDe' || campo === 'aberturaAte') && /^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor.split('-').reverse().join('/')
+  return valor
+}
+
 type Resultado = { chave: string; total: number | null }
 
 export function ComecarLigacao({ filtros, nichos, bairros }: { filtros: FiltrosPessoais; nichos: string[]; bairros: string[] }) {
@@ -83,7 +91,7 @@ function Painel({ filtros, nichos, bairros }: { filtros: FiltrosPessoais; nichos
     </div>
     {outros.length > 0 && !limpos && <div className={styles.outros}>
       <strong>Também filtrando por:</strong>
-      <ul>{outros.map(([campo, rotulo]) => <li key={campo}>{rotulo}: {filtros[campo]}</li>)}</ul>
+      <ul>{outros.map(([campo, rotulo]) => <li key={campo}>{rotulo}: {valorLegivel(campo, filtros[campo]!)}</li>)}</ul>
       <Button type="button" variant="outline" className={styles.limpar} onClick={() => setLimpos(true)}>Limpar estes filtros</Button>
     </div>}
     <label className={styles.pular}>
@@ -92,12 +100,12 @@ function Painel({ filtros, nichos, bairros }: { filtros: FiltrosPessoais; nichos
     <div aria-live="polite">
       {atual === null && <p>Contando empresas…</p>}
       {atual !== null && total === null && <p role="alert">Não foi possível contar as empresas. Tente mudar um filtro.</p>}
-      {total !== null && total > 0 && <p>{total} empresas para ligar, as mais recentes primeiro.</p>}
+      {total !== null && total > 0 && <p>{total} {total === 1 ? 'empresa' : 'empresas'} para ligar, as mais recentes primeiro.</p>}
       {total === 0 && <p>Nenhuma empresa a contatar com esses filtros</p>}
     </div>
     <div className={styles.rodape}>
       {total !== null && total > 0
-        ? <BotaoLink href={urlLigacao(efetivos, pular)} onClick={() => descartarRodada(contatoPendente)}>Começar {total} ligações</BotaoLink>
+        ? <BotaoLink href={urlLigacao(efetivos, pular)} onClick={() => descartarRodada(contatoPendente)}>Começar {total} {total === 1 ? 'ligação' : 'ligações'}</BotaoLink>
         : <Button type="button" disabled>{total === 0 ? 'Começar 0 ligações' : 'Começar ligações'}</Button>}
     </div>
   </div>

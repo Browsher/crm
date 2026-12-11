@@ -106,9 +106,9 @@ test.describe.serial('Modo ligação', () => {
     await entrar(page)
     const painel = await abrirPainel(page)
     // Só B segue A contatar, e só entra com as sem telefone incluídas.
-    await expect(painel.getByText('1 empresas para ligar, as mais recentes primeiro.', { exact: true })).toBeVisible()
+    await expect(painel.getByText('1 empresa para ligar, as mais recentes primeiro.', { exact: true })).toBeVisible()
     await painel.getByLabel('Pular empresas sem telefone').uncheck()
-    await painel.getByRole('link', { name: 'Começar 1 ligações', exact: true }).click()
+    await painel.getByRole('link', { name: 'Começar 1 ligação', exact: true }).click()
 
     await expect(page).toHaveURL(urlModo('incluir'))
     await expect(empresa(page, b.nome)).toBeVisible()
@@ -135,8 +135,8 @@ test.describe.serial('Modo ligação', () => {
   test('A registrada não volta ao começar de novo com os mesmos filtros', async ({ page }) => {
     await entrar(page)
     const painel = await abrirPainel(page)
-    await expect(painel.getByText('1 empresas para ligar, as mais recentes primeiro.', { exact: true })).toBeVisible()
-    await painel.getByRole('link', { name: 'Começar 1 ligações', exact: true }).click()
+    await expect(painel.getByText('1 empresa para ligar, as mais recentes primeiro.', { exact: true })).toBeVisible()
+    await painel.getByRole('link', { name: 'Começar 1 ligação', exact: true }).click()
 
     await expect(page).toHaveURL(urlModo('pular'))
     // A e C foram registradas; B, sem telefone, é pulada sozinha. A rodada termina sem mostrar ninguém.

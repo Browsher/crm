@@ -34,7 +34,7 @@ async function clicar(el: HTMLElement) { await act(async () => el.click()) }
 test('mostra só os quatro resultados, como escolha única', async () => {
   await act(async () => root.render(ligacao()))
   const fieldset = host.querySelector('fieldset')!
-  expect(fieldset.querySelector('legend')!.textContent).toBe('Como foi?')
+  expect(fieldset.querySelector('legend > span')!.textContent).toBe('Como foi?')
   expect(radios().map(r => r.value)).toEqual(['nao_atendeu', 'retornar_depois', 'sem_interesse', 'interessado'])
   expect(new Set(radios().map(r => r.name)).size).toBe(1)
   expect(radios().every(r => r.closest('label'))).toBe(true)
@@ -326,4 +326,15 @@ test('sem visual ligacao, o retorno pela metade não ganha a explicação da var
   const salvar = [...host.querySelectorAll<HTMLButtonElement>('button[type=submit]')].find(b => b.textContent === 'Registrar')!
   expect(salvar.disabled).toBe(false)
   expect(salvar.hasAttribute('aria-describedby')).toBe(false)
+})
+
+// A dica fica no fluxo, na linha do Como foi?: não cobre o erro que aparece no topo do formulário.
+test('a dica das teclas fica na linha do Como foi?, fora do celular', async () => {
+  await act(async () => root.render(ligacao()))
+  const legenda = host.querySelector('fieldset > legend')!
+  const [titulo, dicaTeclas] = [...legenda.children]
+  expect(titulo.textContent).toBe('Como foi?')
+  expect(dicaTeclas.textContent).toBe('Atalhos do teclado: 1 a 4')
+  expect(dicaTeclas.className).toContain('hidden')
+  expect(dicaTeclas.className).toContain('md:inline')
 })
