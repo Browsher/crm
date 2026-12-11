@@ -41,6 +41,8 @@ export function agendaDoDia(linhas: EmpresaComigo[]): EmpresaComigo[] {
     .sort((a, b) =>
       PESO[a.situacaoRetorno] - PESO[b.situacaoRetorno]
       || (a.proximoPassoData ?? '').localeCompare(b.proximoPassoData ?? '')
+      || (a.proximoPassoHora ? 0 : 1) - (b.proximoPassoHora ? 0 : 1)
+      || (a.proximoPassoHora ?? '').localeCompare(b.proximoPassoHora ?? '')
       || (a.empresa?.nome ?? nomeEmpresa(a)).localeCompare(b.empresa?.nome ?? nomeEmpresa(b), 'pt-BR')
       || a.id.localeCompare(b.id))
 }

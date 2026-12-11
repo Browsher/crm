@@ -61,3 +61,14 @@ test('card da busca salva e card indisponível ou arquivado não mostram telefon
   await act(async () => root.render(<CardEmpresa empresa={empresa} aoVer={vi.fn()} />))
   expect(host.querySelector('a[href^="tel:"]')).toBeNull()
 })
+
+test('contador de tentativas aparece com 1 ou mais e some com 0 ou ausente', async () => {
+  host = document.createElement('div'); document.body.append(host); root = createRoot(host)
+  const comTelefones = { ...empresa, telefones: ['11987651201'] }
+  await act(async () => root.render(<CardEmpresa empresa={{ ...comTelefones, tentativas: 3 }} aoVer={vi.fn()} />))
+  expect(host.textContent).toContain('3 tentativas')
+  await act(async () => root.render(<CardEmpresa empresa={{ ...comTelefones, tentativas: 0 }} aoVer={vi.fn()} />))
+  expect(host.textContent).not.toMatch(/tentativa/)
+  await act(async () => root.render(<CardEmpresa empresa={comTelefones} aoVer={vi.fn()} />))
+  expect(host.textContent).not.toMatch(/tentativa/)
+})

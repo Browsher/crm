@@ -19,9 +19,9 @@ vi.mock('@/src/features/contato/acao', () => ({ prepararContatoAcao: prepararCon
 vi.mock('@/src/features/contato/formulario', async importar => {
   const real = await importar<typeof import('@/src/features/contato/formulario')>()
   return { FormularioContato: (props: ComponentProps<typeof real.FormularioContato>) => editorReal.ativo ? <real.FormularioContato {...props} /> : <>
-    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:''})}>Editar rascunho de teste</button>
-    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''})}>Reverter rascunho de teste</button>
-    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
+    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'Preservar',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''})}>Editar rascunho de teste</button>
+    <button onClick={() => props.onDraftChange?.({tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''})}>Reverter rascunho de teste</button>
+    <button onClick={() => props.onSaved?.('e',{ok:true,erro:null,repetida:false,chave:'teste',rascunho:{tipo:'acompanhamento',nota:'',proximoPasso:'',proximoPassoData:'',proximoPassoHora:'',telefone:'',canal:''},seguir:false,leituraDestino:{ok:true,destino:{tipo:'funil',negociacaoId:'atual'}}})}>Confirmar contato de teste</button>
     <button onClick={props.onCancel}>Cancelar</button>
   </> }
 })
@@ -945,4 +945,17 @@ test('registrar atendimento sem telefone na negociação avisa que não há núm
   vi.mocked(telefonesAcao).mockResolvedValue({ telefones: [], contatoNome: null, whatsappConfirmado: null })
   await montar(); await abrirAtendimento()
   expect(host.textContent).toContain('Sem telefone cadastrado')
+})
+
+test('no Funil, Ligar não preenche o Número usado (spec §2: sem preenchimento automático)', async () => {
+  editorReal.ativo = true
+  vi.mocked(detalheAcao).mockResolvedValue(detalhe)
+  vi.mocked(telefonesAcao).mockResolvedValue(TELEFONES)
+  prepararContato.mockReset().mockResolvedValue({ ok: true, fase: 'negociacao', empresa: { versao: 9, situacao: 'primeiro_contato' } })
+  await montar(); await clicar('Atendimento e próximo passo'); await clicar('Registrar atendimento')
+  const painel = host.querySelector('aside')!
+  const ligar = painel.querySelector<HTMLAnchorElement>('a[href="tel:+5511999999999"]')!
+  ligar.addEventListener('click', e => e.preventDefault())
+  await act(async () => ligar.click())
+  expect(painel.querySelector<HTMLSelectElement>('select[name=telefone]')!.value).toBe('')
 })

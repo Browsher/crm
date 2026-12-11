@@ -4,7 +4,6 @@ import { useId } from 'react'
 import { Choice } from '@/src/components/ui/choice'
 import { Input } from '@/src/components/ui/input'
 import type { PerfilEmpresaSugerido, SelecaoPerfilBanco } from '@/src/lib/assistente-ia-banco'
-import { CONTATOS_BANCO } from '@/src/lib/banco-empresas'
 import styles from './revisao-perfil-banco.module.css'
 
 const ROTULOS_MEI = { qualquer: 'Qualquer', somente: 'Somente MEI', excluir: 'Excluir MEI' }
@@ -24,7 +23,6 @@ export function RevisaoPerfilBanco({ perfil, selecao, alterar }: {
     perfil?.regime && { campo: 'regime', rotulo: 'Regime tributário sugerido', valor: ROTULOS_REGIME[perfil.regime.valor], motivo: perfil.regime.motivo },
     perfil?.estabelecimento && { campo: 'estabelecimento', rotulo: 'Estabelecimento sugerido', valor: perfil.estabelecimento.valor === 'matriz' ? 'Matriz' : 'Filial', motivo: perfil.estabelecimento.motivo },
     perfil?.aberturaUltimosDias && { campo: 'aberturaUltimosDias', rotulo: 'Data de abertura sugerida', valor: `Últimos ${perfil.aberturaUltimosDias.valor} dias`, motivo: perfil.aberturaUltimosDias.motivo },
-    perfil?.contato && { campo: 'contato', rotulo: 'Contato disponível sugerido', valor: CONTATOS_BANCO.find(([valor]) => valor === perfil.contato?.valor)?.[1] ?? perfil.contato.valor, motivo: perfil.contato.motivo },
   ]
 
   return <form className={styles.formulario} onSubmit={evento => {

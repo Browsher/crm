@@ -172,3 +172,13 @@ test('formulário oferece os quatro recortes e períodos preservando pesquisa', 
   expect(html).toContain('<option value="semana_que_vem" selected="">Semana que vem</option>')
   expect(html).toContain('value="Ação Norte"')
 })
+
+test('no mesmo dia, retornos com hora vêm primeiro, por hora; depois os sem hora, por nome', () => {
+  const linhas = [
+    linha({ id: 'semB', razaoSocial: 'Beta', situacaoRetorno: 'hoje', proximoPassoData: '2026-12-10' }),
+    linha({ id: 'h15', razaoSocial: 'Zeta', situacaoRetorno: 'hoje', proximoPassoData: '2026-12-10', proximoPassoHora: '15:00' }),
+    linha({ id: 'semA', razaoSocial: 'Alfa', situacaoRetorno: 'hoje', proximoPassoData: '2026-12-10' }),
+    linha({ id: 'h09', razaoSocial: 'Ômega', situacaoRetorno: 'hoje', proximoPassoData: '2026-12-10', proximoPassoHora: '09:00' }),
+  ]
+  expect(agendaDoDia(linhas).map(l => l.id)).toEqual(['h09', 'h15', 'semA', 'semB'])
+})

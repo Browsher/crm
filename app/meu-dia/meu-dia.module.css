@@ -56,3 +56,4 @@
   .periodo select { width:100%; }
 }
 @media(min-width:1121px) and (max-width:1450px) { .corpo[data-painel-aberto='true'] .colunaLista { grid-template-columns:minmax(0,1fr); } }
+.estados { display:flex; flex:none; gap:4px; }

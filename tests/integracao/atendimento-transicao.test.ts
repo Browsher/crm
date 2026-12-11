@@ -15,7 +15,11 @@ let somas: unknown[]
 const tabelasPreservadas = ['empresa', 'empresa_fila', 'contato', 'negociacao', 'venda', 'busca_empresa', 'grupo_importacao', 'grupo_importacao_empresa', 'google_planejamento', 'google_exclusividade']
 async function retrato() {
   const linhas: unknown[] = []
-  for (const tabela of tabelasPreservadas) linhas.push(await banco.sql(`SELECT to_jsonb(t) AS dado FROM ${tabela} t ORDER BY to_jsonb(t)::text`))
+  // Colunas acrescentadas por migrações posteriores (0065 em contato) nascem nulas: o retrato compara as que já existiam.
+  for (const tabela of tabelasPreservadas) {
+    const dado = tabela === 'contato' ? "to_jsonb(t) - ARRAY['telefone','canal','proximo_passo_hora']" : 'to_jsonb(t)'
+    linhas.push(await banco.sql(`SELECT ${dado} AS dado FROM ${tabela} t ORDER BY (${dado})::text`))
+  }
   return linhas
 }
 

@@ -24,7 +24,6 @@ const perfilEmpresa = z.object({
   estabelecimento: campoPerfil(z.enum(['matriz', 'filial'])),
   aberturaUltimosDias: campoPerfil(z.number()
     .refine(dias => Number.isInteger(dias) && dias >= 1 && dias <= 2147483647).meta({ type: 'integer' })),
-  contato: campoPerfil(z.enum(['email', 'celular', 'celulareemail', 'telefone', 'telefoneoucelular', 'telefoneoucelulareemail'])),
 }).meta({ additionalProperties: false }).transform(perfil => {
   for (const campo of Object.keys(perfil) as (keyof typeof perfil)[]) {
     if (perfil[campo] === undefined) delete perfil[campo]
@@ -52,8 +51,8 @@ const INSTRUCOES = [
   'Para descrição livre, use a lista de CNAEs principais apenas no campo cnaes e a lista de CNAEs secundários apenas em cnaesSecundarios.',
   'Com um SKU do catálogo, priorize quem pode comprar para revenda. Uma especialidade é uma preferência comercial e o CNAE pode representar uma atividade mais abrangente.',
   'Em perfilEmpresa, proponha porte, MEI ou participação no Simples Nacional como hipóteses de segmentação úteis para cada público. MEI é um filtro separado de portes. Não trate dados cadastrais como prova de capacidade de compra.',
-  'Sugira matriz ou filial, idade em dias ou contato disponível somente quando ajudarem o objetivo. Omita campos sem proposta e evite recortes incompatíveis.',
-  'Para cada filtro de perfil, inclua valor e um motivo comercial de até 100 caracteres. Não sugira capital social, quantidade de resultados ou seleção automática.',
+  'Sugira matriz ou filial ou idade em dias somente quando ajudarem o objetivo. Omita campos sem proposta e evite recortes incompatíveis.',
+  'Para cada filtro de perfil, inclua valor e um motivo comercial de até 100 caracteres. Não sugira capital social, contato disponível, quantidade de resultados ou seleção automática.',
 ]
 
 const SEM_CANDIDATOS = {

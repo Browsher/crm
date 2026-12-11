@@ -1,13 +1,18 @@
 import { z } from 'zod'
 import { LIMITE_DESCRICAO_IA, type EntradaAssistente } from '@/src/lib/assistente-ia'
-import { obterProdutoProspeccao, perfisDoProduto } from '@/src/lib/assistente-ia-catalogo'
+import { obterProdutoProspeccao, perfisDoProduto, type PerfilProspeccao } from '@/src/lib/assistente-ia-catalogo'
+import { cnaesDoTipo } from '@/src/lib/assistente-ia-categorias-banco'
 import { perfisBancoParaSugestao } from '@/src/lib/assistente-ia-cnaes-banco'
+import { categoriasBanco } from '@/src/server/busca-empresas/categorias-banco'
 import { ESTADOS_BR } from '@/src/lib/banco-empresas'
 
 const texto = (maximo: number) => z.string().trim().max(maximo)
 const descricao = texto(LIMITE_DESCRICAO_IA).min(1)
 const entradaSchema = z.strictObject({
-  produto: z.union([z.strictObject({ sku: texto(30).min(1) }), z.strictObject({ descricao })]),
+  produto: z.union([
+    z.strictObject({ sku: texto(30).min(1) }), z.strictObject({ descricao }), z.strictObject({ categoria: texto(40).min(1) }),
+  ]),
+  tipo: z.enum(['lojas', 'distribuidores', 'servicos']).optional(),
   publico: texto(100).optional(),
   especialidade: texto(100).optional(),
   detalhes: texto(LIMITE_DESCRICAO_IA).optional(),
@@ -22,7 +27,7 @@ export function prepararContextoAssistente(entrada: EntradaAssistente | string, 
   const validada = entradaSchema.safeParse(typeof entrada === 'string' ? { produto: { descricao: entrada } } : entrada)
   if (!validada.success) return { ok: false, motivo: 'Confira o produto, a região e os detalhes da busca. Use até 600 caracteres em cada campo de texto livre.' } as const
 
-  const { produto, regioes = [], publico, especialidade, detalhes } = validada.data
+  const { produto, tipo, regioes = [], publico, especialidade, detalhes } = validada.data
   const localizacao = regioes.filter(r => r.estado || r.cidade || r.bairros.length)
   if ('descricao' in produto) {
     const textoLivre = produto.descricao
@@ -41,6 +46,30 @@ export function prepararContextoAssistente(entrada: EntradaAssistente | string, 
       textoPreferencias: [textoLivre, detalhes].filter(Boolean).join('\n'),
       textoSegmento: [textoLivre, publico, especialidade].filter(Boolean).join(' '),
       ...(localizacao.length === 0 && { descricaoRegiao: textoLivre }),
+    } } as const
+  }
+
+  if ('categoria' in produto) {
+    if (origem !== 'banco') return { ok: false, motivo: 'Escolha um SKU disponível no catálogo.' } as const
+    const categoria = categoriasBanco().find(item => item.id === produto.categoria)
+    if (!categoria) return { ok: false, motivo: 'Escolha uma categoria do catálogo.' } as const
+    const cnaes = tipo ? cnaesDoTipo(categoria, tipo) : []
+    if (!cnaes.length) return { ok: false, motivo: 'Escolha um tipo de empresa com CNAEs nesta categoria.' } as const
+    // Um perfil por CNAE: a especialidade vai como contexto e não filtra a lista.
+    const perfis: PerfilProspeccao[] = cnaes.map(cnae => ({
+      id: cnae.codigo, rotulo: cnae.rotulo, nicho: cnae.descricao, especialidades: categoria.especialidades,
+      cnaes: [{ codigo: cnae.codigo, motivo: cnae.motivo, amplo: true }],
+    }))
+    return { ok: true, valor: {
+      origem: 'catalogo',
+      ficha: { categoria: categoria.nome, produtos: categoria.produtos },
+      perfis,
+      publico,
+      especialidade,
+      detalhes,
+      regioes: localizacao,
+      textoPreferencias: detalhes ?? '',
+      descricaoRegiao: undefined,
     } } as const
   }
 
