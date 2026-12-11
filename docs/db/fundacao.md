@@ -505,3 +505,13 @@ de gestor e a consulta pessoal partem dela. Desde a [0064](0064.md) ela traz
 para o dono do vínculo; para os demais vêm `[]`, `null` e `null`. A ficha
 (`empresa_detalhes_ler`) mantém essa lista em `telefones` e leva a lista crua
 da origem cadastral em `telefonesOrigem`.
+
+A [0065](0065.md) tira de `telefones` os números riscados (registro em
+`telefone_marcacao`, escrito só por `telefone_marcar` e `telefone_desmarcar`) e
+acrescenta `telefonesRiscados`, `telefonesTentativas` (a situação de cada
+número), `tentativas` (o contador da empresa) e `retornoCombinado`, com a mesma
+máscara: para quem não é gestor nem dono vêm `[]`, `[]`, `{}`, `null` e `null`.
+A tabela `telefone_marcacao` só tem `SELECT` para `app_usuario`, filtrado por
+RLS (`pode_ler()` e a empresa visível); a escrita passa pela função definidora,
+que confere dono do vínculo ou gestor. O "tentar de novo" do Meu dia vem de
+`atendimento_tentar_de_novo`, calculado na leitura, sem nada gravado.

@@ -13,6 +13,6 @@ export async function empresaArquivada(usuarioId: string, empresaId: string) {
     <CabecalhoPagina titulo={r.dados.nome} descricao="Arquivo histórico da empresa." />
     <Alert role="note">Arquivada. Somente consulta. Os retornos originais exibidos no histórico foram cancelados na agenda ativa.</Alert>
     <EmpresaDetalhes empresa={r.dados} />
-    <section aria-label="Histórico preservado"><h2>Histórico preservado</h2>{historico.ok ? <LinhaDoTempo contatos={historico.contatos} /> : <Alert variant="danger">Não foi possível consultar o histórico.</Alert>}</section>
+    <section aria-label="Histórico preservado"><h2>Histórico preservado</h2>{historico.ok ? <LinhaDoTempo contatos={historico.contatos} marcacoes={historico.marcacoes} /> : <Alert variant="danger">Não foi possível consultar o histórico.</Alert>}</section>
   </section>
 }

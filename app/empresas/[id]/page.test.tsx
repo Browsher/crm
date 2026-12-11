@@ -13,7 +13,7 @@ beforeEach(() => {
   mocks.exigir.mockResolvedValue({ usuarioId: 'gestor' })
   mocks.perfil.mockResolvedValue({ id: 'id', nome:'Aurora', razaoSocial: 'Aurora', cnpj: '11222333000181', telefone: '11987654321',
     situacao: 'a_contatar', grupos: [], responsavel: null, proximoPasso: null, retorno: null })
-  mocks.historico.mockResolvedValue({ ok: true, contatos: [] })
+  mocks.historico.mockResolvedValue({ ok: true, contatos: [], marcacoes: [] })
 })
 test('ficha de consulta sem ações de vendedor e volta preserva filtros', async () => {
   const html = renderToStaticMarkup(await Pagina({ params: Promise.resolve({ id: 'id' }), searchParams: Promise.resolve({ q: 'Aurora', uf: 'SP', pagina: '2' }) }))

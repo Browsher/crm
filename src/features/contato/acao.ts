@@ -22,7 +22,7 @@ export async function registrarContatoAcao(_anterior: EstadoContato, form: FormD
   const empresaId = String(form.get('id') ?? '')
   // A RPC resolve replay antes da fase/versão atuais. Aqui só há estrutura;
   // uma fase nova não pode impedir a confirmação de um contato anterior.
-  const r = validarContatoDireto({ tipo: String(form.get('tipo') ?? ''), nota: String(form.get('nota') ?? ''), proximoPasso: String(form.get('proximoPasso') ?? ''), proximoPassoData: String(form.get('proximoPassoData') ?? '') }, 'estrutura')
+  const r = validarContatoDireto({ tipo: String(form.get('tipo') ?? ''), nota: String(form.get('nota') ?? ''), proximoPasso: String(form.get('proximoPasso') ?? ''), proximoPassoData: String(form.get('proximoPassoData') ?? ''), proximoPassoHora: String(form.get('proximoPassoHora') ?? ''), telefone: String(form.get('telefone') ?? ''), canal: String(form.get('canal') ?? '') }, 'estrutura')
   if (!r.ok) return { ok: false, erro: textoDaFalta(r.falta), motivo: 'dados_invalidos' }
   const gravado = await registrarContato(eu.usuarioId, { empresaId, chave: String(form.get('chave') ?? ''), versao: Number(form.get('versao')) }, r.valor)
   if (!gravado.ok) return { ok: false, erro: textoDoMotivo(gravado.motivo), motivo: gravado.motivo }

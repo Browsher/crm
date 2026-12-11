@@ -450,7 +450,7 @@ function QuadroUsuario({ linhas, arquivos = SEM_ARQUIVOS, negociacaoInicial = nu
             <div className={styles.agendaCard}>
               {!linha.proximoPasso && !linha.retorno && <p className={styles.muted}>Sem próximo passo combinado</p>}
               {linha.proximoPasso && <p title={linha.proximoPasso}>{linha.proximoPasso}</p>}
-              {linha.retorno && <time dateTime={linha.retorno}>Retorno em {dataEmpresa(linha.retorno)}</time>}
+              {linha.retorno && <time dateTime={linha.retorno}>Retorno em {dataEmpresa(linha.retorno)}{linha.retornoHora ? ` às ${linha.retornoHora}` : ''}</time>}
             </div>
             <div className={styles.acoesCard}>
               <Button type="button" variant="outline" size="sm" aria-pressed={painel?.tipo === 'empresa' && painel.id === linha.id}

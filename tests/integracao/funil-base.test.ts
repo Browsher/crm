@@ -69,7 +69,7 @@ test('cliente arquivado preserva dono inativo e não volta ao catálogo',async()
 test('funil filtra autoria também no último contato e não devolve dados de outro dono', async () => {
   await banco.sql("INSERT INTO empresa_vinculo(empresa_id,vendedor_id,origem_inicial) VALUES($1,$2,'legado')",[empresa,a])
   expect(await registrarContatoDireto(a,{empresaId:empresa,chave:randomUUID(),versao:1},{tipo:'interessado',nota:'Nota de '+a,proximoPasso:null,proximoPassoData:null})).toMatchObject({ok:true})
-  expect(await lerHistorico(b, empresa)).toEqual({ ok: true, contatos: [] })
+  expect(await lerHistorico(b, empresa)).toEqual({ ok: true, contatos: [], marcacoes: [] })
   const [antiga] = await lerFunil(a)
   expect(await registrarContatoDireto(a,{empresaId:empresa,chave:randomUUID(),versao:antiga.versao},{tipo:'sem_interesse',nota:'Sem interesse em conversa real',proximoPasso:null,proximoPassoData:null})).toMatchObject({ok:true})
   // Mudança administrativa explícita somente da fixture para observar o novo
@@ -150,7 +150,7 @@ test('duas intenções com mesma versão não duplicam contato ou ciclo',async()
 test('histórico genérico permite autor anterior somente com RLS e Funil não serializa nota nem venda adicional', async () => {
   expect(await assumir(a)).toMatchObject({ ok: true })
   await venda()
-  expect(await lerHistorico(b, empresa)).toEqual({ ok: true, contatos: [] })
+  expect(await lerHistorico(b, empresa)).toEqual({ ok: true, contatos: [], marcacoes: [] })
   // Transferência administrativa apenas da fixture, conservando a venda e o
   // contato do responsável anterior. O aplicativo não oferece transferência.
   await banco.sql('UPDATE empresa_vinculo SET vendedor_id=$2 WHERE empresa_id=$1', [empresa,b])
@@ -170,7 +170,7 @@ test('histórico genérico permite autor anterior somente com RLS e Funil não s
   expect(doGestor.ok && doGestor.contatos).toEqual(expect.arrayContaining([
     expect.objectContaining({ autor: 'Ana', natureza: 'venda', venda: { centavos: '12500', data: expect.any(String) } }),
   ]))
-  expect(await lerHistorico(a, empresa)).toEqual({ ok: true, contatos: [] })
+  expect(await lerHistorico(a, empresa)).toEqual({ ok: true, contatos: [], marcacoes: [] })
   const detalhe = await lerNegociacao(b, ciclo.id)
   expect(detalhe?.historico).toEqual([expect.objectContaining({ nota: 'Conversa própria de B' })])
   expect(JSON.stringify(detalhe)).not.toContain('Nota de '+a)

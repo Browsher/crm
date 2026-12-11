@@ -14,7 +14,7 @@ beforeEach(() => { vi.resetAllMocks(); destino.mockResolvedValue({ok:true,destin
 function form() { const f = new FormData(); for (const [k,v] of Object.entries({ id: 'empresa', tipo: 'nao_atendeu', nota: ' Nota ', chave: 'chave-estavel', versao: '3', posse: 'sim', fase: 'cliente', desfecho: 'devolver' })) f.set(k,v); return f }
 test('usa ator e fase reais, preserva versão lida pelo editor e não envia posse/desfecho', async () => {
   expect(await registrarContatoAcao({ ok: false, erro: null }, form())).toMatchObject({ ok: true, erro: null, repetida: false })
-  expect(gravar).toHaveBeenCalledWith('eu', { empresaId: 'empresa', chave: 'chave-estavel', versao: 3 }, { tipo: 'nao_atendeu', nota: 'Nota', proximoPasso: null, proximoPassoData: null })
+  expect(gravar).toHaveBeenCalledWith('eu', { empresaId: 'empresa', chave: 'chave-estavel', versao: 3 }, { tipo: 'nao_atendeu', nota: 'Nota', proximoPasso: null, proximoPassoData: null, proximoPassoHora: null, telefone: null, canal: null })
   expect(revalidar).toHaveBeenCalledWith('/fila/localizar')
 })
 test('fase do navegador não autoriza acompanhamento inicial', async () => {
@@ -40,7 +40,7 @@ test('leitura de disponibilidade não veta replay e não é chamada na escrita',
   gravar.mockResolvedValueOnce({ok:true,versao:4,repetida:true})
   expect(await registrarContatoAcao({ok:false,erro:null},form())).toMatchObject({ok:true,repetida:true})
   expect(ler).not.toHaveBeenCalled()
-  expect(gravar).toHaveBeenCalledWith('eu',{empresaId:'empresa',chave:'chave-estavel',versao:3},{tipo:'nao_atendeu',nota:'Nota',proximoPasso:null,proximoPassoData:null})
+  expect(gravar).toHaveBeenCalledWith('eu',{empresaId:'empresa',chave:'chave-estavel',versao:3},{tipo:'nao_atendeu',nota:'Nota',proximoPasso:null,proximoPassoData:null,proximoPassoHora:null,telefone:null,canal:null})
 })
 test('autenticação ainda precede o comando',async()=>{
   exigir.mockRejectedValueOnce(new Error('Sem sessão'))
