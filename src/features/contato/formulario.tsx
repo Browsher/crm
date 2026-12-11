@@ -189,6 +189,8 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   // No modo ligação a trava também espera o que o banco exigiria, como o retorno com texto e data.
   const incompleto = visual === 'ligacao' && !envio && !validarContatoDireto(atual, 'inicial').ok
   const dicaId = camposId + '-dica'
+  // Sem resultado vale a dica de sempre; com resultado e o retorno pela metade, diz o que falta.
+  const dica = semResultado ? 'Escolha o que aconteceu' : incompleto ? 'Preencha quando e o que fazer no retorno.' : null
   const acoesComplementares = <>
     {!envio && !onCancel && <Button type="button" variant="ghost" disabled={pendente || destinoAcoes !== undefined && bloqueado} onClick={() => { limpar(); setInterno(rascunhoInicial(false)); onDraftChange?.(rascunhoInicial(false)) }}>Descartar anotações</Button>}
     {envio?.resolvido && <Button type="button" variant="outline" disabled={destinoAcoes !== undefined && (pendente || bloqueado)} onClick={async () => {
@@ -201,9 +203,9 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
   const registroBloqueado = pendente || bloqueado || !envio && !preparado || !carregado || Boolean(envio?.resolvido) || semResultado || incompleto
   const acoes = <>
     {onCancel && <Button type="button" variant="outline" disabled={pendente || bloqueado} onClick={onCancel}>Cancelar</Button>}
-    <Button type="submit" form={formularioId} className={onCancel ? 'min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{pendente ? 'Registrando…' : envio && !envio.resolvido ? 'Confirmar envio anterior' : rotuloSalvar}</Button>
-    {rotuloSeguir && <Button type="submit" form={formularioId} name="seguir" value="1" variant="outline" className={onCancel ? 'col-span-2 min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={semResultado ? dicaId : undefined}>{rotuloSeguir}</Button>}
-    {semResultado && <p id={dicaId} className="col-span-2 self-center text-sm text-muted-foreground">Escolha o que aconteceu</p>}
+    <Button type="submit" form={formularioId} className={onCancel ? 'min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={dica ? dicaId : undefined}>{pendente ? 'Registrando…' : envio && !envio.resolvido ? 'Confirmar envio anterior' : rotuloSalvar}</Button>
+    {rotuloSeguir && <Button type="submit" form={formularioId} name="seguir" value="1" variant="outline" className={onCancel ? 'col-span-2 min-w-0 px-2' : 'self-start'} disabled={registroBloqueado} aria-describedby={dica ? dicaId : undefined}>{rotuloSeguir}</Button>}
+    {dica && <p id={dicaId} className="col-span-2 self-center text-sm text-muted-foreground">{dica}</p>}
   </>
   return <form id={formularioId} data-visual={visual} action={agir} onSubmit={e => { if (pendente || bloqueado || semResultado || incompleto) e.preventDefault() }} className="flex flex-col gap-4">
     <input type="hidden" name="id" value={empresaId} />

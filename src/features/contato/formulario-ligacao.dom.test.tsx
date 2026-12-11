@@ -110,7 +110,7 @@ test('retorno sem data trava o envio', async () => {
   await clicar(botao('Escolher data'))
   await preencher(dataEscolhida()!, '')
   expect(registrar().disabled).toBe(true)
-  expect(registrar().hasAttribute('aria-describedby')).toBe(false)
+  expect(dica(registrar())).toBe('Preencha quando e o que fazer no retorno.')
   await preencher(dataEscolhida()!, '2026-12-20')
   expect(registrar().disabled).toBe(false)
   await preencher(campoRetorno()!, '')
@@ -281,4 +281,49 @@ test('número tocado no modo preenche Número usado e viaja com Não atendeu', a
   expect(enviado.get('tipo')).toBe('nao_atendeu')
   expect(enviado.get('telefone')).toBe('31933334444')
   expect(enviado.get('canal')).toBe('whatsapp')
+})
+
+// Resultado escolhido com o retorno pela metade: o botão desativado diz o que falta.
+test('Tem interesse só com o que fazer no retorno trava e explica o que falta', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '4')
+  await preencher(campoRetorno()!, 'Mandar proposta')
+  expect(registrar().disabled).toBe(true)
+  expect(dica(registrar())).toBe('Preencha quando e o que fazer no retorno.')
+  expect(host.textContent).not.toContain('Escolha o que aconteceu')
+  const id = registrar().getAttribute('aria-describedby')!
+  expect(document.getElementById(id)!.tagName).toBe('P')
+})
+
+test('Tem interesse com quando e o que fazer no retorno libera sem a explicação', async () => {
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '4')
+  await preencher(campoRetorno()!, 'Mandar proposta')
+  await clicar(botao('Amanhã'))
+  expect(registrar().disabled).toBe(false)
+  expect(registrar().hasAttribute('aria-describedby')).toBe(false)
+  expect(host.textContent).not.toContain('Preencha quando e o que fazer no retorno.')
+})
+
+test('Pediu para ligar depois com Hoje, mais tarde grava a data de hoje', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-10T15:00:00Z'))
+  gravar.mockResolvedValue(OK)
+  await act(async () => root.render(ligacao()))
+  await tecla(document.body, '2')
+  await clicar(botao('Hoje, mais tarde'))
+  expect(botao('Hoje, mais tarde').getAttribute('aria-pressed')).toBe('true')
+  await clicar(registrar())
+  const enviado: FormData = gravar.mock.calls[0][1]
+  expect(enviado.get('proximoPassoData')).toBe('2026-12-10')
+})
+
+test('sem visual ligacao, o retorno pela metade não ganha a explicação da variante', async () => {
+  await act(async () => root.render(<FormularioContato empresaId="p" versao={3} fase="inicial" rotuloSalvar="Registrar" />))
+  await clicar(radios().find(r => r.value === 'interessado')!)
+  await preencher(host.querySelector<HTMLInputElement>('input[name=proximoPasso]')!, 'Mandar proposta')
+  expect(host.textContent).not.toContain('Preencha quando e o que fazer no retorno.')
+  const salvar = [...host.querySelectorAll<HTMLButtonElement>('button[type=submit]')].find(b => b.textContent === 'Registrar')!
+  expect(salvar.disabled).toBe(false)
+  expect(salvar.hasAttribute('aria-describedby')).toBe(false)
 })
