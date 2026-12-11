@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3103
+# Total: 3220
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -422,7 +422,76 @@ app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude co
 app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "   ")
 app/fila/google/sugestoes-ia.test.tsx :: responde Em breve sem acessar Claude com configuração incompleta ("1", "")
 app/fila/google/sugestoes-ia.test.tsx :: usa apenas a ficha do SKU escolhido e só aplica o tipo explícito compatível
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao lê com a identidade da sessão
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao responde ok:false para id inválido, recusa ou falha
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao segue com o histórico quando a leitura dos telefones falha
+app/fila/ligacao/acoes.test.tsx :: lerHistoricoLigacaoAcao traz os telefones de agora: sem os riscados, os riscados e as tentativas por número
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao devolve erro quando a leitura falha
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao força disponível e descarta linhas sem id ou versão
+app/fila/ligacao/acoes.test.tsx :: lerPaginaLigacaoAcao recusa filtro ou página inválidos sem consultar
+app/fila/ligacao/acoes.test.tsx :: sem sessão, nenhuma action lê nada
+app/fila/ligacao/modo.dom.test.tsx :: a leitura que o formulário faz depois de registrar A não trava a empresa seguinte
+app/fila/ligacao/modo.dom.test.tsx :: action recusada ao procurar a próxima também mostra o erro e tentar de novo continua
+app/fila/ligacao/modo.dom.test.tsx :: action recusada na leitura mostra o erro com Tentar novamente, e tentar de novo carrega
+app/fila/ligacao/modo.dom.test.tsx :: ao abrir a página o foco não é tirado do lugar
+app/fila/ligacao/modo.dom.test.tsx :: com a resposta perdida, um link do CRM abre a confirmação de envio pendente
+app/fila/ligacao/modo.dom.test.tsx :: com a resposta perdida, Voltar do navegador abre a confirmação de envio pendente
+app/fila/ligacao/modo.dom.test.tsx :: com envio pendente, Pular e Sair ficam desativados
+app/fila/ligacao/modo.dom.test.tsx :: com o nome do contato, mostra Falar com no lugar de Telefone principal
+app/fila/ligacao/modo.dom.test.tsx :: com resultado marcado, a confirmação oferece Fechar mantendo rascunho
+app/fila/ligacao/modo.dom.test.tsx :: com todos os números riscados, o modo mostra os riscados com Desfazer
+app/fila/ligacao/modo.dom.test.tsx :: Começar pelo painel com a rodada antiga na aba recomeça com N novo e 0 de N
+app/fila/ligacao/modo.dom.test.tsx :: Começar pelo painel mantém a rodada cuja empresa da vez tem envio sem resposta
+app/fila/ligacao/modo.dom.test.tsx :: depois de desatualizada, Pular descarta o comando resolvido e o recomeço envia com a versão nova
+app/fila/ligacao/modo.dom.test.tsx :: depois de Pular, o foco vai para o nome da nova empresa e o cabeçalho continua o mesmo
+app/fila/ligacao/modo.dom.test.tsx :: depois de Registrar, o foco vai para a nova empresa e o aviso troca de texto na mesma região
+app/fila/ligacao/modo.dom.test.tsx :: empresa que deixou de ser sua libera Pular e Sair mesmo com o envio sem resolver
+app/fila/ligacao/modo.dom.test.tsx :: empresa que mudou em outra aba mostra o erro e deixa Pular
+app/fila/ligacao/modo.dom.test.tsx :: enquanto o registro está em voo, Pular e Sair ficam desativados e a resposta avança uma vez
+app/fila/ligacao/modo.dom.test.tsx :: falha ao ler o histórico também desativa Ver histórico
+app/fila/ligacao/modo.dom.test.tsx :: fim da rodada mostra as contagens e Recomeçar com as puladas volta só as puladas
+app/fila/ligacao/modo.dom.test.tsx :: fim sem puladas não mostra Recomeçar com as puladas
+app/fila/ligacao/modo.dom.test.tsx :: Ligar da tela grava o número e o canal ligação no Não atendeu
+app/fila/ligacao/modo.dom.test.tsx :: marcar um número no Outro número relê os telefones e tira o riscado do Ligar
+app/fila/ligacao/modo.dom.test.tsx :: mostra a primeira empresa A contatar com número grande, Ligar e 0 de N
+app/fila/ligacao/modo.dom.test.tsx :: o número escolhido numa empresa não passa para a seguinte
+app/fila/ligacao/modo.dom.test.tsx :: Outro número mostra a situação por número e os riscados, e o Ligar dele vai no contato
+app/fila/ligacao/modo.dom.test.tsx :: Outro número só aparece com mais de um telefone
+app/fila/ligacao/modo.dom.test.tsx :: Outro número só aponta aria-controls para a lista quando ela existe
+app/fila/ligacao/modo.dom.test.tsx :: procura na página seguinte quando a primeira está toda pulada
+app/fila/ligacao/modo.dom.test.tsx :: pula sem telefone quando pedido e conta no progresso
+app/fila/ligacao/modo.dom.test.tsx :: Pular com resultado marcado descarta o rascunho da empresa
+app/fila/ligacao/modo.dom.test.tsx :: Pular e Sair desativados por envio pendente dizem o motivo
+app/fila/ligacao/modo.dom.test.tsx :: Pular esta empresa mostra a seguinte sem chamar registrarContatoAcao
+app/fila/ligacao/modo.dom.test.tsx :: recarregar com envio pendente mostra a empresa dele mesmo fora da lista
+app/fila/ligacao/modo.dom.test.tsx :: recarregar volta para a empresa da vez guardada na rodada
+app/fila/ligacao/modo.dom.test.tsx :: Registrar e próxima mostra a seguinte e o aviso de Funil quando houver
+app/fila/ligacao/modo.dom.test.tsx :: registro que permanece em A contatar avança sem aviso
+app/fila/ligacao/modo.dom.test.tsx :: Sair com resultado marcado pede confirmação
+app/fila/ligacao/modo.dom.test.tsx :: sem envio pendente não há explicação de bloqueio
+app/fila/ligacao/modo.dom.test.tsx :: sem pedir para pular, a empresa sem telefone aparece
+app/fila/ligacao/modo.dom.test.tsx :: sem sessionStorage, Pular continua funcionando
+app/fila/ligacao/modo.dom.test.tsx :: Ver ficha abre os dados e mantém o resultado marcado
+app/fila/ligacao/modo.dom.test.tsx :: Ver histórico (2) abre a linha do tempo sem mudar o resultado marcado
+app/fila/ligacao/modo.dom.test.tsx :: Ver histórico fica desativado com Nenhum contato registrado ainda
+app/fila/ligacao/modo.dom.test.tsx :: WhatsApp da tela grava o canal WhatsApp
+app/fila/ligacao/page.test.tsx :: filtro inválido mostra a mensagem da Localizar e o link de volta
+app/fila/ligacao/page.test.tsx :: filtros válidos abrem o modo com disponível e o rótulo da rodada
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {"endereco":"Savassi"}
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {"nicho":"Restaurantes"}
+app/fila/ligacao/page.test.tsx :: rótulo da rodada com {}
+app/fila/ligacao/page.test.tsx :: vendedor é exigido
 app/fila/localizar/atendimento/redirecionar.dom.test.tsx :: espera retirar a entrada duplicada antes de substituir pela rota canônica
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: abre com os filtros da Localizar e o total de A contatar
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: com uma empresa só, o texto e o botão ficam no singular
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: com zero empresas o botão fica desativado
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: desmarcar Pular empresas sem telefone muda a URL para semTelefone=incluir
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: falha de rede mostra erro e mantém o botão desativado
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: mostra os outros filtros e Limpar estes filtros os tira da URL
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: mudar nicho consulta de novo e zera o bairro
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: resposta lenta de uma consulta antiga não sobrescreve a mais nova
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: sem outros filtros, não mostra o bloco Também filtrando por
+app/fila/localizar/comecar-ligacao.dom.test.tsx :: Também filtrando por mostra os filtros como a Localizar, sem códigos
 app/fila/localizar/navegacao.test.tsx :: aposenta grupo e escolha de lista mantendo refinamento e paginação
 app/fila/localizar/navegacao.test.tsx :: ida e volta do arquivo conservam situação e todos os refinamentos
 app/fila/localizar/navegacao.test.tsx :: JSON inválido, filtro alheio e destino externo não se propagam
@@ -1247,6 +1316,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-02-retorno-de-toque.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-09-ligacao-rapida.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-categorias-assistente-banco.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-modo-ligacao.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\plans\2026-12-10-tentativas.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-conexao-sem-heranca-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-09-08-fundacao-banco-design.md não tem caractere de controle literal
@@ -1317,6 +1387,7 @@ src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-02-retorno-de-toque-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-07-ligacao-rapida-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-categorias-assistente-banco-design.md não tem caractere de controle literal
+src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-modo-ligacao-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle docs\superpowers\specs\2026-12-10-tentativas-design.md não tem caractere de controle literal
 src/docs.test.ts :: documentos sem caractere de controle existe documento para varrer, senão esta catraca não vigia nada
 src/docs.test.ts :: documentos sem caractere de controle NOTICE-componentes-ui.md não tem caractere de controle literal
@@ -1435,6 +1506,31 @@ src/features/contato/destino.test.ts :: recusa usuario no host
 src/features/contato/destino.test.ts :: remonta o destino em ordem canonica
 src/features/contato/destino.test.ts :: sem destino nao redireciona
 src/features/contato/envio.test.ts :: repetição mantém chave, versão e entrada mesmo depois de nova versão do servidor
+src/features/contato/formulario-ligacao.dom.test.tsx :: a dica das teclas fica na linha do Como foi?, fora do celular
+src/features/contato/formulario-ligacao.dom.test.tsx :: com o foco no resultado clicado, a tecla 3 escolhe Sem interesse
+src/features/contato/formulario-ligacao.dom.test.tsx :: Em 1 semana grava a data de daqui a 7 dias
+src/features/contato/formulario-ligacao.dom.test.tsx :: mostra só os quatro resultados, como escolha única
+src/features/contato/formulario-ligacao.dom.test.tsx :: número digitado em O que fazer no retorno não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: número tocado no modo preenche Número usado e viaja com Não atendeu
+src/features/contato/formulario-ligacao.dom.test.tsx :: Pediu para ligar depois com Hoje, mais tarde grava a data de hoje
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho com hora do retorno não envia a hora, que o modo não mostra
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho com Não liguei vindo da Prospecção conta como sem resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Mandei mensagem vindo da Prospecção conta como sem resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Não atendeu com hora não envia a agenda escondida, mas envia número e canal
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Não atendeu com próximo passo não grava a agenda escondida
+src/features/contato/formulario-ligacao.dom.test.tsx :: rascunho de Sem interesse com data não trava e não envia a data
+src/features/contato/formulario-ligacao.dom.test.tsx :: Registrar e próxima nasce desativado com Escolha o que aconteceu
+src/features/contato/formulario-ligacao.dom.test.tsx :: retorno sem data trava o envio
+src/features/contato/formulario-ligacao.dom.test.tsx :: Sem interesse depois do retorno não leva o próximo passo escondido
+src/features/contato/formulario-ligacao.dom.test.tsx :: sem visual ligacao o formulário continua com os rótulos de todos os resultados
+src/features/contato/formulario-ligacao.dom.test.tsx :: sem visual ligacao, o retorno pela metade não ganha a explicação da variante
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla 2 escolhe Pediu para ligar depois e preenche Ligar de novo e amanhã
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla com Ctrl ou fora de 1 a 4 não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla dentro do campo de nota não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: tecla repetida por segurar não muda o resultado
+src/features/contato/formulario-ligacao.dom.test.tsx :: Tem interesse com quando e o que fazer no retorno libera sem a explicação
+src/features/contato/formulario-ligacao.dom.test.tsx :: Tem interesse envia sem próximo passo
+src/features/contato/formulario-ligacao.dom.test.tsx :: Tem interesse só com o que fazer no retorno trava e explica o que falta
 src/features/contato/formulario-rodape.dom.test.tsx :: ações de recuperação de recusa conclusiva também ficam no destino externo
 src/features/contato/formulario-rodape.dom.test.tsx :: ações externas continuam no formulário certo e preservam editor e envio ao ocultar o destino
 src/features/contato/formulario-rodape.dom.test.tsx :: sem destinoAcoes mantém rodapé legado e associação nativa de submit
@@ -2140,6 +2236,23 @@ src/lib/grupo-metadados.test.ts :: limite de criterios conta pontos de código, 
 src/lib/grupo-metadados.test.ts :: limite de descricao conta pontos de código, preservando emoji
 src/lib/grupo-metadados.test.ts :: limite de origem conta pontos de código, preservando emoji
 src/lib/grupo-metadados.test.ts :: normaliza CRLF e CR, remove só espaço ASCII/LF das extremidades e mantém LF interno
+src/lib/modo-ligacao.test.ts :: dataDoAtalho usa a data de São Paulo
+src/lib/modo-ligacao.test.ts :: descartarRodada apaga a rodada guardada, salvo quando manter diz que a empresa da vez fica
+src/lib/modo-ligacao.test.ts :: descartarRodada não lança sem sessionStorage
+src/lib/modo-ligacao.test.ts :: escolherProxima devolve null quando ninguém sobra
+src/lib/modo-ligacao.test.ts :: escolherProxima pula registradas, puladas e, se pedido, as sem telefone
+src/lib/modo-ligacao.test.ts :: escolherProxima trata telefones vazio como sem telefone e ignora as já marcadas
+src/lib/modo-ligacao.test.ts :: filtrosDaLigacao força disponivel e recusa filtro inválido
+src/lib/modo-ligacao.test.ts :: gravarRodada e lerRodada voltam a mesma rodada, inclusive a empresa da vez
+src/lib/modo-ligacao.test.ts :: gravarRodada não lança quando o armazenamento recusa
+src/lib/modo-ligacao.test.ts :: lerRodada exige anteriores numérico e não negativo
+src/lib/modo-ligacao.test.ts :: lerRodada ignora outra consulta e JSON inválido
+src/lib/modo-ligacao.test.ts :: progresso recomeça do zero depois de recomecarComPuladas e anda com o segundo passe
+src/lib/modo-ligacao.test.ts :: progresso soma registradas, puladas e sem telefone e nunca passa do total
+src/lib/modo-ligacao.test.ts :: recomecarComPuladas volta só as puladas
+src/lib/modo-ligacao.test.ts :: registrar, pular e comAtual atualizam a rodada sem mutar a anterior
+src/lib/modo-ligacao.test.ts :: sem sessionStorage lerRodada devolve null e gravarRodada não quebra
+src/lib/modo-ligacao.test.ts :: urlLigacao leva os filtros, tira página e disponibilidade e diz o que fazer sem telefone
 src/lib/prospeccao-base/arquivos-drive.test.ts :: associa origem apenas quando matriz e manifesto conferem
 src/lib/prospeccao-base/arquivos-drive.test.ts :: cada execução ganha nome distinto; retomada mantém nome e hash
 src/lib/prospeccao-base/arquivos-drive.test.ts :: confere pai e escapa query sem interpretar células
@@ -2448,6 +2561,9 @@ src/retorno-de-toque.test.ts :: app/fila/google/entrega.tsx não tem Button asCh
 src/retorno-de-toque.test.ts :: app/fila/google/entregas.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/google/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/google/planejamento.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/empresa-foco.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/modo.tsx não tem Button asChild com Link puro
+src/retorno-de-toque.test.ts :: app/fila/ligacao/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/localizar/page.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/localizar/pessoal.tsx não tem Button asChild com Link puro
 src/retorno-de-toque.test.ts :: app/fila/sem-interesse/page.tsx não tem Button asChild com Link puro
@@ -2727,6 +2843,7 @@ src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\acoes.ts s
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\buscar\sugestoes-ia.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\google\sugestoes-ia.ts só exporta função
+src/server/diretivas.test.ts :: arquivos 'use server' app\fila\ligacao\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\fila\localizar\registrar-visita-acao.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\funil\acoes.ts só exporta função
 src/server/diretivas.test.ts :: arquivos 'use server' app\login\acao.ts só exporta função
