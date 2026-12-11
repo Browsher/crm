@@ -48,7 +48,7 @@ beforeEach(() => {
   m.detalhes.mockReturnValue(new Promise(() => {}))
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
 })
-afterEach(async () => { await act(async () => root.unmount()); host.remove() })
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals() })
 
 async function esperar() {
   for (let i = 0; i < 10; i++) await act(async () => { await new Promise(r => setTimeout(r, 0)) })
@@ -541,9 +541,14 @@ test('a leitura que o formulário faz depois de registrar A não trava a empresa
   m.gravar.mockResolvedValue(ok)
   let preparar!: (r: { ok: false }) => void
   m.preparar.mockReturnValue(new Promise(r => { preparar = r }))
+  // A guarda tira a marca de A do histórico com history.back() e só termina um quadro depois
+  // do popstate. No CI as esperas acabam antes desse quadro; aqui o quadro demora de propósito.
+  vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => setTimeout(() => f(performance.now()), 500) as unknown as number)
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
   await montar()
   await tecla(document.body, '1')
   await clicar(botao('Registrar e próxima')!)
+  await act(async () => { await new Promise<void>(resolve => requestAnimationFrame(() => resolve())) })
   expect(m.preparar).toHaveBeenCalledWith('a')
   expect(nomeDaVez()).toBe('Empresa B')
   const pular = botao('Pular esta empresa')!
