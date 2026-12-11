@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import {
-  CHAVE_RODADA, comAtual, dataDoAtalho, escolherProxima, filtrosDaLigacao, gravarRodada, lerRodada,
+  CHAVE_RODADA, comAtual, dataDoAtalho, descartarRodada, escolherProxima, filtrosDaLigacao, gravarRodada, lerRodada,
   marcarSemTelefone, novaRodada, progresso, pular, recomecarComPuladas, registrar, urlLigacao,
   type EmpresaLigacao,
 } from './modo-ligacao'
@@ -140,4 +140,29 @@ test('lerRodada exige anteriores numérico e não negativo', () => {
   }
   s.setItem(CHAVE_RODADA, JSON.stringify({ ...base, anteriores: 2 }))
   expect(lerRodada('c1')).toMatchObject({ anteriores: 2 })
+})
+
+test('descartarRodada apaga a rodada guardada, salvo quando manter diz que a empresa da vez fica', () => {
+  const s = armazenamento()
+  vi.stubGlobal('sessionStorage', s)
+  gravarRodada(comAtual(novaRodada('c1', 3), lista[0]))
+  const manter = vi.fn(() => true)
+  descartarRodada(manter)
+  expect(manter).toHaveBeenCalledWith(lista[0].id)
+  expect(lerRodada('c1')).not.toBeNull()
+  descartarRodada(() => false)
+  expect(s.getItem(CHAVE_RODADA)).toBeNull()
+  gravarRodada(novaRodada('c1', 3))
+  const nunca = vi.fn(() => true)
+  descartarRodada(nunca)
+  expect(nunca).not.toHaveBeenCalled()
+  expect(s.getItem(CHAVE_RODADA)).toBeNull()
+  s.setItem(CHAVE_RODADA, '{quebrado')
+  descartarRodada(() => true)
+  expect(s.getItem(CHAVE_RODADA)).toBeNull()
+})
+
+test('descartarRodada não lança sem sessionStorage', () => {
+  vi.stubGlobal('sessionStorage', undefined)
+  expect(() => descartarRodada(() => false)).not.toThrow()
 })

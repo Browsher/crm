@@ -8,7 +8,8 @@ import { Choice } from '@/src/components/ui/choice'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/src/components/ui/dialog'
 import { NativeSelect } from '@/src/components/ui/native-select'
 import type { FiltrosPessoais } from '@/src/lib/prospeccao-pessoal'
-import { urlLigacao } from '@/src/lib/modo-ligacao'
+import { descartarRodada, urlLigacao } from '@/src/lib/modo-ligacao'
+import { contatoPendente } from '@/src/features/contato/rascunho'
 import { lerPaginaLigacaoAcao } from '../ligacao/acoes'
 import styles from './comecar-ligacao.module.css'
 
@@ -96,7 +97,7 @@ function Painel({ filtros, nichos, bairros }: { filtros: FiltrosPessoais; nichos
     </div>
     <div className={styles.rodape}>
       {total !== null && total > 0
-        ? <BotaoLink href={urlLigacao(efetivos, pular)}>Começar {total} ligações</BotaoLink>
+        ? <BotaoLink href={urlLigacao(efetivos, pular)} onClick={() => descartarRodada(contatoPendente)}>Começar {total} ligações</BotaoLink>
         : <Button type="button" disabled>{total === 0 ? 'Começar 0 ligações' : 'Começar ligações'}</Button>}
     </div>
   </div>

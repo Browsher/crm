@@ -104,3 +104,18 @@ export function lerRodada(consulta: string): Rodada | null {
 export function gravarRodada(r: Rodada): void {
   try { sessionStorage.setItem(CHAVE_RODADA, JSON.stringify(r)) } catch { /* Sem sessão, a rodada segue em memória e não sobrevive ao recarregar. */ }
 }
+
+// Começar pelo painel da Localizar é uma rodada nova, mesmo com os mesmos filtros na mesma aba:
+// só as puladas voltam porque registrar tira a empresa do filtro, não porque a rodada continua.
+// Fica a rodada cuja empresa da vez tem um envio a confirmar (manter), para ele não se perder.
+export function descartarRodada(manter: (empresaId: string) => boolean): void {
+  try {
+    const bruto = sessionStorage.getItem(CHAVE_RODADA)
+    if (!bruto) return
+    let atual: unknown = null
+    try { atual = (JSON.parse(bruto) as Partial<Rodada> | null)?.atual } catch { /* Rodada ilegível não tem o que manter. */ }
+    const id = atual && typeof atual === 'object' && typeof (atual as { id?: unknown }).id === 'string' ? (atual as { id: string }).id : null
+    if (id !== null && manter(id)) return
+    sessionStorage.removeItem(CHAVE_RODADA)
+  } catch { /* Sem sessão não há rodada guardada. */ }
+}

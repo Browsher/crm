@@ -20,6 +20,7 @@ vi.mock('next/link', () => ({
   useLinkStatus: () => ({ pending: false }),
 }))
 import { ModoLigacao } from './modo'
+import { ComecarLigacao } from '../localizar/comecar-ligacao'
 
 const FILTROS: FiltrosPessoais = { nicho: 'Restaurantes', disponibilidade: 'disponivel' }
 const empresa = (id: string, extra: Partial<EmpresaLigacao> = {}): EmpresaLigacao => ({
@@ -659,4 +660,40 @@ test('marcar um número no Outro número relê os telefones e tira o riscado do 
   expect(m.historico).toHaveBeenCalledTimes(2)
   expect(host.querySelector<HTMLAnchorElement>('a[href^="tel:+55"]')!.getAttribute('href')).toBe('tel:+5531933334444')
   expect(host.textContent).not.toContain('Outro número')
+})
+
+// Começar pelo painel da Localizar é uma rodada nova, mesmo com os mesmos filtros na mesma aba.
+async function comecarPeloPainel() {
+  const painel = document.createElement('div'); document.body.append(painel)
+  const raiz = createRoot(painel)
+  await act(async () => raiz.render(<ComecarLigacao filtros={{ nicho: 'Restaurantes' }} nichos={['Restaurantes']} bairros={[]} />))
+  await clicar([...document.querySelectorAll<HTMLButtonElement>('button')].find(b => b.textContent === 'Modo ligação')!)
+  const comecar = [...document.querySelectorAll<HTMLAnchorElement>('a')].find(a => a.textContent?.startsWith('Começar'))!
+  expect(comecar.getAttribute('href')).toBe(urlLigacao(FILTROS, true))
+  const soltar = semNavegar()
+  await clicar(comecar)
+  soltar()
+  await act(async () => raiz.unmount()); painel.remove()
+}
+
+test('Começar pelo painel com a rodada antiga na aba recomeça com N novo e 0 de N', async () => {
+  semearRodada({ total: 30, registradas: ['x1', 'x2'], puladas: ['a', 'b'], atual: null })
+  paginas({ 1: [empresa('a'), empresa('b'), empresa('c')] }, 3)
+  await comecarPeloPainel()
+  expect(sessionStorage.getItem(CHAVE_RODADA)).toBeNull()
+  await montar()
+  expect(nomeDaVez()).toBe('Empresa A')
+  expect(host.textContent).toContain('0 de 3')
+})
+
+test('Começar pelo painel mantém a rodada cuja empresa da vez tem envio sem resposta', async () => {
+  semearRodada({ total: 30, puladas: ['a'], atual: empresa('c') })
+  sessionStorage.setItem('crm:contato:v1:c', JSON.stringify({ valor: { tipo: 'nao_atendeu', nota: '', proximoPasso: '', proximoPassoData: '' },
+    envio: { chave: 'k1', versao: 1, valor: { tipo: 'nao_atendeu', nota: '', proximoPasso: '', proximoPassoData: '' } } }))
+  paginas({ 1: [empresa('a'), empresa('b'), empresa('c')] }, 3)
+  await comecarPeloPainel()
+  expect(rodada()).toMatchObject({ atual: { id: 'c' }, puladas: ['a'] })
+  await montar()
+  expect(nomeDaVez()).toBe('Empresa C')
+  expect(botao('Confirmar envio anterior')).toBeTruthy()
 })
