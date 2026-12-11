@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3220
+# Total: 3224
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -748,6 +748,7 @@ app/meu-dia/painel.dom.test.tsx :: A → B → A descarta respostas e rejeiçõe
 app/meu-dia/painel.dom.test.tsx :: abrir e fechar preserva rota e devolve foco ao gatilho
 app/meu-dia/painel.dom.test.tsx :: Atendimento em Dados passa pela guarda de links durante replay pendente
 app/meu-dia/painel.dom.test.tsx :: botões de seção e Escape mantêm o mapa de Voltar e Fechar sem protocolo de setas
+app/meu-dia/painel.dom.test.tsx :: card mostra o telefone principal com Ligar, WhatsApp e Copiar escritos, e os outros em "mais N"
 app/meu-dia/painel.dom.test.tsx :: cliente e tentativa sem negociação conservam ficha e filtros
 app/meu-dia/painel.dom.test.tsx :: confirmação de arquivo usa detalhe autorizado e fecha só a seleção correspondente
 app/meu-dia/painel.dom.test.tsx :: contato pendente em aba inativa conserva comando e impede submit, Sem interesse e troca de empresa
@@ -952,7 +953,7 @@ src/components/crm/caminho.test.tsx :: mostra a trilha da consulta e do atendime
 src/components/crm/caminho.test.tsx :: mostra a trilha da consulta e do atendimento em /fila/sem-interesse
 src/components/crm/card-empresa.dom.test.tsx :: callbacks recebem referência, gatilho de consulta e versão opaca
 src/components/crm/card-empresa.dom.test.tsx :: card da busca salva e card indisponível ou arquivado não mostram telefones
-src/components/crm/card-empresa.dom.test.tsx :: card de cadastro mostra o telefone principal e não mostra Atividade
+src/components/crm/card-empresa.dom.test.tsx :: card de cadastro mostra os dois telefones e não mostra Atividade
 src/components/crm/card-empresa.dom.test.tsx :: composição informativa não renderiza comandos mesmo com versão recebida; responsável é metadado
 src/components/crm/card-empresa.dom.test.tsx :: contador de tentativas aparece com 1 ou mais e some com 0 ou ausente
 src/components/crm/confirmacao-painel.dom.test.tsx :: confirmação compõe o diálogo do dono e conserva seus callbacks
@@ -1033,14 +1034,17 @@ src/components/crm/shell.test.tsx :: meu dia ativa seu próprio menu e aparece p
 src/components/crm/shell.test.tsx :: usuários ativa seu menu e oferece tema próprio ao gestor
 src/components/crm/shell.test.tsx :: WhatsApp é exclusivo do menu do gestor
 src/components/crm/telefones-empresa.dom.test.tsx :: a situação usa a data civil que o banco manda, sem voltar um dia
+src/components/crm/telefones-empresa.dom.test.tsx :: botoes texto mostra Ligar, WhatsApp e Copiar escritos em cada número
+src/components/crm/telefones-empresa.dom.test.tsx :: botoes texto na compacta mostra só o principal e "mais 2 números"
 src/components/crm/telefones-empresa.dom.test.tsx :: Cancelar fecha os motivos sem marcar
-src/components/crm/telefones-empresa.dom.test.tsx :: compacta com dois números diz "mais 1 número"
+src/components/crm/telefones-empresa.dom.test.tsx :: compacta com dois números mostra os dois, sem botão de abrir
+src/components/crm/telefones-empresa.dom.test.tsx :: compacta com três mostra dois e "mais 1 número", que abre a lista no card
 src/components/crm/telefones-empresa.dom.test.tsx :: compacta ignora riscados, situação e marcação
-src/components/crm/telefones-empresa.dom.test.tsx :: compacta mostra o principal e "mais 2 números", que abre a lista no card
 src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra a situação de cada número
-src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra todos com Ligar, WhatsApp e Copiar, contato e selo
+src/components/crm/telefones-empresa.dom.test.tsx :: completa mostra todos com ícones de Ligar e WhatsApp, contato e selo, sem Copiar
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar escreve o texto formatado e anuncia "Copiado" por 2 s
 src/components/crm/telefones-empresa.dom.test.tsx :: Copiar sem permissão mostra a alternativa manual
+src/components/crm/telefones-empresa.dom.test.tsx :: dois números iguais aparecem uma vez só
 src/components/crm/telefones-empresa.dom.test.tsx :: Ligar e WhatsApp avisam qual número foi usado, sem impedir o link
 src/components/crm/telefones-empresa.dom.test.tsx :: lista vazia ou só inválidos mostra "Sem telefone cadastrado"
 src/components/crm/telefones-empresa.dom.test.tsx :: Marcar número abre os motivos na linha e Não existe chama marcar

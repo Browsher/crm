@@ -72,6 +72,16 @@ function pendente() {
 const contatos = (nota: string) => ({ ok: true as const, contatos: [{ id: nota, tipo: 'ligacao', nota, autor: 'Ana', criadoEm: new Date('2026-11-05T12:00:00Z'), proximoPasso: null, proximoPassoData: null }], marcacoes: [] })
 async function expandir() { await clicar('Expandir todos') }
 
+test('card mostra o telefone principal com Ligar, WhatsApp e Copiar escritos, e os outros em "mais N"', async () => {
+  await montar([{ ...a, telefones: ['1133334444', '11988887777'] }])
+  const card = [...host.querySelectorAll('li')].find(e => e.textContent?.includes('Aurora'))!
+  expect(card.querySelector('a[href="tel:+551133334444"]')?.textContent).toBe('Ligar')
+  expect(card.querySelector('a[href="https://wa.me/551133334444"]')?.textContent).toBe('WhatsApp')
+  expect(card.querySelector('button[aria-label="Copiar (11) 3333-4444"]')?.textContent).toBe('Copiar')
+  expect(card.querySelector('a[href="tel:+5511988887777"]')).toBeNull()
+  expect([...card.querySelectorAll('button')].some(b => b.textContent === 'mais 1 número')).toBe(true)
+})
+
 test('inicia sem seleção, sem histórico e com dois botões iguais por card', async () => {
   await montar()
   expect(historicoDaAgendaAcao).not.toHaveBeenCalled()
