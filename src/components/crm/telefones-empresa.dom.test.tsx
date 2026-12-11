@@ -9,6 +9,8 @@ let host: HTMLDivElement
 afterEach(async () => {
   if (root) await act(async () => root.unmount())
   host?.remove()
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 async function montar(props: Parameters<typeof TelefonesEmpresa>[0]) {
   host = document.createElement('div'); document.body.append(host); root = createRoot(host)
@@ -199,4 +201,46 @@ test('a situação usa a data civil que o banco manda, sem voltar um dia', async
   const linhas = [...host.querySelectorAll('li')].map(l => l.textContent)
   expect(linhas[0]).toContain('1× sem resposta · última 10/12')
   expect(linhas[1]).toContain('falou em 01/12')
+})
+
+// Botões com texto: o formato que o Meu dia usa (como era antes dos ícones).
+test('botoes texto mostra Ligar, WhatsApp e Copiar escritos em cada número', async () => {
+  await montar({ telefones: tres, variante: 'completa', botoes: 'texto' })
+  const ligar = host.querySelector('a[href="tel:+551133334444"]')!
+  expect(ligar.textContent).toBe('Ligar')
+  expect(ligar.getAttribute('aria-label')).toBe('Ligar para (11) 3333-4444')
+  expect(ligar.querySelector('svg')).toBeNull()
+  const wa = host.querySelector('a[href="https://wa.me/5511988887777"]')!
+  expect(wa.textContent).toBe('WhatsApp')
+  expect(wa.getAttribute('aria-label')).toBe('WhatsApp para (11) 98888-7777')
+  expect([...host.querySelectorAll('button')].filter(b => b.textContent === 'Copiar')).toHaveLength(3)
+  expect(host.querySelector('button[aria-label="Copiar (11) 3333-4444"]')).not.toBeNull()
+})
+
+test('botoes texto na compacta mostra só o principal e "mais 2 números"', async () => {
+  await montar({ telefones: tres, variante: 'compacta', botoes: 'texto' })
+  expect(host.querySelectorAll('li')).toHaveLength(1)
+  const mais = [...host.querySelectorAll('button')].find(b => b.textContent === 'mais 2 números')!
+  await act(async () => mais.click())
+  expect(host.querySelectorAll('li')).toHaveLength(3)
+})
+
+test('Copiar escreve o texto formatado e anuncia "Copiado" por 2 s', async () => {
+  vi.useFakeTimers()
+  const escrever = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText: escrever } })
+  await montar({ telefones: ['1133334444'], variante: 'completa', botoes: 'texto' })
+  expect(status().textContent).toBe('')
+  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Copiar (11) 3333-4444"]')!.click())
+  expect(escrever).toHaveBeenCalledWith('(11) 3333-4444')
+  expect(status().textContent).toBe('Copiado')
+  await act(async () => { vi.advanceTimersByTime(2000) })
+  expect(status().textContent).toBe('')
+})
+
+test('Copiar sem permissão mostra a alternativa manual', async () => {
+  vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('negado')) } })
+  await montar({ telefones: ['1133334444'], variante: 'compacta', botoes: 'texto' })
+  await act(async () => host.querySelector<HTMLButtonElement>('button[aria-label="Copiar (11) 3333-4444"]')!.click())
+  expect(status().textContent).toBe('Não foi possível copiar. Selecione o número e copie manualmente.')
 })

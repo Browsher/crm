@@ -166,12 +166,14 @@ test('o número aparece no Meu dia e na Carteira com Ligar e WhatsApp', async ({
   await page.setViewportSize({ width: 1440, height: 900 })
   await entrar(page)
   const meuDia = page.getByTestId('lista-meu-dia').getByRole('listitem').filter({ has: page.locator('strong', { hasText: cliente.nome }) })
-  await expect(meuDia.locator('a[href^="tel:+55"]')).toHaveCount(2)
-  await expect(meuDia.locator('a[href="tel:+5511987651207"]')).toBeVisible()
-  await expect(meuDia.locator('a[href="https://wa.me/5511987651207"]')).toBeVisible()
+  // O Meu dia mostra um número com Ligar, WhatsApp e Copiar escritos; os outros ficam em "mais N".
+  await expect(meuDia.locator('a[href^="tel:+55"]')).toHaveAttribute('href', 'tel:+5511987651207')
+  await expect(meuDia.locator('a[href^="https://wa.me/55"]')).toHaveAttribute('href', 'https://wa.me/5511987651207')
+  await expect(meuDia.locator('a[href^="tel:+55"]')).toHaveText('Ligar')
+  await expect(meuDia.getByRole('button', { name: 'Copiar (11) 98765-1207', exact: true })).toBeVisible()
   await expect(meuDia.getByText('Contato: ' + cliente.contato, { exact: true })).toBeVisible()
   await expect(meuDia.getByText(`${data}: ${cliente.nota}`, { exact: true })).toBeVisible()
-  await expect(meuDia.getByRole('link', { name: 'Ligar para (11) 3333-0007', exact: true })).toBeVisible()
+  await expect(meuDia.getByRole('button', { name: 'mais 1 número', exact: true })).toBeVisible()
   await expect(meuDia.getByText('Ligar para fechar o pedido', { exact: true })).toBeVisible()
   // O card tem trilhas novas para os telefones e a nota: a imagem fica para conferir de olho.
   await meuDia.screenshot({ path: 'test-results/ligacao-rapida-meu-dia-card-1440.png' })

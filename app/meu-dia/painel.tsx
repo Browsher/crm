@@ -172,7 +172,7 @@ function PainelDoUsuario({ usuarioId, linhas, agenda, filtros }: Props) {
           {linhasEfetivas.map(empresa => <li key={empresa.id} className={styles.item} data-retorno={empresa.situacaoRetorno} data-selecionada={painel?.empresaId === empresa.id}>
             <div className={styles.identidade}><div><strong title={nomeEmpresa(empresa)}>{nomeEmpresa(empresa)}</strong><small>{empresa.endereco ? empresa.endereco.localidade + '/' + empresa.endereco.uf : empresa.empresa?.cidade ?? 'Localização não informada'}</small></div>
               <span className={styles.estados}>{empresa.origemRetorno === 'tentar_de_novo' && <span className={styles.itemEstado}>Tentar de novo</span>}<span className={styles.itemEstado}>{ROTULO_RETORNO[empresa.situacaoRetorno]}</span></span></div>
-            <TelefonesEmpresa variante="compacta" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
+            <TelefonesEmpresa variante="compacta" botoes="texto" telefones={empresa.telefones} contatoNome={empresa.contatoNome} whatsappConfirmado={empresa.whatsappConfirmado} />
             <p className={styles.ultimaNota}>{empresa.ultimoContato?.nota ? `${dataCurta(empresa.ultimoContato.criadoEm)}: ${cortarNota(empresa.ultimoContato.nota)}` : ''}</p>
             <div className={styles.tarefa}><p title={empresa.proximoPasso ?? undefined}>{textoPasso(empresa)}</p>{empresa.proximoPassoData && <time dateTime={empresa.proximoPassoData}>{dataHoraCurta(empresa.proximoPassoData, empresa.proximoPassoHora ?? null)}</time>}</div>
             <div className={styles.acoesCard}>

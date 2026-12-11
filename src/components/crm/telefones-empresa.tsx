@@ -1,5 +1,5 @@
 'use client'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { MessageCircle, Phone } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import type { CanalContato } from '@/src/lib/atendimento'
@@ -17,10 +17,13 @@ type Props = {
   tentativasPorNumero?: Record<string, TentativasNumero>
   aoUsar?: (telefone: string, canal: CanalContato) => void
   marcacao?: { marcar: (telefone: string, motivo: MotivoRisco) => Promise<boolean>; desmarcar: (telefone: string) => Promise<boolean> }
+  // Ícones (padrão) ou o formato do Meu dia: Ligar, WhatsApp e Copiar escritos, com um número à vista no card.
+  botoes?: 'icone' | 'texto'
 }
 
-// No card, até dois números ficam à vista; do terceiro em diante, atrás de "mais N".
-const VISIVEIS_NA_COMPACTA = 2
+// No card, até dois números ficam à vista com ícones, ou um com botões escritos; os demais, atrás de "mais N".
+const VISIVEIS_NA_COMPACTA = { icone: 2, texto: 1 }
+const AVISO_COPIA = 'Não foi possível copiar. Selecione o número e copie manualmente.'
 const AVISO_MARCACAO = 'Não foi possível marcar o número. Tente novamente.'
 const MOTIVOS = Object.keys(MOTIVO_RISCO) as MotivoRisco[]
 const diaMes = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
@@ -33,12 +36,15 @@ function situacao(t: TentativasNumero | undefined): string | null {
   return t.falouEm ? `falou em ${dataCurta(t.falouEm)}` : null
 }
 
-export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, variante, riscados = [], tentativasPorNumero = {}, aoUsar, marcacao }: Props) {
+export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, variante, riscados = [], tentativasPorNumero = {}, aoUsar, marcacao, botoes = 'icone' }: Props) {
   const idLista = useId()
   const [aberta, setAberta] = useState(false)
   const [aviso, setAviso] = useState('')
   const [escolhendo, setEscolhendo] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<string | null>(null)
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (temporizador.current) clearTimeout(temporizador.current) }, [])
+  const escrito = botoes === 'texto'
 
   const compacta = variante === 'compacta'
   const numeros = telefones.map(linkTelefone).filter((n): n is LinkTelefone => n !== null)
@@ -59,6 +65,18 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
     else setAviso(AVISO_MARCACAO)
   }
 
+  async function copiar(texto: string) {
+    if (temporizador.current) clearTimeout(temporizador.current)
+    temporizador.current = null
+    try {
+      await navigator.clipboard.writeText(texto)
+      setAviso('Copiado')
+      temporizador.current = setTimeout(() => setAviso(''), 2000)
+    } catch {
+      setAviso(AVISO_COPIA)
+    }
+  }
+
   const linhasRiscadas = listaRiscados.map(({ r, link }) => <li key={'riscado:' + link.digitos} className={styles.riscado}>
     <span className={styles.numero}><s>{link.texto}</s></span>
     <span className={styles.situacao}>{`${MOTIVO_RISCO[r.motivo]} · ${r.por ?? 'sistema'} · ${dia(r.em)}`}</span>
@@ -75,8 +93,9 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
   </div>
 
   const confirmado = whatsappConfirmado ? linkTelefone(whatsappConfirmado)?.digitos : undefined
-  const visiveis = compacta && !aberta ? numeros.slice(0, VISIVEIS_NA_COMPACTA) : numeros
-  const restantes = numeros.length - VISIVEIS_NA_COMPACTA
+  const limite = VISIVEIS_NA_COMPACTA[botoes]
+  const visiveis = compacta && !aberta ? numeros.slice(0, limite) : numeros
+  const restantes = numeros.length - limite
 
   return <div className={styles.raiz}>
     {contato}
@@ -90,14 +109,17 @@ export function TelefonesEmpresa({ telefones, contatoNome, whatsappConfirmado, v
             {n.digitos === confirmado && <span className={styles.selo} role="img" aria-label="WhatsApp confirmado">✓WA</span>}
           </span>
           <span className={styles.acoes}>
-            <Button asChild variant="outline" size="lg" className={styles.acao}>
-              <a href={n.tel} aria-label={`Ligar para ${n.texto}`} title="Ligar" onClick={() => aoUsar?.(n.digitos, 'ligacao')}><Phone aria-hidden="true" /></a>
-            </Button>
-            <Button asChild variant="outline" size="lg" className={styles.acao}>
-              <a href={n.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp para ${n.texto}`} title="WhatsApp" onClick={() => aoUsar?.(n.digitos, 'whatsapp')}>
-                <MessageCircle aria-hidden="true" />
+            <Button asChild variant="outline" size="lg" className={escrito ? styles.acaoTexto : styles.acao}>
+              <a href={n.tel} aria-label={`Ligar para ${n.texto}`} title={escrito ? undefined : 'Ligar'} onClick={() => aoUsar?.(n.digitos, 'ligacao')}>
+                {escrito ? 'Ligar' : <Phone aria-hidden="true" />}
               </a>
             </Button>
+            <Button asChild variant="outline" size="lg" className={escrito ? styles.acaoTexto : styles.acao}>
+              <a href={n.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp para ${n.texto}`} title={escrito ? undefined : 'WhatsApp'} onClick={() => aoUsar?.(n.digitos, 'whatsapp')}>
+                {escrito ? 'WhatsApp' : <MessageCircle aria-hidden="true" />}
+              </a>
+            </Button>
+            {escrito && <Button type="button" variant="outline" size="lg" className={styles.acaoTexto} aria-label={`Copiar ${n.texto}`} onClick={() => copiar(n.texto)}>Copiar</Button>}
             {marcar && escolhendo !== n.digitos && <Button type="button" variant="ghost" size="lg" aria-label={`Marcar número ${n.texto}`} disabled={ocupada}
               onClick={() => { setAviso(''); setEscolhendo(n.digitos) }}>Marcar número</Button>}
           </span>
