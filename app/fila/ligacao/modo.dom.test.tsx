@@ -442,3 +442,93 @@ test('fim sem puladas não mostra Recomeçar com as puladas', async () => {
   expect(botao('Recomeçar com as puladas')).toBeUndefined()
   expect(link('Voltar para Localizar')!.getAttribute('href')).toContain('/fila/localizar?')
 })
+
+const EXPLICACAO = 'Confirme o envio anterior para pular ou sair.'
+const descricaoDe = (el: HTMLElement) => document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent
+
+test('Pular e Sair desativados por envio pendente dizem o motivo', async () => {
+  semearRodada({ total: 2, atual: empresa('a') })
+  semearEnvio('a')
+  await montar()
+  expect(descricaoDe(botao('Pular esta empresa')!)).toBe(EXPLICACAO)
+  expect(descricaoDe(botao('Sair')!)).toBe(EXPLICACAO)
+})
+
+test('sem envio pendente não há explicação de bloqueio', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  await montar()
+  expect(host.textContent).not.toContain(EXPLICACAO)
+  expect(botao('Pular esta empresa')!.hasAttribute('aria-describedby')).toBe(false)
+})
+
+test('empresa que deixou de ser sua libera Pular e Sair mesmo com o envio sem resolver', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  m.gravar.mockResolvedValue({ ok: false, motivo: 'nao_encontrada', erro: 'Empresa não encontrada.' })
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(botao('Confirmar envio anterior')).toBeDefined()
+  expect(link('Sair')).toBeDefined()
+  expect(host.textContent).not.toContain(EXPLICACAO)
+  const pular = botao('Pular esta empresa')!
+  expect(pular.disabled).toBe(false)
+  await clicar(pular)
+  expect(nomeDaVez()).toBe('Empresa B')
+  expect(rodada().puladas).toEqual(['a'])
+})
+
+test('com a resposta perdida, um link do CRM abre a confirmação de envio pendente', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  m.gravar.mockRejectedValue(new Error('Failed to fetch'))
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  expect(botao('Confirmar envio anterior')).toBeDefined()
+  expect(botao('Pular esta empresa')!.disabled).toBe(true)
+  const menu = document.createElement('a')
+  menu.href = '/funil'
+  menu.textContent = 'Funil'
+  document.body.append(menu)
+  try {
+    await clicar(menu)
+    expect(dialogo()!.textContent).toContain('Fechar com envio pendente?')
+    expect(botao('Fechar mantendo envio')).toBeDefined()
+    await clicar(botao('Voltar ao atendimento')!)
+    expect(dialogo()).toBeNull()
+  } finally { menu.remove() }
+})
+
+test('com a resposta perdida, Voltar do navegador abre a confirmação de envio pendente', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  m.gravar.mockRejectedValue(new Error('Failed to fetch'))
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(botao('Registrar e próxima')!)
+  await act(async () => history.back())
+  await esperar()
+  expect(dialogo()!.textContent).toContain('Fechar com envio pendente?')
+})
+
+test('com resultado marcado, a confirmação oferece Fechar mantendo rascunho', async () => {
+  paginas({ 1: [empresa('a')] }, 1)
+  await montar()
+  await tecla(document.body, '1')
+  await clicar(link('Sair')!)
+  expect(botao('Fechar mantendo rascunho')).toBeDefined()
+  expect(botao('Descartar alterações')).toBeDefined()
+})
+
+test('sem sessionStorage, Pular continua funcionando', async () => {
+  paginas({ 1: [empresa('a'), empresa('b')] }, 2)
+  const falha = () => { throw new DOMException('Storage indisponível', 'SecurityError') }
+  const espioes = (['getItem', 'setItem', 'removeItem'] as const).map(f => vi.spyOn(Storage.prototype, f).mockImplementation(falha))
+  try {
+    await montar()
+    expect(nomeDaVez()).toBe('Empresa A')
+    const pular = botao('Pular esta empresa')!
+    expect(pular.disabled).toBe(false)
+    await clicar(pular)
+    expect(nomeDaVez()).toBe('Empresa B')
+    expect(link('Sair')).toBeDefined()
+  } finally { espioes.forEach(e => e.mockRestore()) }
+})

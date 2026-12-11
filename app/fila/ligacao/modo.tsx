@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { Alert } from '@/src/components/ui/alert'
 import { BotaoLink } from '@/src/components/ui/botao-link'
@@ -28,6 +28,12 @@ function anotado(empresaId: string) {
   const valor = decodificarSessaoContato(lerSessaoContato(empresaId)).valor
   return valor ? rascunhoAlterado(valor) : false
 }
+// Sem sessionStorage nada foi guardado, então nada está pendente: a rodada segue em memória.
+// contatoPendente responde "pendente" nesse caso, o que é seguro para os outros editores.
+const semSessao = (empresaId: string) => lerSessaoContato(empresaId) === '!erro'
+const pendenteNaSessao = (empresaId: string) => !semSessao(empresaId) && contatoPendente(empresaId)
+// A empresa deixou de ser do vendedor: confirmar o mesmo envio não vai mudar a resposta.
+const RECUSAS_DEFINITIVAS = ['nao_encontrada', 'sem_permissao']
 
 // O mesmo LIMIT da prospeccao_pessoal (db/migracoes/0064_telefones_resumos.sql).
 const POR_PAGINA = 20
@@ -58,8 +64,15 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
   const rodadaAgora = useRef<Rodada | null>(null)
   const atual = situacao.tipo === 'pronto' ? rodada?.atual ?? null : null
   const atualId = atual?.id ?? null
-  // Inclui o envio em voo: o formulário grava o comando na sessão antes de chamar a action.
-  const envioPendente = useSyncExternalStore(assinarContato, () => atualId !== null && contatoPendente(atualId), () => false)
+  // Comando na sessão sem resposta: em voo ou com a resposta perdida.
+  const envioPendente = useSyncExternalStore(assinarContato, () => atualId !== null && pendenteNaSessao(atualId), () => false)
+  // O envio em voo, pelo onPendingChange do formulário; a ref responde na hora para a guarda.
+  const [emVoo, setEmVoo] = useState(false)
+  const emVooAgora = useRef(false)
+  // Empresa cuja última resposta nesta tela foi uma recusa definitiva.
+  const [recusada, setRecusada] = useState<string | null>(null)
+  const travado = emVoo || envioPendente && recusada !== atualId
+  const idMotivoBloqueio = useId()
 
   function guardar(r: Rodada) {
     gravarRodada(r)
@@ -124,11 +137,23 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     seguir(registrar(r, empresaId))
   }
 
+  function mudarEnvio(valor: boolean) {
+    emVooAgora.current = valor
+    queueMicrotask(() => setEmVoo(valor))
+  }
+
+  function aoFalhar(empresaId: string, motivo: string | undefined) {
+    setRecusada(motivo && RECUSAS_DEFINITIVAS.includes(motivo) ? empresaId : null)
+  }
+
   // O rascunho sai junto, inclusive um comando já resolvido (versão velha depois de
-  // "desatualizada"): senão voltaria na Localizar e no recomeço. Envio sem resposta fica.
+  // "desatualizada"): senão voltaria na Localizar e no recomeço. Envio sem resposta fica
+  // e segura o Pular, salvo recusa definitiva ou sessão indisponível (nada guardado).
   function aoPular() {
     const r = rodadaAgora.current
-    if (!r?.atual || !descartarRascunhoContato(r.atual.id)) return
+    if (!r?.atual || emVooAgora.current) return
+    const id = r.atual.id
+    if (!descartarRascunhoContato(id) && recusada !== id && !semSessao(id)) return
     setAviso(null)
     seguir(pular(r, r.atual.id))
   }
@@ -142,7 +167,8 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
 
   const hrefSair = urlPessoal(daLocalizar)
   const { feitas, total } = rodada ? progresso(rodada) : { feitas: 0, total: 0 }
-  const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={hrefSair} sairBloqueado={envioPendente} />
+  const cabecalho = <CabecalhoLigacao rotuloFiltros={rotuloFiltros} feitas={feitas} total={total} hrefSair={hrefSair}
+    sairBloqueado={travado} idMotivoBloqueio={idMotivoBloqueio} />
 
   // Cabeçalho e região do aviso ficam montados entre uma empresa e outra: o cabeçalho não
   // pisca, e o aviso troca de texto num role="status" que já existia, que é o que o leitor anuncia.
@@ -153,9 +179,10 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
     </p>
     {atual && <EmpresaFoco key={atual.id} empresa={atual} focarTitulo={focarTitulo}
       historico={historico?.empresaId === atual.id ? historico.contatos : null}
-      formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima" onSaved={aoRegistrar} />}
-      aoPular={aoPular} pularBloqueado={envioPendente} />}
-    {rodada && <GuardaSaida empresa={atual} />}
+      formulario={<FormularioContato key={atual.id} empresaId={atual.id} versao={atual.versao} fase="inicial" visual="ligacao" rotuloSalvar="Registrar e próxima"
+        onSaved={aoRegistrar} onFailed={aoFalhar} onPendingChange={mudarEnvio} />}
+      aoPular={aoPular} pularBloqueado={travado} idMotivoBloqueio={idMotivoBloqueio} />}
+    {rodada && <GuardaSaida empresa={atual} emVoo={emVoo} bloqueada={() => emVooAgora.current} />}
     {situacao.tipo === 'carregando' && <p className={styles.estado}>Carregando empresas…</p>}
     {situacao.tipo === 'erro' && <div className={styles.estado}>
       <Alert variant="danger">{situacao.erro}</Alert>
@@ -172,16 +199,17 @@ export function ModoLigacao({ filtros, pularSemTelefone, rotuloFiltros }: { filt
 // Sair, Voltar do navegador e os links do CRM passam pela guarda de saída do painel de
 // atendimento. Monta quando a rodada já existe, para nascer protegida ao recarregar com
 // rascunho, e não remonta entre empresas: a entrada de histórico de uma ainda pode estar
-// saindo quando a outra aparece. Com envio pendente a saída fica travada, como o Sair.
-function GuardaSaida({ empresa }: { empresa: EmpresaLigacao | null }) {
+// saindo quando a outra aparece. Como no painel, só o envio em voo trava a saída; com a
+// resposta perdida, Voltar e os links do CRM perguntam e deixam sair mantendo o envio.
+function GuardaSaida({ empresa, emVoo, bloqueada }: { empresa: EmpresaLigacao | null; emVoo: boolean; bloqueada: () => boolean }) {
   const router = useRouter()
   const tema = useTemaCrm()
   const neutro = useRef<HTMLButtonElement>(null)
   const [erro, setErro] = useState('')
   const id = empresa?.id ?? null
   const alterado = useSyncExternalStore(assinarContato, () => id !== null && anotado(id), () => false)
-  const pendente = useSyncExternalStore(assinarContato, () => id !== null && contatoPendente(id), () => false)
-  const guarda = useGuardaPainelEdicao(alterado || pendente, pendente, () => id !== null && contatoPendente(id), saida => {
+  const pendente = useSyncExternalStore(assinarContato, () => id !== null && pendenteNaSessao(id), () => false)
+  const guarda = useGuardaPainelEdicao(alterado || pendente, emVoo, bloqueada, saida => {
     if (typeof saida === 'function') saida()
     else router.back()
   })
@@ -192,6 +220,7 @@ function GuardaSaida({ empresa }: { empresa: EmpresaLigacao | null }) {
   }
 
   function descartar() {
+    if (bloqueada()) return
     if (id !== null && !descartarRascunhoContato(id)) {
       setErro('Não foi possível descartar as anotações. Você pode sair mantendo o rascunho.')
       return
@@ -206,12 +235,12 @@ function GuardaSaida({ empresa }: { empresa: EmpresaLigacao | null }) {
         evento.preventDefault()
         if (guarda.foco.current?.isConnected) guarda.foco.current.focus({ preventScroll: true })
       }}>
-      <ConfirmacaoPainelCrm titulo="Descartar alterações?" alvo={<strong>{empresa?.nome}</strong>}
-        descricao="Você pode manter ou descartar as anotações deste atendimento."
+      <ConfirmacaoPainelCrm titulo={pendente ? 'Fechar com envio pendente?' : 'Descartar alterações?'} alvo={<strong>{empresa?.nome}</strong>}
+        descricao={pendente ? 'Você poderá confirmar o mesmo envio ao continuar este atendimento.' : 'Você pode manter ou descartar as anotações deste atendimento.'}
         acoes={<>
-          <Button ref={neutro} type="button" variant="outline" onClick={cancelar}>Continuar editando</Button>
-          <Button type="button" variant="outline" onClick={guarda.confirmar}>Sair mantendo rascunho</Button>
-          <Button type="button" onClick={descartar}>Descartar alterações</Button>
+          <Button ref={neutro} type="button" variant="outline" onClick={cancelar}>{pendente ? 'Voltar ao atendimento' : 'Continuar editando'}</Button>
+          <Button type="button" variant="outline" onClick={guarda.confirmar}>{pendente ? 'Fechar mantendo envio' : 'Fechar mantendo rascunho'}</Button>
+          {!pendente && <Button type="button" onClick={descartar}>Descartar alterações</Button>}
         </>}>{erro && <Alert variant="danger" role="alert">{erro}</Alert>}</ConfirmacaoPainelCrm>
     </DialogContent>
   </Dialog>

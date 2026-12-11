@@ -23,6 +23,8 @@ type Props = {
   somenteConfirmacao?: boolean
   rascunho?: RascunhoContato; onDraftChange?: (valor: RascunhoContato) => void
   onSaved?: (empresaId: string, confirmacao: ConfirmacaoContato) => void; bloqueado?: boolean; somenteLeitura?: boolean
+  // A RPC respondeu com recusa (não vale para falha de transporte, cujo resultado é desconhecido).
+  onFailed?: (empresaId: string, motivo: string | undefined) => void
   onPendingChange?: (valor: boolean) => void; visual?: 'fila' | 'ligacao'
   destinoAcoes?: HTMLElement | null
 }
@@ -34,7 +36,7 @@ function assinarSessao(avisar: () => void) {
 // A chave e a entrada ficam na sessão da aba ANTES da chamada. Recarregar a página
 // não transforma uma resposta perdida em outro comando nem sincroniza uma aba antiga.
 export function FormularioContato(props: Props) { return <EditorContato key={props.empresaId} {...props} /> }
-function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', rotuloSeguir, destinoAcoes }: Props) {
+function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmacao = false, rascunho, onDraftChange, onSaved, onFailed, bloqueado = false, somenteLeitura = false, onPendingChange, visual, onCancel, rotuloSalvar = 'Registrar', rotuloSeguir, destinoAcoes }: Props) {
   const camposId = useId()
   const router = useRouter()
   const chaveStorage = 'crm:contato:v1:' + empresaId
@@ -125,8 +127,11 @@ function EditorContato({ empresaId, tipoInicial, versao, fase, somenteConfirmaca
             } catch { r = { ...r, aviso: 'Atendimento registrado. Recarregue para preparar outro atendimento.' } }
           }
         }
-      } else if (r.motivo && !['sem_permissao','nao_encontrada'].includes(r.motivo)) {
-        try { salvar(atual, { ...comando, resolvido: true }) } catch { /* Preservar o comando original é seguro para replay. */ }
+      } else {
+        if (r.motivo && !['sem_permissao','nao_encontrada'].includes(r.motivo)) {
+          try { salvar(atual, { ...comando, resolvido: true }) } catch { /* Preservar o comando original é seguro para replay. */ }
+        }
+        try { onFailed?.(empresaId, r.motivo) } catch { /* Quem ouve não altera o resultado da gravação. */ }
       }
       return r
     } finally { try { onPendingChange?.(false) } catch { /* Guarda local. */ } }

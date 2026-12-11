@@ -38,6 +38,7 @@
 /* Ao lado do "Como foi?", que é a primeira linha do formulário. */
 .dicaTeclas { position: absolute; top: 16px; right: 0; margin: 0; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
 .pular { justify-self: start; }
+.motivoBloqueio { margin: 0; font-size: 14px; color: var(--muted-foreground); }
 
 .sobre h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
 .dados { display: grid; gap: 8px; margin: 0; }

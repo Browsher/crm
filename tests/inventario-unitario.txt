@@ -3,7 +3,7 @@
 # Gerado por `npm run test:inventario`. Um nome por linha, ordenado.
 # Serve para diferenciar uma falha intermitente da próxima: sem isto,
 # "1 falha em N" com a saída truncada não é comparável com nada.
-# Total: 3080
+# Total: 3087
 
 app/acesso-atendimento.test.tsx :: histórico exige vendedor antes de processar dados
 app/acesso-atendimento.test.tsx :: registrar contato exige vendedor antes de processar formulário
@@ -408,11 +408,15 @@ app/fila/ligacao/acoes.test.tsx :: sem sessão, nenhuma action lê nada
 app/fila/ligacao/modo.dom.test.tsx :: action recusada ao procurar a próxima também mostra o erro e tentar de novo continua
 app/fila/ligacao/modo.dom.test.tsx :: action recusada na leitura mostra o erro com Tentar novamente, e tentar de novo carrega
 app/fila/ligacao/modo.dom.test.tsx :: ao abrir a página o foco não é tirado do lugar
+app/fila/ligacao/modo.dom.test.tsx :: com a resposta perdida, um link do CRM abre a confirmação de envio pendente
+app/fila/ligacao/modo.dom.test.tsx :: com a resposta perdida, Voltar do navegador abre a confirmação de envio pendente
 app/fila/ligacao/modo.dom.test.tsx :: com envio pendente, Pular e Sair ficam desativados
 app/fila/ligacao/modo.dom.test.tsx :: com o nome do contato, mostra Falar com no lugar de Telefone principal
+app/fila/ligacao/modo.dom.test.tsx :: com resultado marcado, a confirmação oferece Fechar mantendo rascunho
 app/fila/ligacao/modo.dom.test.tsx :: depois de desatualizada, Pular descarta o comando resolvido e o recomeço envia com a versão nova
 app/fila/ligacao/modo.dom.test.tsx :: depois de Pular, o foco vai para o nome da nova empresa e o cabeçalho continua o mesmo
 app/fila/ligacao/modo.dom.test.tsx :: depois de Registrar, o foco vai para a nova empresa e o aviso troca de texto na mesma região
+app/fila/ligacao/modo.dom.test.tsx :: empresa que deixou de ser sua libera Pular e Sair mesmo com o envio sem resolver
 app/fila/ligacao/modo.dom.test.tsx :: empresa que mudou em outra aba mostra o erro e deixa Pular
 app/fila/ligacao/modo.dom.test.tsx :: enquanto o registro está em voo, Pular e Sair ficam desativados e a resposta avança uma vez
 app/fila/ligacao/modo.dom.test.tsx :: falha ao ler o histórico também desativa Ver histórico
@@ -423,13 +427,16 @@ app/fila/ligacao/modo.dom.test.tsx :: Outro número só aparece com mais de um t
 app/fila/ligacao/modo.dom.test.tsx :: procura na página seguinte quando a primeira está toda pulada
 app/fila/ligacao/modo.dom.test.tsx :: pula sem telefone quando pedido e conta no progresso
 app/fila/ligacao/modo.dom.test.tsx :: Pular com resultado marcado descarta o rascunho da empresa
+app/fila/ligacao/modo.dom.test.tsx :: Pular e Sair desativados por envio pendente dizem o motivo
 app/fila/ligacao/modo.dom.test.tsx :: Pular esta empresa mostra a seguinte sem chamar registrarContatoAcao
 app/fila/ligacao/modo.dom.test.tsx :: recarregar com envio pendente mostra a empresa dele mesmo fora da lista
 app/fila/ligacao/modo.dom.test.tsx :: recarregar volta para a empresa da vez guardada na rodada
 app/fila/ligacao/modo.dom.test.tsx :: Registrar e próxima mostra a seguinte e o aviso de Funil quando houver
 app/fila/ligacao/modo.dom.test.tsx :: registro que permanece em A contatar avança sem aviso
 app/fila/ligacao/modo.dom.test.tsx :: Sair com resultado marcado pede confirmação
+app/fila/ligacao/modo.dom.test.tsx :: sem envio pendente não há explicação de bloqueio
 app/fila/ligacao/modo.dom.test.tsx :: sem pedir para pular, a empresa sem telefone aparece
+app/fila/ligacao/modo.dom.test.tsx :: sem sessionStorage, Pular continua funcionando
 app/fila/ligacao/modo.dom.test.tsx :: Ver ficha abre os dados e mantém o resultado marcado
 app/fila/ligacao/modo.dom.test.tsx :: Ver histórico (2) abre a linha do tempo sem mudar o resultado marcado
 app/fila/ligacao/modo.dom.test.tsx :: Ver histórico fica desativado com Nenhum contato registrado ainda
