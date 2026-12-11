@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import type { SugestaoBanco } from '@/src/lib/assistente-ia-banco'
+import { categoriasBanco } from '@/src/server/busca-empresas/categorias-banco'
 import { FormularioBusca } from './formulario'
 const { buscarEmpresasAcao, sugerirFiltrosBancoAcao } = vi.hoisted(() => ({
   buscarEmpresasAcao: vi.fn(), sugerirFiltrosBancoAcao: vi.fn(),
@@ -19,7 +20,7 @@ async function abrirBanco(assistenteIaDisponivel = false) {
   host = document.createElement('div')
   document.body.append(host)
   raiz = createRoot(host)
-  await act(async () => raiz!.render(<FormularioBusca bloqueado={false} restante={10} chaveInicial="busca-teste" assistenteIaDisponivel={assistenteIaDisponivel} />))
+  await act(async () => raiz!.render(<FormularioBusca bloqueado={false} restante={10} chaveInicial="busca-teste" assistenteIaDisponivel={assistenteIaDisponivel} categorias={categoriasBanco()} />))
 }
 
 function mudarTexto(campo: HTMLInputElement | HTMLTextAreaElement, texto: string) {
@@ -57,12 +58,28 @@ function abrirGrupoBanco(titulo: string) {
   })
 }
 
-async function gerarSugestoesBanco(...sugestoes: SugestaoBanco[]) {
-  sugerirFiltrosBancoAcao.mockResolvedValueOnce({ ok: true, valor: { sugestoes } })
+async function escolherCategoria(painel: Element, consulta: string, tipo: string) {
+  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="categoria"]')!, consulta)
+  await act(async () => painel.querySelector<HTMLElement>('[role="option"]')!.click())
+  await act(async () => [...painel.querySelectorAll<HTMLInputElement>('input[name="tipo"]')]
+    .find(radio => radio.labels?.[0]?.textContent?.trim() === tipo)!.click())
+}
+
+async function refinarCategoria(consulta: string, tipo: string) {
   await clicar('Sugerir filtros com IA')
   const painel = document.querySelector('[role="dialog"][data-painel-lateral]')!
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'QS-T-001')
-  await act(async () => painel.querySelector<HTMLElement>('[role="option"]')!.click())
+  await escolherCategoria(painel, consulta, tipo)
+  await clicar('Refinar busca com IA', painel)
+  return painel
+}
+
+function opcoesSugestao(painel: Element) {
+  return painel.querySelectorAll<HTMLInputElement>('input[type="radio"]:not([name="tipo"])')
+}
+
+async function gerarSugestoesBanco(...sugestoes: SugestaoBanco[]) {
+  sugerirFiltrosBancoAcao.mockResolvedValueOnce({ ok: true, valor: { sugestoes } })
+  const painel = await refinarCategoria('QS-T-001', 'Lojas')
   await clicar('Gerar sugestões', painel)
   return painel
 }
@@ -78,7 +95,6 @@ const lojasGames: SugestaoBanco = {
   cnaes: [{ codigo: '4763601', descricao: 'Comércio varejista de brinquedos e artigos recreativos' }],
   perfilEmpresa: {
     portes: { valor: ['ME', 'EPP'], motivo: 'Podem revender em volumes menores.' },
-    contato: { valor: 'email', motivo: 'Permite enviar o catálogo.' },
   },
 }
 
@@ -100,14 +116,14 @@ test('Banco alterna o robô entre escolha, geração e recuperação com CNAEs d
   const status = painel.querySelector('footer [role="status"]')!
   expect(mascote()?.getAttribute('data-mascote-assistente')).toBe('padrao')
   expect(mascote()?.getAttribute('aria-hidden')).toBe('true')
-  expect(painel.textContent).toContain('Escolha um produto para receber sugestões de filtros.')
+  expect(painel.textContent).toContain('Escolha a categoria do produto e o tipo de empresa.')
   expect(aplicar.disabled).toBe(true)
 
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'QS-T-001')
-  await act(async () => painel.querySelector<HTMLElement>('[role="option"]')!.click())
+  await escolherCategoria(painel, 'QS-T-001', 'Lojas')
+  await clicar('Refinar busca com IA', painel)
   await clicar('Gerar sugestões', painel)
   expect(mascote()?.getAttribute('data-mascote-assistente')).toBe('gerando')
-  expect(status.textContent).toBe('Preparando sugestões para este produto…')
+  expect(status.textContent).toBe('Preparando sugestões para esta categoria…')
   expect(aplicar.disabled).toBe(true)
 
   await act(async () => responder({ ok: true, valor: { fonte: 'catalogo', sugestoes: [
@@ -136,17 +152,13 @@ test('aplica a opção escolhida ao Banco sem submeter a busca e preserva os cam
   }
   await mudarTexto(input('Nome ou palavra-chave'), 'empresa existente')
   await mudarTexto(input('CNAEs principais'), '4755-5/02')
-  await clicar('Sugerir filtros com IA')
-  const painel = document.querySelector('[role="dialog"][data-painel-lateral]')!
-  expect(painel.textContent).not.toContain('Outro produto')
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'IC-8177')
-  await act(async () => painel.querySelector<HTMLElement>('[role="option"]')!.click())
+  const painel = await refinarCategoria('IC-8177', 'Serviços')
   await escolherEstado(painel.querySelector<HTMLSelectElement>('select[name="estado"]')!, 'SP')
   await mudarTexto(campoBanco('Cidade', painel)!, 'São Paulo')
   await mudarTexto(campoBanco('Bairros (opcional)', painel)!, 'Brás')
   await clicar('Gerar sugestões', painel)
   expect(painel.textContent).toContain('Instalação e manutenção elétrica')
-  await act(async () => painel.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1].click())
+  await act(async () => opcoesSugestao(painel)[1].click())
   await clicar('Aplicar filtros', painel)
   expect(painel.isConnected).toBe(false)
   expect(buscarEmpresasAcao).not.toHaveBeenCalled()
@@ -210,7 +222,7 @@ test('Banco bloqueia capital inválido e mantém o limite do rascunho quando o c
   expect(aplicar.disabled).toBe(false)
   await act(async () => minimo!.form!.requestSubmit())
   expect(filtrosBanco().capitalMinimo).toBe('')
-  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledExactlyOnceWith({ produto: { sku: 'QS-T-001' } })
+  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledExactlyOnceWith({ produto: { categoria: 'projetores' }, tipo: 'lojas' })
   await clicar('Aplicar filtros', painel)
   expect(filtrosBanco()).toMatchObject({ capitalMinimo: '250', capitalMaximo: '500' })
   expect(buscarEmpresasAcao).not.toHaveBeenCalled()
@@ -261,18 +273,13 @@ test.each([
   await escolherEstado(host!.querySelector('#estado-banco-0')!, 'SP')
   await clicar('Adicionar outra cidade ou estado', host!)
   await mudarTexto(host!.querySelectorAll<HTMLInputElement>('input[placeholder="Ex.: São Paulo…"]')[1], 'Niterói')
-  await clicar('Sugerir filtros com IA')
-  const painel = document.querySelector('[role="dialog"][data-painel-lateral]')!
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'QS-023')
-  const opcoes = [...painel.querySelectorAll<HTMLElement>('[role="option"]')]
-  expect(opcoes.some(opcao => opcao.firstElementChild?.textContent?.endsWith('QS-023-1'))).toBe(true)
-  await act(async () => opcoes.find(opcao => opcao.firstElementChild?.textContent?.endsWith('QS-023'))!.click())
+  const painel = await refinarCategoria('QS-023', 'Lojas')
   if (editar) {
     await mudarTexto(painel.querySelector<HTMLInputElement>('[name="cidade"]')!, 'Santos')
     await mudarTexto(painel.querySelector<HTMLInputElement>('[name="bairros"]')!, 'Gonzaga, Boqueirão')
   }
   await clicar('Gerar sugestões', painel)
-  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledWith({ produto: { sku: 'QS-023' }, regioes: esperadas })
+  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledWith({ produto: { categoria: 'pet' }, tipo: 'lojas', regioes: esperadas })
   const previa = painel.querySelector('[aria-label="Regiões ao aplicar"]')!
   expect(previa.querySelectorAll('li')).toHaveLength(2)
   expect(previa.textContent).toContain('Niterói')
@@ -294,13 +301,10 @@ test('remover a última região no painel limpa o rascunho do Banco ao aplicar',
   } })
   await abrirBanco(true)
   await escolherEstado(host!.querySelector('#estado-banco-0')!, 'SP')
-  await clicar('Sugerir filtros com IA')
-  const painel = document.querySelector('[role="dialog"][data-painel-lateral]')!
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'QS-023')
-  await act(async () => [...painel.querySelectorAll<HTMLElement>('[role="option"]')].find(opcao => opcao.firstElementChild?.textContent?.endsWith('QS-023'))!.click())
+  const painel = await refinarCategoria('QS-023', 'Lojas')
   await clicar('Remover região', painel)
   await clicar('Gerar sugestões', painel)
-  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledWith({ produto: { sku: 'QS-023' }, regioes: [] })
+  expect(sugerirFiltrosBancoAcao).toHaveBeenCalledWith({ produto: { categoria: 'pet' }, tipo: 'lojas', regioes: [] })
   expect(painel.querySelector('[aria-label="Regiões ao aplicar"]')?.textContent).toContain('Nenhuma região definida.')
   await clicar('Aplicar filtros', painel)
   expect(filtrosBanco().regioes).toEqual([])
@@ -311,8 +315,7 @@ test('ao editar região no assistente do Banco, cidade e bairros seguem a UF atu
   await abrirBanco(true)
   await clicar('Sugerir filtros com IA')
   const painel = document.querySelector('[role="dialog"][data-painel-lateral]')!
-  await mudarTexto(painel.querySelector<HTMLInputElement>('[name="produto"]')!, 'IC-8177')
-  await act(async () => painel.querySelector<HTMLElement>('[role="option"]')!.click())
+  await escolherCategoria(painel, 'IC-8177', 'Serviços')
   const estado = painel.querySelector<HTMLSelectElement>('[name="estado"]')!
   const cidade = painel.querySelector<HTMLInputElement>('[name="cidade"]')!
   const bairros = painel.querySelector<HTMLInputElement>('[name="bairros"]')!

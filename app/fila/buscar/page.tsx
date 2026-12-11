@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { notFound } from 'next/navigation'
 import { exigir } from '@/src/server/autenticacao/guarda'
 import { assistenteIaDisponivel } from '@/src/server/assistente-ia'
+import { categoriasBanco } from '@/src/server/busca-empresas/categorias-banco'
 import { repositorioBusca } from '@/src/features/busca-empresas/repositorio'
 import { HistoricoBuscas } from '@/src/components/crm/historico-buscas'
 import { EmpresasBancoRecentes } from './empresas-recentes'
@@ -47,7 +48,7 @@ export default async function PaginaBuscar({ searchParams }: { searchParams: Pro
           </aside>
           {params.inclusao === 'pendente' && <p role="alert">Sua pesquisa ficou salva. A inclusão automática ficou pendente; use Concluir inclusão nos resultados, sem refazer a busca.</p>}
           <FormularioBusca bloqueado={bloqueado} restante={restante} chaveInicial={randomUUID()} buscaConcluidaId={busca?.id}
-            assistenteIaDisponivel={assistenteIaDisponivel('banco')} />
+            assistenteIaDisponivel={assistenteIaDisponivel('banco')} categorias={categoriasBanco()} />
           {busca && <Card className={styles.painel}><h2>{busca.nome}</h2>
             <p className={styles.ajuda}>{busca.filtros.quantidade} solicitadas · {busca.empresas.length} retornadas.</p>
             <div className="flex flex-wrap gap-2">
